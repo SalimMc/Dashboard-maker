@@ -1,0 +1,123 @@
+/**
+ * @file Chart helpers on top of Chart.js (loaded from cdnjs as the global `Chart`), plus two HTML
+ * visualizations that need no library: the weekday × hour heatmap and the contribution calendar.
+ * Charts take their colors from the CSS tokens so they follow the theme.
+ */
+
+import { css, esc } from './format.js';
+
+const charts = new Map();
+
+/**
+ * Color of the n-th series (cycles through --cat-1 … --cat-8).
+ * @param {number} i - Series index.
+ * @returns {string} CSS color.
+ */
+export const seriesColor = (i) => css(`--cat-${(i % 8) + 1}`);
+
+/**
+ * Draws (or redraws) a chart in a canvas.
+ * @param {string} id - Canvas id.
+ * @param {object} config - Chart.js configuration (type, data, options).
+ * @returns {object | null} The Chart instance, or null when the canvas or Chart.js is missing.
+ */
+export function drawChart(id, config) {
+  const canvas = document.getElementById(id);
+  if (!canvas || !window.Chart) return null;
+  charts.get(id)?.destroy();
+  const grid = css('--border');
+  const text = css('--muted');
+  const scales = config.type === 'doughnut' ? {} : {
+    x: { stacked: config.stacked, grid: { color: grid }, ticks: { color: text, maxRotation: 0, autoSkip: true } },
+    y: { stacked: config.stacked, grid: { color: grid }, ticks: { color: text }, beginAtZero: true },
+  };
+  const chart = new window.Chart(canvas, {
+    type: config.type,
+    data: config.data,
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false, indexAxis: config.horizontal ? 'y' : 'x',
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { labels: { color: text, boxWidth: 12 } } },
+      scales,
+      ...config.options,
+    },
+  });
+  charts.set(id, chart);
+  return chart;
+}
+
+/**
+ * Line (or area) chart of several series sharing the same labels.
+ * @param {string} id - Canvas id.
+ * @param {string[]} labels - X labels.
+ * @param {{label: string, data: number[]}[]} series - Series.
+ * @param {{fill?: boolean, stacked?: boolean}} [opts] - Area and stacking.
+ * @returns {object | null} The chart.
+ */
+export function lineChart(id, labels, series, { fill = false, stacked = false } = {}) {
+  return drawChart(id, {
+    type: 'line', stacked,
+    data: { labels, datasets: series.map((s, i) => ({ ...s, borderColor: seriesColor(i), backgroundColor: `${seriesColor(i)}55`, fill, tension: 0.25, pointRadius: 0, borderWidth: 2 })) },
+  });
+}
+
+/**
+ * Bar chart.
+ * @param {string} id - Canvas id.
+ * @param {string[]} labels - Category labels.
+ * @param {{label: string, data: number[]}[]} series - Series.
+ * @param {{horizontal?: boolean, stacked?: boolean}} [opts] - Orientation and stacking.
+ * @returns {object | null} The chart.
+ */
+export function barChart(id, labels, series, { horizontal = false, stacked = false } = {}) {
+  return drawChart(id, {
+    type: 'bar', horizontal, stacked,
+    data: { labels, datasets: series.map((s, i) => ({ ...s, backgroundColor: seriesColor(i), borderRadius: 4 })) },
+    options: series.length === 1 ? { plugins: { legend: { display: false } } } : {},
+  });
+}
+
+/**
+ * Doughnut chart.
+ * @param {string} id - Canvas id.
+ * @param {string[]} labels - Slice labels.
+ * @param {number[]} values - Slice values.
+ * @returns {object | null} The chart.
+ */
+export function doughnut(id, labels, values) {
+  return drawChart(id, {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data: values, backgroundColor: labels.map((_, i) => seriesColor(i)), borderWidth: 0 }] },
+    options: { plugins: { legend: { position: 'right', labels: { color: css('--muted'), boxWidth: 12 } } } },
+  });
+}
+
+/**
+ * Weekday × hour heatmap as an HTML table (darker = more).
+ * @param {number[][]} grid - 7 rows (Monday first) of 24 values.
+ * @returns {string} HTML.
+ */
+export function heatmap(grid) {
+  const max = Math.max(1, ...grid.flat());
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const head = `<tr><th></th>${Array.from({ length: 24 }, (_, h) => `<th style="text-align:center">${h % 3 ? '' : h}</th>`).join('')}</tr>`;
+  const rows = grid.map((row, d) => `<tr><th>${days[d]}</th>${row.map((v, h) => `<td title="${days[d]} ${h}:00 · ${v}"
+    style="background:color-mix(in srgb, var(--accent) ${Math.round((v / max) * 100)}%, var(--surface2))"></td>`).join('')}</tr>`).join('');
+  return `<div class="table-box"><table class="heatmap">${head}${rows}</table></div>`;
+}
+
+/**
+ * GitHub-style contribution calendar: one column per week, one cell per day.
+ * @param {[string, number][]} days - [YYYY-MM-DD, count] in chronological order.
+ * @returns {string} HTML.
+ */
+export function calendar(days) {
+  if (!days.length) return '<div class="empty">No contributions.</div>';
+  const max = Math.max(1, ...days.map((d) => d[1]));
+  const level = (n) => (n === 0 ? 0 : Math.min(4, Math.ceil((n / max) * 4)));
+  const firstWeekday = (new Date(`${days[0][0]}T00:00:00Z`).getUTCDay() + 6) % 7; // Monday = 0
+  const cells = [...Array(firstWeekday).fill(null), ...days];
+  const weeks = [];
+  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+  return `<div class="calendar">${weeks.map((w) => `<div>${w.map((d) => (d ? `<i class="l${level(d[1])}" title="${esc(d[0])}: ${d[1]}"></i>` : '<i style="visibility:hidden"></i>')).join('')}</div>`).join('')}</div>`;
+}

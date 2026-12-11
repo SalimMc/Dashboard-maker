@@ -1,0 +1,55 @@
+/**
+ * @file "Activity" section: rhythm of the project.
+ *
+ * Output:
+ *   { weeks: [YYYY-MM-DD], commits: [number], added: [number], deleted: [number] (per week, oldest first),
+ *     heatmap: number[7][24] (commits per weekday × hour in settings.timezone, Monday first),
+ *     busiestDay: { day: YYYY-MM-DD, commits } | null, activeDays: number,
+ *     recent: [{ sha, subject, login, time }] (15 latest commits) }
+ * Commits are dated when they were written (author date). Merge commits are left out.
+ */
+
+import { isoDay, weeklySeries, zonedClock } from '../../lib/time.js';
+
+/**
+ * Counts commits per weekday and hour.
+ * @param {number[]} times - Unix seconds.
+ * @param {string} timeZone - IANA time zone.
+ * @returns {number[][]} 7 rows (Monday first) of 24 hours.
+ */
+export function weekdayHourMatrix(times, timeZone) {
+  const clock = zonedClock(timeZone);
+  const grid = Array.from({ length: 7 }, () => new Array(24).fill(0));
+  for (const t of times) {
+    const { weekday, hour } = clock(t);
+    grid[weekday][hour]++;
+  }
+  return grid;
+}
+
+/**
+ * Builds the activity section.
+ * @param {object} ctx - Repository context.
+ * @returns {Promise<object>} The section data described above.
+ */
+export async function analyze(ctx) {
+  const commits = (await ctx.commits()).filter((c) => !c.merge && !ctx.hidden(c.login));
+  const range = commits.length ? { from: commits[commits.length - 1].time, to: commits[0].time } : {};
+  const series = (pick) => weeklySeries(commits.map((c) => ({ t: c.time, v: pick(c) })), range);
+  const perCommit = series(() => 1);
+
+  const perDay = new Map();
+  for (const c of commits) perDay.set(isoDay(c.time), (perDay.get(isoDay(c.time)) || 0) + 1);
+  const busiest = [...perDay].sort((a, b) => b[1] - a[1])[0];
+
+  return {
+    weeks: perCommit.map((w) => w.week),
+    commits: perCommit.map((w) => w.v),
+    added: series((c) => c.add).map((w) => w.v),
+    deleted: series((c) => c.del).map((w) => w.v),
+    heatmap: weekdayHourMatrix(commits.map((c) => c.time), ctx.settings.timezone),
+    busiestDay: busiest ? { day: busiest[0], commits: busiest[1] } : null,
+    activeDays: perDay.size,
+    recent: commits.slice(0, 15).map((c) => ({ sha: c.sha, subject: c.subject, login: c.login, time: c.time })),
+  };
+}

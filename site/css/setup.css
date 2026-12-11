@@ -1,0 +1,21 @@
+/* Styles of the setup page (setup.html): the steps, the section checklist and the generated config. */
+.setup { max-width: 860px; }
+.step { display: grid; grid-template-columns: 36px 1fr; gap: 14px; }
+.step-num { width: 36px; height: 36px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; display: grid; place-items: center; }
+.step.disabled { opacity: .45; pointer-events: none; }
+.target-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.target-row input { flex: 1; min-width: 260px; }
+.status { margin-top: 10px; }
+.status.bad { color: var(--bad); }
+.detected { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 6px 0 12px; }
+.checks { display: grid; gap: 8px; margin-top: 10px; }
+.check { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
+.check:hover { border-color: var(--accent); }
+.check input { margin-top: 3px; }
+.check b { display: block; }
+.check.other { opacity: .75; }
+.settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 10px; }
+.settings label { display: grid; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.errors { border-color: var(--bad); }
+.errors li { color: var(--bad); }

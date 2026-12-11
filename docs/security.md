@@ -1,0 +1,32 @@
+# Security
+
+## Who runs what
+
+- A dashboard is built by **its owner's** GitHub Actions, in **its owner's** repository, with the automatic
+  `GITHUB_TOKEN` of that repository. The engine repository never builds anything for others.
+- The token can write only to the dashboard repository (and only with the permissions its workflows grant:
+  `contents: read`, `pages: write`, `id-token: write`, plus `actions: write` for the refresh loop). It can
+  only *read* public data elsewhere.
+- No secret is ever needed or stored. Nothing is sent to any service other than GitHub.
+
+## Threats and mitigations
+
+| Threat | Mitigation |
+|---|---|
+| **Malicious analyzed repository** (hooks, scripts, build files designed to run code) | Nothing from it is executed: no `npm install`, no Gradle, no scripts. Git runs with `core.hooksPath=/dev/null`, without submodules and without LFS downloads. Files are read as text only. |
+| **Path tricks** (symbolic links pointing outside the clone, `../` paths) | `readText()` resolves the path, refuses anything outside the clone, uses `lstat` and reads regular files only. |
+| **Huge files or repositories** (exhaust memory or time) | Files over 1 MB are never read; repositories over `limits.repoSizeMb` are refused before cloning; commits, pull requests and issues are capped; the job has a 60-minute timeout. |
+| **Command injection through names** | The repository name is validated against GitHub's naming rules (`isRepoFullName`) and git is always called with an argument array, never through a shell. Workflow inputs reach scripts through environment variables, never through `${{ }}` inside `run:` commands. |
+| **Cross-site scripting** through titles, descriptions or file names shown on the dashboard | Every value from GitHub goes through `esc()` before `innerHTML`; `core/ui.js` helpers escape for you. |
+| **Token leakage** | `actions/checkout` runs with `persist-credentials: false`; the token is passed in the environment, never on a command line; the analyzed clone uses an anonymous HTTPS URL. |
+| **Engine supply chain** (dashboards run engine code with their token) | Dashboards pin a tag (`@v1`) of a public repository; the token's reach is limited to the dashboard repository. Owners who want full control can pin a commit SHA instead. |
+| **Setup page** | It runs in the visitor's browser and only calls the public GitHub API (read-only, anonymous). The config is committed by the visitor themself in GitHub's own editor. |
+
+## Privacy
+
+The dashboard only shows data GitHub already publishes for public repositories and profiles. Git commit
+emails are used to match authors to GitHub accounts but are **never written** to `data.json`.
+
+## Reporting a problem
+
+Open an issue on the engine repository, or contact the maintainer privately for anything exploitable.

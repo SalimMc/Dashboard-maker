@@ -1,0 +1,143 @@
+/**
+ * @file The dashboard.config.json format: defaults, validation and creation.
+ *
+ * The config is the only file a dashboard repository holds besides its workflows. The setup page writes it
+ * with buildConfig(), the build reads it with normalizeConfig(). Full reference: docs/configuration.md.
+ * Shared between the browser and Node: standard JavaScript only.
+ */
+
+import { PROJECT_TYPE_IDS } from './project-types.js';
+import { sectionInfo } from './sections.js';
+import { isRepoFullName, LOGIN_RE, parseTarget } from './targets.js';
+
+/** Name of the config file at the root of a dashboard repository. */
+export const CONFIG_FILE = 'dashboard.config.json';
+
+/** Current version of the config format. A breaking change of the format means a new major engine tag. */
+export const CONFIG_VERSION = 1;
+
+/** Default limits, chosen so that a large repository still builds in a few minutes. */
+export const DEFAULT_LIMITS = Object.freeze({ commits: 20000, pulls: 1000, issues: 1000, repoSizeMb: 1500, repos: 300 });
+
+/** Default settings. */
+export const DEFAULT_SETTINGS = Object.freeze({ title: null, timezone: 'UTC', hideBots: true });
+
+/**
+ * Whether a string is a time zone name the runtime knows (e.g. "Europe/Zurich").
+ * @param {unknown} tz - Candidate time zone.
+ * @returns {boolean} True when Intl accepts it.
+ */
+export function isTimeZone(tz) {
+  if (typeof tz !== 'string' || !tz) return false;
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Reads the target of a raw config, accepting both the object form and a plain string.
+ * @param {unknown} raw - The `target` value of the file.
+ * @param {string[]} errors - Receives a message when the target is invalid.
+ * @returns {object | null} The validated target.
+ */
+function readTarget(raw, errors) {
+  const target = typeof raw === 'string' ? parseTarget(raw)
+    : raw?.kind === 'repo' && isRepoFullName(raw.repo) ? { kind: 'repo', repo: raw.repo }
+      : raw?.kind === 'user' && LOGIN_RE.test(raw.login || '') ? { kind: 'user', login: raw.login } : null;
+  if (!target) errors.push('"target" must be {"kind": "repo", "repo": "owner/name"} or {"kind": "user", "login": "name"}.');
+  return target;
+}
+
+/**
+ * Reads the section list, keeping only ids that exist for the target kind.
+ * @param {unknown} raw - The `sections` value of the file.
+ * @param {string | undefined} kind - Target kind.
+ * @param {string[]} errors - Receives a message per invalid entry.
+ * @returns {string[] | null} Section ids, or null to use the recommended ones.
+ */
+function readSections(raw, kind, errors) {
+  if (raw == null) return null;
+  if (!Array.isArray(raw)) {
+    errors.push('"sections" must be a list of section ids.');
+    return null;
+  }
+  const ok = [];
+  for (const id of raw) {
+    const info = sectionInfo(id);
+    if (!info) errors.push(`Unknown section "${id}".`);
+    else if (kind && info.target !== kind) errors.push(`Section "${id}" is for ${info.target} targets, not ${kind} targets.`);
+    else if (!ok.includes(id)) ok.push(id);
+  }
+  return ok;
+}
+
+/**
+ * Merges numeric overrides into defaults, rejecting anything that is not a positive integer.
+ * @param {Record<string, number>} defaults - Default values.
+ * @param {unknown} raw - Overrides from the file.
+ * @param {string} name - Key of the object in the file, for messages.
+ * @param {string[]} errors - Receives a message per invalid value.
+ * @returns {Record<string, number>} The merged values.
+ */
+function readLimits(defaults, raw, name, errors) {
+  const out = { ...defaults };
+  for (const [key, value] of Object.entries(raw || {})) {
+    if (!(key in defaults)) errors.push(`Unknown key "${name}.${key}".`);
+    else if (!Number.isInteger(value) || value <= 0) errors.push(`"${name}.${key}" must be a positive integer.`);
+    else out[key] = value;
+  }
+  return out;
+}
+
+/**
+ * Validates a parsed config file and fills in every default.
+ * @param {unknown} raw - The parsed JSON of dashboard.config.json.
+ * @returns {{ok: boolean, errors: string[], config: object | null}} The normalized config when ok.
+ */
+export function normalizeConfig(raw) {
+  const errors = [];
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { ok: false, errors: ['The config must be a JSON object.'], config: null };
+  }
+  if (raw.version !== undefined && raw.version !== CONFIG_VERSION) errors.push(`Unsupported "version" ${raw.version}, expected ${CONFIG_VERSION}.`);
+  const target = readTarget(raw.target, errors);
+  if (raw.projectType != null && !PROJECT_TYPE_IDS.includes(raw.projectType)) errors.push(`Unknown "projectType" "${raw.projectType}".`);
+  const sections = readSections(raw.sections, target?.kind, errors);
+  const s = raw.settings || {};
+  const settings = { ...DEFAULT_SETTINGS };
+  if (s.title != null) settings.title = String(s.title).slice(0, 120);
+  if (s.timezone != null) isTimeZone(s.timezone) ? (settings.timezone = s.timezone) : errors.push(`Unknown time zone "${s.timezone}".`);
+  if (s.hideBots != null) settings.hideBots = Boolean(s.hideBots);
+  const limits = readLimits(DEFAULT_LIMITS, raw.limits, 'limits', errors);
+  if (errors.length) return { ok: false, errors, config: null };
+  return { ok: true, errors, config: { version: CONFIG_VERSION, target, projectType: raw.projectType ?? null, sections, settings, limits } };
+}
+
+/**
+ * Creates the config object written by the setup page, with a stable key order and no default noise.
+ * @param {{target: object, projectType?: string | null, sections?: string[], settings?: object}} choices - What the person picked.
+ * @returns {object} A config object that normalizeConfig() accepts.
+ */
+export function buildConfig({ target, projectType = null, sections, settings = {} }) {
+  const config = { version: CONFIG_VERSION, target };
+  if (projectType) config.projectType = projectType;
+  if (sections) config.sections = [...sections];
+  const kept = Object.fromEntries(Object.entries(settings).filter(([k, v]) => v != null && v !== '' && v !== DEFAULT_SETTINGS[k]));
+  if (Object.keys(kept).length) config.settings = kept;
+  return config;
+}
+
+/**
+ * Link that opens GitHub's "new file" editor with the config already filled in.
+ * @param {string} repo - "owner/name" of the dashboard repository.
+ * @param {string} branch - Branch to commit to.
+ * @param {string} content - File content.
+ * @returns {string} The github.com URL.
+ */
+export function newFileUrl(repo, branch, content) {
+  const params = new URLSearchParams({ filename: CONFIG_FILE, value: content });
+  return `https://github.com/${repo}/new/${encodeURIComponent(branch)}?${params}`;
+}

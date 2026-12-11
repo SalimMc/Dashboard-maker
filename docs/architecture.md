@@ -1,0 +1,104 @@
+# Architecture
+
+## The big picture
+
+Two repositories take part in every dashboard:
+
+- **The engine** (this repository): all the code, the site, and two *reusable workflows*.
+- **A dashboard repository** (created from [Dashboard-starter](https://github.com/SalimMc/Dashboard-starter)):
+  two ten-line workflows that call the engine, and `dashboard.config.json`.
+
+```mermaid
+flowchart LR
+  subgraph Dashboard repository
+    W[dashboard.yml] -->|uses build.yml@v1| B
+    C[dashboard.config.json]
+  end
+  subgraph Engine run in GitHub Actions
+    B[build.yml] --> S[scripts/build.js]
+    S -->|reads| C
+    S -->|git clone, read only| T[(Analyzed repository)]
+    S -->|REST + GraphQL, read only| A[(GitHub API)]
+    S --> D[public/ = site + data.json]
+  end
+  D -->|deploy-pages| P[GitHub Pages]
+  P --> V[Visitor's browser]
+```
+
+The engine runs inside the dashboard repository's own Actions: with its token, its minutes and its Pages
+site. The engine repository never runs anything for others. See [decisions.md](decisions.md) for why.
+
+## Build pipeline
+
+`scripts/build.js` does, in order:
+
+1. **Copy `site/`** to the output folder (`public/` in Actions, `dist/` locally).
+2. **Read the config** (`scripts/lib/output.js` → `readConfigFile`). Missing → write
+   `data.json = { configured: false }` and stop: the site shows the setup page.
+3. **Validate** with `normalizeConfig()` (`site/js/shared/config.js`). Errors → same as missing, with the
+   messages.
+4. **Prepare the target** (`scripts/lib/dashboard.js`):
+   - repository: check its size, clone it (`scripts/lib/git.js`), detect its type
+     (`site/js/shared/detect.js`) from its paths and manifest files;
+   - profile: read the user.
+5. **Create the context** (`scripts/lib/context.js`): lazy, cached loaders for commits, pull requests,
+   issues, file histories…
+6. **Run the analyzers** of the selected sections (`scripts/analyzers/index.js`). Each returns plain JSON;
+   a failing analyzer only marks its own section as failed.
+7. **Write `data.json`** ([data-format.md](data-format.md)).
+
+## The site
+
+The site is static HTML, CSS and native ES modules, plus Chart.js from a CDN. It has two pages:
+
+- `index.html` + `js/dashboard/main.js`: loads `data.json`; if not configured, redirects to the setup
+  page; otherwise creates one tab per section and calls the section's renderer the first time the tab opens.
+- `setup.html` + `js/setup/main.js`: the configuration wizard. It reads the target with the public GitHub
+  API from the visitor's browser, runs the **same** detection code as the build, and generates the config.
+
+## Shared code
+
+`site/js/shared/` is imported by both the browser and Node. It holds everything both sides must agree on:
+target parsing, the config format, the project types, the framework catalog, the detection rules and the
+section catalog. It uses only standard JavaScript (no DOM, no Node built-ins). This is why the setup page and
+the build always detect the same type.
+
+## Folder layout
+
+```
+.
+├── .github/workflows/
+│   ├── build.yml            reusable: build + deploy a dashboard (called by dashboard repositories)
+│   ├── refresh.yml          reusable: rebuild loop every N minutes
+│   └── ci.yml               tests of this repository
+├── docs/                    this documentation
+├── examples/                example configs
+├── scripts/                 build side (Node, no dependencies)
+│   ├── build.js             entry point
+│   ├── serve.js             local static server
+│   ├── lib/                 infrastructure: args, git, git log, GitHub client, identities, context,
+│   │   │                    file histories, time helpers, output
+│   │   ├── routes/          readers of file-based routes and endpoint declarations
+│   │   └── schema/          readers of SQL / Prisma schemas and ORM models
+│   └── analyzers/           one module per section: repo/*.js and user/*.js, registry in index.js
+├── site/                    published as is
+│   ├── index.html, setup.html, logo.svg
+│   ├── css/                 base.css (shared), dashboard.css, setup.css
+│   └── js/
+│       ├── shared/          code shared with the build (see above)
+│       ├── core/            browser helpers: format, ui (HTML pieces), charts, theme
+│       ├── sections/        one renderer per section, registry in index.js
+│       ├── dashboard/       dashboard page entry
+│       └── setup/           setup page: entry, probe (GitHub reads), views (HTML)
+└── tests/                   node:test suites, including the code-rule checks
+```
+
+## Module boundaries
+
+| Layer | May import | Must not import |
+|---|---|---|
+| `site/js/shared/` | other shared modules | DOM, Node built-ins, anything else |
+| `site/js/core/` | `shared/` | `sections/`, pages |
+| `site/js/sections/` | `core/`, `shared/` | pages, other sections (except small helpers such as `fileLink`) |
+| `scripts/lib/` | `site/js/shared/`, Node built-ins | `scripts/analyzers/` (except `dashboard.js`, the orchestrator) |
+| `scripts/analyzers/` | `scripts/lib/`, `site/js/shared/` | other analyzers (except exported pure helpers) |

@@ -1,0 +1,92 @@
+# Implementation decisions
+
+Each entry gives the decision, the reason, and the alternatives that were rejected.
+
+## 1. Everything runs on GitHub, in the owner's repository
+
+**Decision**: a dashboard is a repository created from a template; it calls the engine's reusable workflow
+and is served by its own GitHub Pages site.
+
+**Why**: no server to pay for or maintain, no database, no secrets, and each dashboard uses its own Actions
+quota and token. The engine repository never computes anything for strangers, which keeps it inside GitHub's
+acceptable use of Actions and makes abuse (spam, huge repositories) the owner's own business.
+
+**Rejected**:
+- *A public website where anyone pastes a link, computed in the browser*: the anonymous API allows 60
+  requests per hour per visitor and cannot clone or run `git log`, so most analyses would be impossible.
+- *"Sign in with GitHub" on a static site*: OAuth needs a server to keep the client secret.
+- *Analyses triggered by opening an issue on the engine repository*: Actions would compute other people's
+  repositories, a grey zone of GitHub's terms, with spam and injection risks to manage.
+
+## 2. Reusable workflow instead of forks
+
+**Decision**: the starter holds two workflow files and the config; the code is checked out from the
+engine at build time, at the `v1` tag.
+
+**Why**: dashboards update themselves when `v1` moves, with no "Sync fork" click and no merge conflict
+possible. A broken `main` never reaches users because they follow a tag.
+
+**Rejected**: *forking the engine*. Forks have Actions disabled by default, need manual syncing, and a
+workflow token cannot push changes to `.github/workflows/`, so automatic syncing breaks whenever a workflow
+changes.
+
+## 3. A missing config file means "show the setup page"
+
+**Decision**: the starter contains no `dashboard.config.json`; the build publishes the setup page until one
+exists, and the setup page opens GitHub's "new file" editor pre-filled with it.
+
+**Why**: the engine never ships the file, so updates can never conflict with it, and creating it is one
+click plus "Commit". A blank file is treated like a missing one, for people who create it by hand.
+
+## 4. One detection module shared by the browser and the build
+
+**Decision**: detection, the config format and the section catalog live in `site/js/shared/` and use only
+standard JavaScript.
+
+**Why**: the setup page (API data) and the build (clone) must recommend the same sections. Sharing the code
+makes disagreement impossible and lets the same tests cover both.
+
+## 5. Weighted rules for the project type, always overridable
+
+**Decision**: a transparent vote of simple rules on paths and manifest contents, with reasons shown to the
+person, and a `projectType` override.
+
+**Why**: projects mix technologies; a rule table is easy to read, test and extend, and its reasons explain
+the result. Machine learning or full parsing would be heavier and harder to trust. When the vote is wrong,
+the person fixes it in one click.
+
+## 6. Analysis at build time, small pre-aggregated JSON for the site
+
+**Decision**: analyzers compute series and rankings; the site only draws them.
+
+**Why**: the site stays fast on phones even for big repositories, and the heavy work runs once per build
+instead of in every visitor's browser. Interactive filters that need raw data can be added per section.
+
+## 7. Lazy, cached context; isolated sections
+
+**Decision**: shared data (commits, pull requests, file histories) is loaded on first use by the context;
+each analyzer runs in a `try/catch`.
+
+**Why**: unselected sections cost nothing, shared downloads happen once, and one failing analyzer (an odd
+file, an API hiccup) never takes the whole dashboard down.
+
+## 8. Regex readers rather than parsers
+
+**Decision**: routes, endpoints and models are found with regular expressions over text.
+
+**Why**: one engine must read a dozen languages without dependencies and without executing anything.
+Regexes are imperfect but safe, fast and good enough for an overview; each reader is unit-tested.
+
+## 9. No dependencies, no bundler
+
+**Decision**: Node built-ins only on the build side; plain ES modules and Chart.js from a CDN on the site.
+
+**Why**: nothing to install in the workflow (faster builds), no supply-chain surface, nothing to keep up to
+date, and the code runs as written. Tests use `node:test`.
+
+## 10. A refresh loop instead of cron
+
+**Decision**: the refresh workflow waits, dispatches a build, then dispatches itself.
+
+**Why**: GitHub drops many scheduled runs and disables them after 60 days without commits. This loop was
+proven on the original FestivAR dashboard. A daily cron stays in the starter only to restart the loop.

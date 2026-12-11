@@ -1,0 +1,75 @@
+# Reusable workflow: builds a dashboard and publishes it to GitHub Pages.
+#
+# Called from a dashboard repository (see Dashboard-starter) with:
+#   jobs:
+#     dashboard:
+#       uses: SalimMc/Dashboard-maker/.github/workflows/build.yml@v1
+# The caller must grant `contents: read`, `pages: write` and `id-token: write`, and have
+# Settings -> Pages -> Source = "GitHub Actions".
+#
+# Steps: check out the caller's repository (only dashboard.config.json is used), check out this engine at
+# `engine-ref`, run scripts/build.js, then upload and deploy the result. The analyzed repository is cloned
+# and read by the build but never executed (docs/security.md).
+name: Build dashboard (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      engine-ref:
+        description: Version of the engine to run. Keep it equal to the tag the caller uses after "@".
+        type: string
+        default: v1
+      engine-repository:
+        description: Repository of the engine (change it only to run a fork of Dashboard-maker).
+        type: string
+        default: SalimMc/Dashboard-maker
+      config-path:
+        description: Path of the config file in the caller's repository.
+        type: string
+        default: dashboard.config.json
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out the dashboard repository (for its config)
+        uses: actions/checkout@v4
+        with:
+          path: host
+          persist-credentials: false
+
+      - name: Check out the engine
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.engine-repository }}
+          ref: ${{ inputs.engine-ref }}
+          path: engine
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Build the dashboard
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # created by GitHub for this run, read-only on other repositories
+          CONFIG_PATH: host/${{ inputs.config-path }}
+          HOST_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
+        run: node engine/scripts/build.js --out public --work .work
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

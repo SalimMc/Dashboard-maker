@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set up your dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/setup.css">
+  <script type="module" src="js/setup/main.js"></script>
+</head>
+<body>
+  <!-- Setup page: the person types a repository or profile link, the page detects the project type in the
+       browser (public GitHub API), lets them pick sections and settings, and generates dashboard.config.json.
+       Filled by js/setup/main.js. -->
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="-52 -52 104 104" aria-hidden="true"><use href="logo.svg#logo"/></svg>
+      <h1>Set up your dashboard</h1>
+    </div>
+    <div class="topbar-right">
+      <button id="themeBtn" class="icon-btn" title="Toggle theme">◐</button>
+    </div>
+  </header>
+  <main id="main" class="setup"><div class="loading">Loading…</div></main>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <!-- ES modules: serve over HTTP (npm run serve locally), never open the file directly. -->
+  <script type="module" src="js/dashboard/main.js"></script>
+</head>
+<body>
+  <!-- Dashboard page. js/dashboard/main.js loads data.json: when the dashboard is not configured yet it
+       redirects to setup.html, otherwise it fills the title, the tabs and one <section> per section. -->
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="-52 -52 104 104" aria-hidden="true"><use href="logo.svg#logo"/></svg>
+      <div>
+        <h1 id="title">Dashboard</h1>
+        <a id="targetLink" class="muted small" target="_blank" rel="noopener"></a>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="topbar-right">
+      <span id="updated" class="muted small"></span>
+      <a class="muted small" href="setup.html" title="Create a new configuration">Reconfigure</a>
+      <button id="themeBtn" class="icon-btn" title="Toggle theme">◐</button>
+    </div>
+  </header>
+  <main id="main"><div class="loading">Loading data…</div></main>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# Limitations
+
+| Limitation | Why | Workaround |
+|---|---|---|
+| **Public targets only** | The automatic `GITHUB_TOKEN` cannot read private repositories of other accounts. | Add a fine-grained token as a secret and pass it to the build (not supported out of the box yet). |
+| **Dashboards are public** | GitHub Pages of a public repository are public; Pages on private repositories needs a paid plan. | Only public data is shown anyway. |
+| **Pages must be enabled by hand** | A workflow token cannot turn on Pages. | One setting, see [getting-started.md](getting-started.md). |
+| **History is capped** | `limits.commits`, `limits.pulls`, `limits.issues` keep builds within minutes. Files older than the analyzed history show no creator. | Raise the limits in the config. |
+| **Authors GitHub cannot link** keep their git name, and one person with several unlinked emails may appear twice | Git only records a name and an email. | Link the email to the GitHub account. |
+| **Detection is heuristic** | It reads paths and manifests, not the code. | Set `projectType`, pick sections by hand. |
+| **Regex readers miss unusual code** (routes built dynamically, models declared indirectly) | No code is executed or fully parsed. | — |
+| **Notebooks over 1 MB** (large outputs) are counted with 0 cells | Files over 1 MB are not read, for safety. | Clear outputs before committing. |
+| **Profile contributions** show public contributions only, and without a token only 90 days of events | That is what the GitHub API exposes. | — |
+| **Setup page** can make 60 API calls per hour per visitor | Anonymous GitHub API limit. | Write the config by hand from [the examples](../examples). |
+| **No history across builds** yet (trends of open issues, etc.) | Each build starts from scratch. | Planned: keep daily snapshots on a `data` branch like the FestivAR dashboard. |
