@@ -15,7 +15,7 @@ const EXTENSIONS = {
   cs: 'C#', fs: 'F#', vb: 'Visual Basic', lua: 'Lua', gd: 'GDScript', gdshader: 'GDShader', shader: 'ShaderLab',
   hlsl: 'HLSL', glsl: 'GLSL', ex: 'Elixir', exs: 'Elixir', erl: 'Erlang', hs: 'Haskell', ml: 'OCaml', clj: 'Clojure',
   sql: 'SQL', prisma: 'Prisma', graphql: 'GraphQL', sh: 'Shell', bash: 'Shell', ps1: 'PowerShell', bat: 'Batchfile',
-  asm: 'Assembly', s: 'Assembly', zig: 'Zig', nim: 'Nim', sol: 'Solidity', tf: 'HCL', pl: 'Perl',
+  tex: 'TeX', sty: 'TeX', cls: 'TeX', asm: 'Assembly', s: 'Assembly', zig: 'Zig', nim: 'Nim', sol: 'Solidity', tf: 'HCL', pl: 'Perl',
 };
 
 /** Path patterns that never describe the project's own code: dependencies, build output, IDE files, minified bundles. */

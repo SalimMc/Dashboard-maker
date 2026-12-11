@@ -54,6 +54,9 @@ File-based conventions: Next.js (app and pages routers), SvelteKit, Nuxt, Remix 
 Declarations in code: Express-like routers, Flask, FastAPI, Django `urls.py`, Spring mappings, Ktor routing,
 Laravel. At most 800 source files are scanned and 500 endpoints kept.
 
+Recommended for full-stack and back-end projects, and for front ends that use a framework: a plain HTML site
+has no routes to find. When nothing is found, the tab shows a single explanation instead of empty tables.
+
 ### Data model
 
 Prisma models, SQL `CREATE TABLE`, Django and SQLAlchemy models, Room and JPA `@Entity` classes, Mongoose

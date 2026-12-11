@@ -68,10 +68,22 @@ test('iOS app', () => {
 });
 
 test('anything else is a library with low confidence', () => {
-  const d = detect(['src/lib.rs', 'Cargo.toml', 'README.md'], { 'Cargo.toml': '[package]\nname = "x"' });
+  const d = detect(['src/lib.rs', 'README.md']);
   assert.equal(d.type, 'library');
   assert.equal(d.confidence, 'low');
   assert.deepEqual(d.languages, [{ language: 'Rust', files: 1 }]);
+});
+
+test('a package with a command-line entry point is a tool, even when it ships HTML and CSS', () => {
+  const paths = ['pyproject.toml', 'tool/cli.py', 'tool/site/template.html', 'tool/site/css/a.css'];
+  const d = detect(paths, { 'pyproject.toml': '[project]\nname = "tool"\n\n[project.scripts]\ntool = "tool.cli:main"\n' });
+  assert.equal(d.type, 'library');
+  assert.equal(d.confidence, 'high');
+});
+
+test('package rules never override an application framework', () => {
+  const d = detect(['pyproject.toml', 'app.py'], { 'pyproject.toml': '[project]\ndependencies = [\n  "flask>=3",\n]\n[project.scripts]\nrun = "app:main"\n' });
+  assert.equal(d.type, 'web-backend');
 });
 
 test('dependencies and build output never count', () => {

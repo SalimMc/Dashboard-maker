@@ -30,7 +30,8 @@ test('generic repository sections are always recommended', () => {
 
 test('project-specific sections follow the type and traits', () => {
   assert.ok(defaultSections('repo', { type: 'android', traits: noTraits }).includes('screens'));
-  assert.ok(defaultSections('repo', { type: 'web-frontend', traits: noTraits }).includes('routes'));
+  assert.ok(defaultSections('repo', { type: 'web-frontend', frameworks: ['React'], traits: noTraits }).includes('routes'));
+  assert.ok(!defaultSections('repo', { type: 'web-frontend', frameworks: [], traits: noTraits }).includes('routes'));
   assert.ok(defaultSections('repo', { type: 'game', traits: noTraits }).includes('game'));
   assert.ok(defaultSections('repo', { type: 'library', traits: { ...noTraits, database: ['SQLite'] } }).includes('data-model'));
   assert.ok(!defaultSections('repo', { type: 'library', traits: noTraits }).includes('screens'));

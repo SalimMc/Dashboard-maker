@@ -14,8 +14,10 @@ ignored everywhere (`isIgnoredPath()` in `languages.js`).
 ## How the vote works
 
 Each rule of `RULES` adds a weight to one type when it matches. The type with the highest total wins; ties
-go to the type listed first in `project-types.js`. "Library" always gets 1 point, so it wins only when
-nothing else matched.
+go to the type listed first in `project-types.js`. "Library" always gets 1 point, so it wins when
+nothing else matched; packages and command-line tools also earn it points, but only when no application
+framework (front end, server, game, mobile, data) was found, so a Flask app with a `[project.scripts]` entry
+stays a back end.
 
 | Type (`projectType`) | Main signals (weight) |
 |---|---|
@@ -26,7 +28,7 @@ nothing else matched.
 | `web-backend` | Express, Fastify, Koa, NestJS, Django, Flask, FastAPI, Spring Boot, Ktor, Rails, Sinatra, Laravel, Symfony, Gin, Echo, Fiber, Actix, Axum (5), `manage.py` (3) |
 | `game` | Unity, Godot or Unreal project files (8), libGDX, LWJGL, Pygame, Phaser or Bevy (6), scene files (2) |
 | `data-science` | notebooks (3), 5+ notebooks (3), pandas / NumPy / scikit-learn / PyTorch / TensorFlow (3) |
-| `library` | fallback (1) |
+| `library` | command-line entry point: `[project.scripts]` / `console_scripts`, `"bin"` in `package.json`, `[[bin]]` in `Cargo.toml` (3); package manifest: `[project]` or `setup(` in Python, `[package]` in Cargo, a `.gemspec` (2); fallback (1) |
 
 **Confidence**: high from 6 points, medium from 3, low below.
 

@@ -25,6 +25,12 @@ const routeRows = (routes, page) => routes.map((r) => [`<code>${esc(r.route)}</c
  * @returns {void}
  */
 export function render(el, data, page) {
+  if (!data.pages.length && !data.api.length && !data.endpoints.length) {
+    el.innerHTML = card('Routes & API', `<p class="muted">No pages or API endpoints found in ${data.scanned} source files. This section reads
+      file-based routing (Next.js, Nuxt, SvelteKit, Remix, Astro) and route declarations (Express, Flask, FastAPI, Django, Spring, Ktor,
+      Laravel); a plain HTML site has none. You can remove it with <b>Reconfigure</b>.</p>`);
+    return;
+  }
   const cols = [{ label: 'Route' }, { label: 'File' }, { label: 'Framework' }, { label: 'Created by' }, { label: 'Created', num: true }];
   const endpointRows = data.endpoints.map((e) => [pill(e.method, TONE[e.method] || ''), `<code>${esc(e.path)}</code>`, `${fileLink(page, e.file)}<span class="muted small">:${e.line}</span>`]);
   el.innerHTML = `

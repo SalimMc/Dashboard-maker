@@ -15,7 +15,17 @@ import { findFrameworks, MANIFEST_PATTERNS } from './frameworks.js';
 import { isIgnoredPath, languagesByFiles } from './languages.js';
 import { detectTraits } from './traits.js';
 
-const { JVM } = MANIFEST_PATTERNS;
+const { JVM, PY, PKG, CARGO } = MANIFEST_PATTERNS;
+
+/** Framework kinds that make a project an application rather than a package or tool. */
+const APP_KINDS = ['frontend', 'fullstack', 'backend', 'game', 'mobile', 'data'];
+
+/**
+ * Whether the project is a package without any application framework (so a package rule may apply).
+ * @param {object} p - Probe.
+ * @returns {boolean} True when no application framework was found.
+ */
+const plainPackage = (p) => !APP_KINDS.some((kind) => p.kind(kind));
 
 /**
  * Scoring rules. `test` receives the probe; a matching rule adds `weight` to `type` and records `reason`.
@@ -41,6 +51,8 @@ export const RULES = [
   { type: 'data-science', weight: 3, reason: 'Jupyter notebooks', test: (p) => p.has(/\.ipynb$/) },
   { type: 'data-science', weight: 3, reason: 'five notebooks or more', test: (p) => p.count(/\.ipynb$/) >= 5 },
   { type: 'data-science', weight: 3, reason: 'data / machine learning libraries', test: (p) => p.kind('data') },
+  { type: 'library', weight: 3, reason: 'package with a command-line entry point', test: (p) => plainPackage(p) && (p.dep(PY, /\[project\.scripts\]|console_scripts/) || p.dep(PKG, /"bin"\s*:/) || p.dep(CARGO, /\[\[bin\]\]/)) },
+  { type: 'library', weight: 2, reason: 'publishable package manifest', test: (p) => plainPackage(p) && (p.dep(PY, /^\[project\]|setup\(/m) || p.dep(CARGO, /^\[package\]/m) || p.has(/\.gemspec$/)) },
   { type: 'library', weight: 1, reason: 'no specific framework found', test: () => true },
 ];
 

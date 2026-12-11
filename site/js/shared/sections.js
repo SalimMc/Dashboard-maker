@@ -18,7 +18,8 @@
  */
 
 const always = () => true;
-const isWeb = (d) => d.type.startsWith('web-');
+/** Routes need a server, or a front-end framework with file-based routing: plain HTML sites have none. */
+const hasRoutes = (d) => ['web-fullstack', 'web-backend'].includes(d.type) || (d.type === 'web-frontend' && d.frameworks?.length > 0);
 
 /** @type {SectionInfo[]} In display order. */
 export const SECTIONS = [
@@ -29,7 +30,7 @@ export const SECTIONS = [
   { id: 'issues', target: 'repo', title: 'Issues', description: 'Open issues, issues opened and closed per week, labels and time to close.', recommended: always },
   { id: 'code', target: 'repo', title: 'Code', description: 'Lines per language and folder, biggest files and hotspots (files changed often and recently).', recommended: always },
   { id: 'screens', target: 'repo', title: 'Screens', description: 'UI screens paired with their ViewModels (Android, iOS, Flutter, MVVM projects).', recommended: (d) => ['android', 'ios'].includes(d.type) || d.traits.mvvm },
-  { id: 'routes', target: 'repo', title: 'Routes & API', description: 'Pages of the site and API endpoints, from file-based routing and route declarations.', recommended: isWeb },
+  { id: 'routes', target: 'repo', title: 'Routes & API', description: 'Pages of the site and API endpoints, from file-based routing and route declarations.', recommended: hasRoutes },
   { id: 'data-model', target: 'repo', title: 'Data model', description: 'Database tables, models, collections and migrations.', recommended: (d) => d.traits.database.length > 0 },
   { id: 'game', target: 'repo', title: 'Game content', description: 'Engine, scenes, scripts and assets (images, sounds, models…).', recommended: (d) => d.type === 'game' },
   { id: 'notebooks', target: 'repo', title: 'Notebooks', description: 'Jupyter notebooks with their cells, and the data files of the repository.', recommended: (d) => d.type === 'data-science' || d.traits.notebooks > 0 },
