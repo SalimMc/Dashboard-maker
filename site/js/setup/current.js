@@ -31,7 +31,8 @@ export function savedFor(saved, target) {
 /**
  * Per-repository sections to write in the config. Repositories whose sections are shown on the page are written
  * only when the choice differs from the recommended one (the others follow their detection at each build);
- * repositories not shown keep the choice of the current config; repositories out of the group are dropped.
+ * repositories not shown keep the choice of the current config; repositories out of the group are dropped, unless the list is made
+ * again at each build: they can come back.
  * @param {Record<string, string[]> | null | undefined} saved - repoSections of the current config.
  * @param {{repo: string, picked: string[], recommended: string[]}[]} shown - Repositories whose sections are shown.
  * @param {object} target - Group target being written.
@@ -39,7 +40,7 @@ export function savedFor(saved, target) {
  */
 export function mergeRepoSections(saved, shown, target) {
   const has = (list, repo) => (list || []).some((r) => same(r, repo));
-  const inGroup = (repo) => (target.repos ? has(target.repos, repo) : !has(target.exclude, repo));
+  const inGroup = (repo) => target.top || (target.repos ? has(target.repos, repo) : !has(target.exclude, repo));
   const kept = Object.entries(saved || {}).filter(([repo]) => !shown.some((m) => same(m.repo, repo)));
   const changed = shown.filter((m) => m.picked.join() !== m.recommended.join()).map((m) => [m.repo, m.picked]);
   return Object.fromEntries([...kept, ...changed].filter(([repo]) => inGroup(repo)));

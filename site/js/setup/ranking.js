@@ -1,9 +1,10 @@
 /**
- * @file Picking repositories of a profile: the order they are listed in and the ones ticked at first.
- * Pure functions; the data comes from probe.js.
+ * @file Picking repositories of a profile: the ones ticked at first, and the commits to read to order them
+ * (shared/repo-ranking.js). Pure functions; the data comes from probe.js.
  */
 
 import { later } from '../core/i18n.js';
+import { topRepos } from '../shared/repo-ranking.js';
 
 /** Repositories taken at first when the person starts picking. */
 export const DEFAULT_PICKS = 5;
@@ -15,38 +16,6 @@ export const ACTIVITY_SPANS = [
 
 /** Period measured at first. */
 export const DEFAULT_SPAN = 90;
-
-/**
- * Orders the repositories a person can pick, most worked on first: those with the most commits by that person,
- * wherever they are hosted (an organization's repository counts too), then their other repositories in their
- * original order. A commit that is also in a repository of the profile counts only there: the other one is a copy.
- * @param {{repo: string}[]} own - Repositories of the profile, most recently pushed first.
- * @param {{sha: string, repository: {full_name: string, description: string | null, fork: boolean, private: boolean}}[]} commits -
- *   Commits read; empty when unknown, as for organizations.
- * @param {number} [scale] - Commits that each entry stands for, when only a sample was read.
- * @returns {object[]} Repositories with their number of `commits`.
- */
-export function rankRepos(own, commits, scale = 1) {
-  const all = new Map(own.map((r) => [r.repo.toLowerCase(), { ...r, commits: 0 }]));
-  const keyOf = (c) => c.repository.full_name.toLowerCase();
-  const hosted = new Set(commits.filter((c) => all.has(keyOf(c))).map((c) => c.sha));
-  for (const c of commits) {
-    const r = c.repository;
-    const key = keyOf(c);
-    if (r.fork || r.private || (!all.has(key) && hosted.has(c.sha))) continue;
-    if (!all.has(key)) all.set(key, { repo: r.full_name, description: r.description, commits: 0 });
-    all.get(key).commits++;
-  }
-  return [...all.values()].map((r) => ({ ...r, commits: Math.round(r.commits * scale) })).sort((a, b) => b.commits - a.commits); // stable: ties keep their order
-}
-
-/**
- * The most active repositories: with commits first, then the most recently pushed ones.
- * @param {{repo: string}[]} ranked - Result of rankRepos().
- * @param {number} count - How many to take.
- * @returns {string[]} Repository names.
- */
-export const topRepos = (ranked, count) => ranked.slice(0, count).map((r) => r.repo);
 
 /**
  * Repositories ticked at first: those of the current config when some are listed, otherwise the most active ones.

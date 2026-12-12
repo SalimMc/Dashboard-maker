@@ -31,8 +31,8 @@ yet, the site shows the **setup page**.
    link per field, 10 at most. Links that cannot share a dashboard (a profile with a repository, two organizations)
    are refused with the reason. Click **Analyze**: the page reads them with the public GitHub API.
 2. **The config**, on a second page (**Change the links** goes back):
-   - *What to show*, for a profile or organization: **repositories you pick** (10 at most), **all its
-     repositories** (new ones join by themselves), or **the profile only**.
+   - *What to show*, for a profile or organization: **repositories you pick** (10 at most), **the most
+     active ones** (chosen again at each build, 10 at most), **all its repositories** (new ones join by themselves), or **the profile only**.
      With repositories, a **Profile** tab about the person or organization comes with them.
    - *Repositories*: tick the ones to include. For a person, choose how many to take (1 to 10) and over which period
      (last month, 3 months, year, all time): the ones with the most commits by that person are ticked, even when an

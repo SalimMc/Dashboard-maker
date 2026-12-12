@@ -31,7 +31,7 @@ export function createState(data, timezone) {
  * Forgets what was read and chosen about the previous links.
  * @param {object} state - Page state, changed in place.
  * @returns {object} The same state, with:
- *   `target` (parsed links), `account` (accountFacts(), for a profile), `own` (its repositories, once read), `scope` ('pick', 'group' or 'profile' for an
+ *   `target` (parsed links), `account` (accountFacts(), for a profile), `own` (its repositories, once read), `scope` ('pick', 'top', 'group' or 'profile' for an
  *   account, 'list' for repository links, 'repo' for one), `repos` (rows to tick), `ticked` (Set of names),
  *   `top` (most active repositories to take), `estimated`, `notice`, `detections` (Map: repository -> {detection},
  *   {error} or {loading}), `chosen` (Map: repository -> section ids), `sections` (general ones, null: recommended),
@@ -59,13 +59,13 @@ export function maxRepos(state) {
  * repositories of an organization, or the ones a person works on.
  * @param {object | null} saved - Current config.
  * @param {{login: string, type: string}} account - Facts about the account.
- * @returns {'pick'|'group'|'profile'} Scope.
+ * @returns {'pick'|'top'|'group'|'profile'} Scope.
  */
 export function initialScope(saved, account) {
   const same = (login) => login?.toLowerCase() === account.login.toLowerCase();
   if (same(saved?.target.org)) return 'group';
   if (same(saved?.target.login)) return 'profile';
-  if (saved?.target.repos && same(saved.settings.account)) return 'pick';
+  if (saved?.target.repos && same(saved.settings.account)) return saved.target.top ? 'top' : 'pick';
   return account.type === 'Organization' ? 'group' : 'pick';
 }
 
@@ -79,7 +79,9 @@ export function chosenTarget(state) {
   if (state.scope === 'profile') return { kind: 'user', login: state.account.login };
   const names = state.repos.map((r) => r.repo);
   if (!state.ticked.size) return null;
-  if (state.scope !== 'group') return { kind: 'group', repos: names.filter((n) => state.ticked.has(n)) };
+  const picked = { kind: 'group', repos: names.filter((n) => state.ticked.has(n)) };
+  if (state.scope === 'top') return { ...picked, top: { login: state.account.login, ...state.top } };
+  if (state.scope !== 'group') return picked;
   const exclude = names.filter((n) => !state.ticked.has(n));
   return { kind: 'group', org: state.account.login, ...(exclude.length ? { exclude } : {}) };
 }
@@ -97,7 +99,7 @@ export const isPerson = (state) => state.account?.type === 'User';
  * @returns {object} Settings.
  */
 export const chosenSettings = (state) => ({
-  ...state.settings, account: state.scope === 'pick' ? state.account.login : null,
+  ...state.settings, account: ['pick', 'top'].includes(state.scope) ? state.account.login : null,
   ...(isPerson(state) ? {} : Object.fromEntries(Object.keys(LINK_LISTS).map((key) => [key, []]))),
 });
 

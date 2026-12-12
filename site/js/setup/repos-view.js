@@ -12,6 +12,7 @@ import { ACTIVITY_SPANS } from './ranking.js';
 /** What a dashboard can show of a profile or organization. */
 const SCOPES = [
   ['pick', later('Repositories I pick'), later('the ones ticked below, and only them')],
+  ['top', later('The most active ones'), later('chosen again at each build: a new project joins by itself')],
   ['group', later('All its repositories'), later('new ones join by themselves; untick those to leave out')],
   ['profile', later('The profile only'), later('repositories, languages and contributions, without reading the code')],
 ];
@@ -57,18 +58,20 @@ function topControls(top, { max, person }) {
  * @returns {string} HTML.
  */
 export function reposCard(state, { max, person }) {
-  const picking = state.scope === 'pick';
+  const auto = state.scope === 'top'; // ticked by the build too: only to be seen
+  const picking = auto || state.scope === 'pick';
   const full = picking && state.ticked.size >= max;
   const sameOwner = new Set(state.repos.map((r) => r.repo.split('/')[0])).size === 1;
   const cells = state.repos.map((r) => {
     const on = state.ticked.has(r.repo);
-    return `<label class="cell${full && !on ? ' off' : ''}"><input type="checkbox" name="member" value="${esc(r.repo)}"${on ? ' checked' : full ? ' disabled' : ''}>
+    return `<label class="cell${(full || auto) && !on ? ' off' : ''}"><input type="checkbox" name="member" value="${esc(r.repo)}"${on ? ' checked' : ''}${auto || (full && !on) ? ' disabled' : ''}>
       <span><b>${esc(sameOwner ? baseName(r.repo) : r.repo)}</b><span class="muted small">${esc(facts(r, state.estimated))}</span>${r.description ? `<span class="muted small clamp" dir="auto">${esc(r.description)}</span>` : ''}</span></label>`;
   }).join('');
   const all = state.ticked.size >= Math.min(picking ? max : Infinity, state.repos.length);
   const note = state.scope === 'group' ? t('The {max} most recently pushed ones are analyzed.', { max }) : picking ? t('Up to {max}.', { max }) : '';
-  return `<div class="card-head"><div><h3>${esc(t('Repositories'))}</h3><p class="muted small">${esc(`${t('Tick the ones to include.')} ${note}`)}</p></div>
-    <div class="head-side"><b>${esc(t('{n} of {total} selected', { n: state.ticked.size, total: state.repos.length }))}</b><button class="link-btn" type="button" id="toggleAll">${esc(all ? t('Select none') : t('Select all'))}</button></div></div>
+  const text = auto ? t('An estimate of the list: each build makes it again, with the exact numbers of commits.') : `${t('Tick the ones to include.')} ${note}`;
+  return `<div class="card-head"><div><h3>${esc(t('Repositories'))}</h3><p class="muted small">${esc(text)}</p></div>
+    <div class="head-side"><b>${esc(t('{n} of {total} selected', { n: state.ticked.size, total: state.repos.length }))}</b>${auto ? '' : `<button class="link-btn" type="button" id="toggleAll">${esc(all ? t('Select none') : t('Select all'))}</button>`}</div></div>
     ${picking ? topControls(state.top, { max, person }) : ''}${state.notice ? `<p class="alert">${esc(state.notice)}</p>` : ''}
     <div class="cells">${cells || `<p class="muted">${esc(t('No public repository.'))}</p>`}</div>`;
 }

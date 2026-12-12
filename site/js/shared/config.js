@@ -38,7 +38,7 @@ function readTarget(raw, errors) {
       : raw?.kind === 'user' && LOGIN_RE.test(raw.login || '') ? { kind: 'user', login: raw.login } : normalizeGroup(raw);
   if (!target) {
     errors.push('"target" must be {"kind": "repo", "repo": "owner/name"}, {"kind": "user", "login": "name"}, '
-      + '{"kind": "group", "repos": ["owner/a", "owner/b"]} or {"kind": "group", "org": "name", "exclude": [...]}.');
+      + '{"kind": "group", "repos": ["owner/a", "owner/b"], "top": {"login": "name", "count": 10, "days": 90}} ("top" is optional) or {"kind": "group", "org": "name", "exclude": [...]}.');
   }
   return target;
 }

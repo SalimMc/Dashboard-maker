@@ -56,11 +56,14 @@ test('the scope shown first is the one of the current config', () => {
   assert.equal(initialScope(null, { login: 'me', type: 'User' }), 'pick');
   assert.equal(initialScope(savedConfig({ target: 'org' }).config, org), 'profile');
   assert.equal(initialScope(savedConfig({ target: { kind: 'group', repos: ['o/a'] }, settings: { account: 'org' } }).config, org), 'pick');
+  assert.equal(initialScope(savedConfig({ target: { kind: 'group', repos: ['o/a'], top: { login: 'org', count: 5, days: 30 } }, settings: { account: 'org' } }).config, org), 'top');
 });
 
 test('the target follows the scope and the ticked repositories', () => {
   const account = { login: 'o', type: 'User' };
   assert.deepEqual(chosenTarget(stateWith()), { kind: 'group', repos: ['o/a', 'o/b'] });
+  const top = { count: 2, days: 90 };
+  assert.deepEqual(chosenTarget(stateWith({ scope: 'top', account, top })), { kind: 'group', repos: ['o/a', 'o/b'], top: { login: 'o', ...top } });
   assert.deepEqual(chosenTarget(stateWith({ scope: 'group', account })), { kind: 'group', org: 'o', exclude: ['o/c'] });
   assert.deepEqual(chosenTarget(stateWith({ scope: 'profile', account })), { kind: 'user', login: 'o' });
   assert.equal(chosenConfig(stateWith({ ticked: new Set() })), null);
@@ -122,6 +125,9 @@ test('the repository cells stop at the limit and escape GitHub texts', () => {
   assert.match(html, /&lt;b&gt;/);
   assert.match(html, /id="topDays"/);
   assert.doesNotMatch(reposCard(state, { max: 1, person: false }), /id="topDays"/); // organizations: last push only
+  const auto = reposCard({ ...state, scope: 'top' }, { max: 10, person: true });
+  assert.match(auto, /value="o\/a" checked disabled/); // the build makes the list: nothing to tick
+  assert.doesNotMatch(auto, /toggleAll/);
 });
 
 test('the display card shows the settings', () => {

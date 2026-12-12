@@ -42,7 +42,8 @@ site. The engine repository never runs anything for others. See [decisions.md](d
    - repository: check its size, clone it (`scripts/lib/git.js`), detect its type
      (`site/js/shared/detect.js`) from its paths and manifest files;
    - profile: read the user;
-   - group (`scripts/lib/group.js`): list the members (`repos`, or the live repositories of `org`), prepare each
+   - group (`scripts/lib/group.js`): with `top`, make the list of repositories again (`scripts/lib/top-repos.js`); list the
+     members (`repos`, or the live repositories of `org`), prepare each
      one like a repository (`scripts/lib/repo-target.js`), and merge them into one context
      (`scripts/lib/group-context.js`) on which the group-wide analyzers run unchanged; per-repository sections
      run on each member's own context.
@@ -75,7 +76,7 @@ The site is static HTML, CSS and native ES modules, plus Chart.js from a CDN. It
 ## Shared code
 
 `site/js/shared/` is imported by both the browser and Node. It holds everything both sides must agree on:
-target parsing, the config format and its settings, the periods of the charts (week or month), the project types, the framework catalog, the detection rules and the
+target parsing, the config format and its settings, the order of the repositories of a person (`repo-ranking.js`), the periods of the charts (week or month), the project types, the framework catalog, the detection rules and the
 section catalog. It uses only standard JavaScript (no DOM, no Node built-ins). This is why the setup page and
 the build always detect the same type.
 
@@ -96,8 +97,8 @@ the build always detect the same type.
 │   │   │                    file histories, time helpers, output, snapshots (history.json), known (facts
 │   │   │                    for the setup page),
 │   │   │                    trends (series rebuilt from past events), repo-target (clone + detect
-│   │   │                    one repository), group, group-context and group-profile (group
-│   │   │                    targets), period-values (numbers of the charts per week),
+│   │   │                    one repository), group, group-context, group-profile and top-repos
+│   │   │                    (group targets), period-values (numbers of the charts per week),
 │   │   │                    sources, references and hotspots (risky files), reviews, review-effort and
 │   │   │                    pull-board (pull requests), period-details (Activity), daily (series per
 │   │   │                    day), items, commit-facts, commit-details and item-facts (Badges), milestones

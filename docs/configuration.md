@@ -78,18 +78,25 @@ Unknown keys in `settings` are ignored; unknown keys in `limits` are errors (the
 
 ## `target`
 
-Four forms are accepted:
+Five forms are accepted:
 
 ```json
 { "target": { "kind": "repo", "repo": "owner/name" } }
 { "target": { "kind": "user", "login": "name" } }
 { "target": { "kind": "group", "repos": ["owner/a", "owner/b"] } }
 { "target": { "kind": "group", "org": "name", "exclude": ["name/old"] } }
+{ "target": { "kind": "group", "repos": ["owner/a", "owner/b"], "top": { "login": "name", "count": 10, "days": 90 } } }
 ```
 
 A **group** follows several repositories together. With `repos`, exactly those; with `org` (a person or an
 organization), every public repository that is not a fork, archived or empty, read again at each build, so new
 repositories join by themselves; `exclude` leaves some out.
+
+With `top` (and `repos`), the list is made again at each build: the `count` repositories where `login` has the most commits over the last
+`days` days (`0`: all time), even when an organization hosts them, then their last pushed ones when there are not enough. Forks and private
+repositories are left out. For an organization, the last pushed ones. A repository leaves the dashboard when another one passes it; its
+Trends are kept, and go on when it comes back. `repos` is the list used when GitHub does not answer and no earlier build saved another one. Add
+`settings.account` with the same login for the **Profile** tab, as the setup page does. `limits.groupRepos` still applies.
 
 or simply a link or name, parsed like the setup page does:
 

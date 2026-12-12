@@ -265,3 +265,15 @@ The playlist without the Shorts (`UULF…`) is not documented by YouTube, so the
 
 **Rejected**: *the YouTube Data API* (needs a key, which would be public); *the feeds in the browser* (YouTube does not allow it); *subscribers and
 views* (not given without a key); *followers of GitLab* (refused without an account); *X, Instagram, TikTok, LinkedIn* (no public API).
+
+## 25. The most active repositories are chosen again at each build
+
+**Decision**: `target.top` makes the list of a group again at each build, with GitHub's commit search. The period is cut in ten slices, which find the
+repositories, then the commits of the first ones are counted exactly. The numbers of the Trends stay for every repository that was ever in the list.
+When the search does not answer, the list of the previous build is followed.
+
+**Why**: a search gives its first 1000 results, newest first: an active person would be measured on a few days only. Around thirty searches are what
+GitHub allows per minute to a build.
+
+**Rejected**: *the repositories listed by the profile* (those of organizations are missing); *the contributions of GraphQL* (one year at most, and nothing
+without a token); *keeping a repository that just left* (more than the number asked for would be cloned).

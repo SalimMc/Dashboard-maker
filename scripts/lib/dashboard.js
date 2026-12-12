@@ -10,6 +10,7 @@ import { knownFacts } from './known.js';
 import { prepareGroup, runGroupSections } from './group.js';
 import { prepareRepo } from './repo-target.js';
 import { parseHistory } from './snapshots.js';
+import { followTop } from './top-repos.js';
 import { runSections } from '../analyzers/index.js';
 import { defaultSections } from '../../site/js/shared/sections.js';
 import { accountOf } from '../../site/js/shared/targets.js';
@@ -31,14 +32,15 @@ async function prepare(config, gh, workDir, log) {
 
 /**
  * Builds the full data.json content of a configured dashboard.
- * @param {object} config - Normalized config (shared/config.js).
+ * @param {object} saved - Normalized config (shared/config.js).
  * @param {{token: string | null, workDir: string, host: object, engine: string, history?: object,
  *   log?: (m: string) => void}} options - Build options; `history`: what earlier builds saved (parseHistory() in scripts/lib/snapshots.js).
  * @returns {Promise<object>} The dashboard data (see docs/data-format.md).
  */
-export async function buildDashboard(config, { token, workDir, host, engine, history = parseHistory(null), log = () => {} }) {
+export async function buildDashboard(saved, { token, workDir, host, engine, history = parseHistory(null), log = () => {} }) {
   const gh = createGitHub({ token });
-  const base = { configured: true, engine, host, generatedAt: new Date().toISOString(), config, target: config.target, settings: config.settings };
+  const config = await followTop(saved, gh, { last: history.followed, log });
+  const base = { configured: true, engine, host, generatedAt: new Date().toISOString(), config: saved, target: config.target, settings: config.settings };
   let ctx;
   let detection;
   try {

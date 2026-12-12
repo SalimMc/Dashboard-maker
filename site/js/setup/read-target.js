@@ -7,7 +7,8 @@ import { later, t } from '../core/i18n.js';
 import { projectType } from '../shared/project-types.js';
 import { savedFor } from './current.js';
 import { probeCommits, probeOrgRepos, probeRepo, probeRepos, probeUser } from './probe.js';
-import { initialPicks, rankRepos, topRepos } from './ranking.js';
+import { rankRepos, topRepos } from '../shared/repo-ranking.js';
+import { initialPicks } from './ranking.js';
 import { initialScope, maxRepos } from './state.js';
 
 /** Shown when the commit search does not answer. */
@@ -40,17 +41,22 @@ export async function takeTop(state, newPeriod) {
 /**
  * Changes what is shown of an account and prepares its repositories.
  * @param {object} state - Page state.
- * @param {'pick'|'group'|'profile'} scope - Choice.
+ * @param {'pick'|'top'|'group'|'profile'} scope - Choice.
  * @returns {Promise<void>} Resolves when the state is ready.
  */
 export async function setScope(state, scope) {
   const { login } = state.account;
   if (scope !== 'profile') state.own ??= await probeOrgRepos(login);
+  const mine = state.saved?.settings.account?.toLowerCase() === login.toLowerCase() && state.saved.target;
+  const shown = state.scope === 'top' ? [...state.ticked] : mine?.repos || []; // leaving the automatic list starts from it
+  const first = !state.scope;
   Object.assign(state, { scope, sections: null, estimated: false });
-  if (scope === 'pick') {
-    const mine = state.saved?.settings.account?.toLowerCase() === login.toLowerCase();
+  if (scope === 'top') {
+    if (first && mine?.top) state.top = { count: Math.min(mine.top.count, maxRepos(state)), days: mine.top.days };
+    await takeTop(state, true);
+  } else if (scope === 'pick') {
     await rankByActivity(state);
-    state.ticked = new Set(initialPicks(state.repos, (mine && state.saved.target.repos) || [], maxRepos(state)));
+    state.ticked = new Set(initialPicks(state.repos, shown, maxRepos(state)));
     state.top.count = state.ticked.size || state.top.count;
   } else if (scope === 'group') {
     const saved = savedFor(state.saved, { kind: 'group', org: login });

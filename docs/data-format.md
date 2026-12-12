@@ -109,7 +109,8 @@ One snapshot per day, sorted, at most 1500. Metric keys are listed in `METRICS` 
 missing keys in old snapshots are simply not drawn. The snapshots of a file whose `target` differs from the config are ignored
 (and replaced), so retargeting a dashboard starts a new history.
 
-- `repos` (groups): the snapshots of each repository, for the Trends of its own page. They stay when it leaves the dashboard.
+- `repos` (groups): the snapshots of each repository, for the Trends of its own page. They stay when it leaves the dashboard, and go on when it comes back.
+- `target.repos` with `target.top`: the repositories of the last build, followed again when GitHub's search does not answer.
 - `achievements` (dashboard of a person): `id:level` (0 to 3) -> first day the level was reached. A level is never removed, and the
   earliest known day wins. They stay when the target changes, as long as the dashboard is about the same person.
 - `channels` (with `settings.channels`): what was read last of each YouTube channel, used again when YouTube refuses.

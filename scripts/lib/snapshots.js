@@ -13,6 +13,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { isRepoFullName } from '../../site/js/shared/targets.js';
 
 /** Format version of history.json. */
 export const HISTORY_VERSION = 1;
@@ -46,6 +47,14 @@ function readAchievements(raw) {
 }
 
 /**
+ * Reads the repositories followed by the previous build, when the list is made again at each one (top-repos.js).
+ * @param {object} before - Target of the file.
+ * @param {object} target - Target of the dashboard being built.
+ * @returns {{followed?: string[]}} The list, or nothing when it was made for another account.
+ */
+const readFollowed = (before, target) => (target.top && before?.top?.login === target.top.login && before.repos?.length && before.repos.every(isRepoFullName) ? { followed: before.repos } : {});
+
+/**
  * Reads the YouTube channels saved in a history file.
  * @param {unknown} raw - `channels` of the file.
  * @returns {{channels?: object[]}} The well-formed ones, or nothing without any.
@@ -66,7 +75,7 @@ const readSnapshots = (list) => (Array.isArray(list) ? list.filter((s) => s && D
  * Reads the content of a history file, keeping only well-formed entries.
  * @param {string | null} text - Content of history.json, or null when there is none.
  * @param {object} target - Target of the dashboard being built.
- * @returns {{snapshots: object[], repos: Record<string, object[]>, achievements: object | null, channels?: object[]}} Snapshots sorted by day;
+ * @returns {{snapshots: object[], repos: Record<string, object[]>, achievements: object | null, channels?: object[], followed?: string[]}} Snapshots sorted by day;
  *   nothing for a missing or invalid file.
  */
 export function parseHistory(text, target) {
@@ -80,7 +89,7 @@ export function parseHistory(text, target) {
   }
   if (raw?.version !== HISTORY_VERSION) return nothing;
   const repos = Object.fromEntries(Object.entries(raw.repos || {}).map(([repo, list]) => [repo, readSnapshots(list)]));
-  return { snapshots: sameTarget(raw.target, target) ? readSnapshots(raw.snapshots) : [], repos, achievements: readAchievements(raw.achievements), ...readSavedChannels(raw.channels) };
+  return { snapshots: sameTarget(raw.target, target) ? readSnapshots(raw.snapshots) : [], repos, achievements: readAchievements(raw.achievements), ...readSavedChannels(raw.channels), ...readFollowed(raw.target, target) };
 }
 
 /**

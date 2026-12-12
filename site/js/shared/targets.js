@@ -7,6 +7,8 @@
  *   - a group of repositories:   { kind: 'group', repos: ['owner/a', 'owner/b'] }
  *                             or { kind: 'group', org: 'name', exclude?: ['name/old'] } (every public, non-fork,
  *                                non-archived repository of a user or organization, read again at each build)
+ *     with `repos`, top?: { login, count, days } has the list made again at each build: the `count` most active
+ *     repositories of an account over `days` days (0: all time); `repos` is then the list to start from
  *
  * This module is shared: it runs in the browser (setup page) and in Node (build), so it must only use
  * standard JavaScript, no DOM and no Node built-ins.
@@ -64,20 +66,28 @@ export function parseTargets(input) {
 }
 
 /**
+ * Validates the list made again at each build.
+ * @param {unknown} top - `top` of a group target.
+ * @returns {boolean} True when it is absent or valid.
+ */
+const isTop = (top) => top === undefined || (LOGIN_RE.test(top?.login || '') && Number.isInteger(top.count) && top.count > 0 && Number.isInteger(top.days) && top.days >= 0 && top.days <= 36500);
+
+/**
  * Validates a group target, removing duplicates (names compared without case, like GitHub does).
  * @param {unknown} raw - Candidate group target.
- * @returns {object | null} { kind: 'group', repos } or { kind: 'group', org, exclude }, or null when invalid.
+ * @returns {object | null} { kind: 'group', repos, top? } or { kind: 'group', org, exclude }, or null when invalid.
  */
 export function normalizeGroup(raw) {
   if (raw?.kind !== 'group') return null;
   const unique = (list) => [...new Map(list.map((r) => [r.toLowerCase(), r])).values()];
   if (typeof raw.org === 'string') {
     const exclude = raw.exclude ?? [];
-    if (raw.repos !== undefined || !LOGIN_RE.test(raw.org) || !Array.isArray(exclude) || !exclude.every(isRepoFullName)) return null;
+    if (raw.repos !== undefined || raw.top !== undefined || !LOGIN_RE.test(raw.org) || !Array.isArray(exclude) || !exclude.every(isRepoFullName)) return null;
     return exclude.length ? { kind: 'group', org: raw.org, exclude: unique(exclude) } : { kind: 'group', org: raw.org };
   }
-  if (!Array.isArray(raw.repos) || !raw.repos.length || !raw.repos.every(isRepoFullName) || raw.exclude !== undefined) return null;
-  return { kind: 'group', repos: unique(raw.repos) };
+  if (!Array.isArray(raw.repos) || !raw.repos.length || !raw.repos.every(isRepoFullName) || raw.exclude !== undefined || !isTop(raw.top)) return null;
+  const { login, count, days } = raw.top || {};
+  return { kind: 'group', repos: unique(raw.repos), ...(raw.top ? { top: { login, count, days } } : {}) };
 }
 
 /**
