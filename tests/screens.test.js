@@ -26,6 +26,7 @@ test('an issue belongs to the screens its title names, the most precise one firs
 test('screens that only exist in an open issue are planned', () => {
   const issues = [issue(1, 'Implement the Saved events screen', 0), issue(2, 'Polish the login screen', 0), issue(3, 'Check that every screen works', 0), issue(4, 'Build the Old thing screen', 0, 1)];
   assert.deepEqual(plannedScreens([{ key: 'Login', feature: 'event' }], issues).map((u) => [u.key, u.feature, u.issues.length]), [['SavedEvents', 'event', 1]]);
+  assert.deepEqual(plannedScreens([], [{ title: 'Fix the bug on the home page', state: 'open' }]), []); // it exists already
 });
 
 test('the status follows the files, the issues and the tests over time', () => {

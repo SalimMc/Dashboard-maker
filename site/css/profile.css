@@ -17,9 +17,9 @@
 .figures dd { margin: 4px 0 0; font-size: clamp(26px, 3.2vw, 38px); font-weight: 700; line-height: 1.1; letter-spacing: -.03em; white-space: nowrap; }
 .figures p { margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
 
-.skyline { direction: ltr; display: flex; align-items: stretch; gap: 2px; height: 130px; border-bottom: 1px solid var(--border); }
+.skyline { direction: ltr; display: flex; justify-content: flex-end; align-items: stretch; gap: 2px; height: 130px; border-bottom: 1px solid var(--border); }
 .skyline + p { margin: -22px 0 0; }
-.skyline span { flex: 1; min-width: 0; display: flex; align-items: flex-end; }
+.skyline span { flex: 1; min-width: 0; max-width: 28px; display: flex; align-items: flex-end; }
 .skyline i { width: 100%; border-radius: 3px 3px 0 0; background: linear-gradient(to top, color-mix(in srgb, var(--tint) 45%, var(--surface)), var(--tint)); transform-origin: bottom; animation: rise .7s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--i) * 3ms); }
 .skyline span:hover i { background: var(--text); }
 @keyframes rise { from { transform: scaleY(0); } }

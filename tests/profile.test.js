@@ -89,5 +89,6 @@ test('drawings keep to their box, also without data', () => {
   assert.match(skyline([['2026-12-01', 5], ['2026-12-02', 0]], (n) => `${n} <b>`), /5 &lt;b&gt;"><i style="height:100\.0%;--i:0"/);
   assert.match(sparkline([0, 4]), /points="0\.00,30\.00 100\.00,2\.00"/);
   assert.equal(dayClock(new Array(24).fill(0), 'x').match(/class="ray"/g).length, 24);
+  assert.ok(!dayClock(new Array(24).fill(0), 'x').includes('class="big"')); // no busiest hour without commits
   assert.match(shareBar([{ name: 'A', value: 3 }, { name: 'B', value: 1 }]), /A · 75%/);
 });

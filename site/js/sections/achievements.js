@@ -6,7 +6,6 @@
 import { fmtDate } from '../core/dates.js';
 import { esc, fmtNum } from '../core/format.js';
 import { t } from '../core/i18n.js';
-import { pill } from '../core/ui.js';
 import { ACHIEVEMENTS, LEVELS, UNITS } from './awards-catalog.js';
 
 const LATEST = 5;
@@ -63,6 +62,6 @@ export function render(el, data) {
     <div class="card collection"><div class="collection-total"><div class="ring" style="--part:${((won / all) * 100).toFixed(1)}%"><b>${fmtNum(won)}</b><span class="muted small">/ ${fmtNum(all)}</span></div>
       <div><h3>${esc(t('Collection'))}</h3><p class="muted small">${esc(t('Each achievement has four levels. Once reached, a level is kept forever.'))}</p>
       <div class="chips">${LEVELS.map((name, i) => `<span class="pill"><i class="dot metal-${i + 1}"></i>${esc(t(name))} <b>${fmtNum(data.list.filter((a) => a.days[i]).length)}</b></span>`).join('')}</div></div></div>
-      ${latest.length ? `<ol class="latest">${latest.map((x) => `<li>${medal(ACHIEVEMENTS[x.id][0], x.level)}<b>${esc(t(ACHIEVEMENTS[x.id][1]))}</b><span class="muted small">${esc(t(LEVELS[x.level - 1]))} · ${esc(fmtDate(x.day))}</span></li>`).join('')}</ol>` : pill(t('Nothing yet.'))}</div>
+      ${latest.length ? `<ol class="latest">${latest.map((x) => `<li>${medal(ACHIEVEMENTS[x.id][0], x.level)}<b>${esc(t(ACHIEVEMENTS[x.id][1]))}</b><span class="muted small">${esc(t(LEVELS[x.level - 1]))} · ${esc(fmtDate(x.day))}</span></li>`).join('')}</ol>` : `<p class="muted small">${esc(t('Nothing yet.'))}</p>`}</div>
     <div class="awards">${inOrder.map((a) => achievementCard(a, since)).join('')}</div>`;
 }

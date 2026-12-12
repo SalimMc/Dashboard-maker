@@ -4,13 +4,28 @@
  */
 
 const DOCUMENT = /\.(tex|typ|md|pdf)$/i;
+const PDF = /\.pdf$/i;
 const SOURCE = /\.(tex|typ|md)$/i;
 const META = /(^|\/)[A-Z][A-Z_-]+(\.[a-z]+)?\.md$/; // README.md, CONTRIBUTING.md…
 
 /** Folders that hold a part of a course: the course is the folder above them. */
-const PART = /^(weeks?|semaines?|lectures?|lessons?|s[ée]ances?|chapters?|chapitres?|notes?|courses?\d*|cours|src|tex|latex|pdfs?|docs?|cheat-?sheets?|exercis?ces?|exercises?|series?|homeworks?|exams?|midterm\d*|quiz(zes)?|slides?|summar(y|ies)|images?|img|figures?|assets?)$/i;
+const PART = /^(weeks?|semaines?|lectures?|lessons?|s[ée]ances?|chapters?|chapitres?|notes?|courses?|cours|src|tex|latex|pdfs?|docs?|cheat-?sheets?|exercis?ces?|exercises?|series?|homeworks?|exams?|midterms?|quiz(zes)?|slides?|summar(y|ies)|images?|img|figures?|assets?)([-_ ]?\d+)?$/i;
 
 const WEEK = /(?:^|\/)(?:weeks?|semaines?|lectures?|lessons?|s[ée]ances?)(?:\/\D*?|[-_ ]?)(\d{1,2})(?!\d)/i;
+
+/** What stands between the braces of a command, with braces inside it on two levels. */
+const INSIDE = String.raw`\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})+)\}`;
+
+const TITLE = new RegExp(String.raw`^[ \t]*\\(?!sub)\w*title(?:\[[^\]]{0,300}\])?${INSIDE}`, 'm');
+const CHAPTER = new RegExp(String.raw`^[ \t]*\\chapter(?:\[[^\]]{0,300}\])?${INSIDE}`, 'gm');
+const SECTION = new RegExp(String.raw`^[ \t]*\\section(?:\[[^\]]{0,300}\])?${INSIDE}`, 'gm');
+
+/**
+ * Whether a file is a PDF.
+ * @param {string} path - Path.
+ * @returns {boolean} True for a PDF: its text is never read.
+ */
+export const isPdf = (path) => PDF.test(path);
 
 /**
  * Whether a file is a document of a course.
@@ -57,7 +72,7 @@ const clean = (text) => text.replace(/\\(?:texorpdfstring)\{[^{}]*\}/g, '').repl
  * @returns {string | null} `\title{…}` (or a command of its own, such as `\coursetitle{…}`), or the first heading of a Markdown page.
  */
 export function titleOf(text) {
-  const found = /^[ \t]*\\(?!sub)\w*title\{((?:[^{}]|\{[^{}]*\})+)\}/m.exec(text)?.[1] ?? /^#\s+(.+)$/m.exec(text)?.[1];
+  const found = TITLE.exec(text)?.[1] ?? /^#\s+(.+)$/m.exec(text)?.[1];
   return (found && clean(found)) || null;
 }
 
@@ -87,8 +102,8 @@ export function withIncludes(path, read) {
  */
 export function chaptersOf(files) {
   const find = (re) => files.flatMap(({ path, text }) => [...text.matchAll(re)].map((m) => ({ title: clean(m[1]), path }))).filter((c) => c.title);
-  const chapters = find(/^[ \t]*\\chapter(?:\[[^\]]*\])?\{((?:[^{}]|\{[^{}]*\})+)\}/gm);
-  const sections = () => find(/^[ \t]*\\section(?:\[[^\]]*\])?\{((?:[^{}]|\{[^{}]*\})+)\}/gm);
+  const chapters = find(CHAPTER);
+  const sections = () => find(SECTION);
   const level = [() => chapters, sections, () => find(/^##\s+(.+)$/gm), () => find(/^=\s+(.+)$/gm)].find((list) => list().length);
   return level ? level() : [];
 }
@@ -101,7 +116,7 @@ export function chaptersOf(files) {
 export function measure(text) {
   const source = text.replace(/(^|[^\\])%.*$/gm, '$1');
   const blocks = (source.match(/\\begin\{(?:equation|align|gather|multline|eqnarray|displaymath)\*?\}|\\\[/g) || []).length + Math.floor((source.match(/\$\$/g) || []).length / 2);
-  const words = source.replace(/\\[a-zA-Z]+\*?(\[[^\]]*\])?/g, ' ').match(/\p{L}[\p{L}'’-]*/gu) || [];
+  const words = source.replace(/\\[a-zA-Z]+\*?(\[[^\]]{0,300}\])?/g, ' ').match(/\p{L}[\p{L}'’-]*/gu) || [];
   return { lines: text.split('\n').length, words: words.length, formulas: blocks };
 }
 
@@ -115,6 +130,6 @@ export function standalone(paths, read) {
   const base = (p) => p.replace(/\.\w+$/, '');
   const sources = paths.filter((p) => SOURCE.test(p) && (!/\.tex$/i.test(p) || /^[ \t]*\\documentclass/m.test(read(p) || '')));
   const written = new Set(sources.map(base));
-  const pdfs = new Map(paths.filter((p) => /\.pdf$/i.test(p)).map((p) => [base(p), p]));
+  const pdfs = new Map(paths.filter(isPdf).map((p) => [base(p), p]));
   return [...sources.map((path) => ({ path, pdf: pdfs.get(base(path)) || null })), ...[...pdfs].filter(([b]) => !written.has(b)).map(([, path]) => ({ path, pdf: path }))];
 }

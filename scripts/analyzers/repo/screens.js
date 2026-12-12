@@ -153,7 +153,7 @@ async function codeUnits(ctx) {
   const info = (path) => {
     if (!path) return null;
     const h = histories.get(path) || { creator: null, created: start, lastAuthor: null, lastModified: start, commits: 0, authors: [] };
-    return { path, lines: countLines(ctx.readText(path) || ''), creator: h.creator, created: h.created, lastAuthor: h.lastAuthor, lastModified: h.lastModified, commits: h.commits, people: h.authors };
+    return { path, lines: countLines(ctx.readText(path) || ''), creator: h.creator, created: h.created, lastAuthor: h.lastAuthor, lastModified: h.lastModified, commits: h.commits, people: h.authors.filter((login) => !ctx.hidden(login)) };
   };
   return findScreenUnits(ctx.ownFiles()).map((u) => ({
     ...u, screen: info(u.screen), viewModel: info(u.viewModel), pulls: [],

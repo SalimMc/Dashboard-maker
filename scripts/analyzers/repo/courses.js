@@ -11,10 +11,13 @@
  * Names and lengths can be given by a `subjects.json` at the root, as in notes-engine: [{ id: folder, name, weeks? }].
  */
 
-import { chaptersOf, courseFolders, isCourseDocument, measure, standalone, titleOf, weekOf, withIncludes } from '../../lib/course-files.js';
+import { chaptersOf, courseFolders, isCourseDocument, isPdf, measure, standalone, titleOf, weekOf, withIncludes } from '../../lib/course-files.js';
 import { periodSeries } from '../../lib/time.js';
 
 const IMAGE = /\.(png|jpe?g|svg|gif|webp|pdf_tex|tikz)$/i;
+
+/** Longest course: one cell per week is drawn. */
+const MAX_WEEKS = 60;
 
 /** Names of the document that holds the whole course, best first. */
 const MAIN = [/^(courses?|cours|main|notes?|index|lectures?)\.\w+$/i, /^(courses?|cours|main|notes?)\w*\.\w+$/i];
@@ -27,7 +30,9 @@ const MAIN = [/^(courses?|cours|main|notes?|index|lectures?)\.\w+$/i, /^(courses
 export function readSubjects(text) {
   try {
     const list = JSON.parse(text);
-    return new Map((Array.isArray(list) ? list : []).filter((s) => typeof s?.id === 'string').map((s) => [s.id, s]));
+    return new Map((Array.isArray(list) ? list : []).filter((s) => typeof s?.id === 'string').map(({ id, name, weeks }) => [id, {
+      name: typeof name === 'string' ? name : undefined, weeks: Number.isInteger(weeks) && weeks > 0 && weeks <= MAX_WEEKS ? weeks : undefined,
+    }]));
   } catch {
     return new Map();
   }
@@ -36,10 +41,10 @@ export function readSubjects(text) {
 /**
  * One course.
  * @param {string} folder - Its folder, "" for the whole repository.
- * @param {object} repo - What was read of the repository: { paths, read, histories, commits, subjects, range, period, name }.
+ * @param {object} repo - What was read of the repository: { paths, read, histories, commits, subjects, range, period, name, hidden }.
  * @returns {object} Course, see the output above.
  */
-function readCourse(folder, { paths, read, histories, commits, subjects, range, period, name }) {
+function readCourse(folder, { paths, read, histories, commits, subjects, range, period, name, hidden }) {
   const prefix = folder && `${folder}/`;
   const inside = (path) => path.slice(prefix.length);
   const own = paths.filter((p) => p.startsWith(prefix));
@@ -47,12 +52,12 @@ function readCourse(folder, { paths, read, histories, commits, subjects, range, 
   const last = (path) => histories.get(path)?.lastModified ?? null;
   const rank = (path) => [...MAIN.map((re) => re.test(inside(path))), true].indexOf(true);
   const alone = standalone(documents, read);
-  const main = alone.map((d) => d.path).filter((p) => !weekOf(inside(p)) && !p.endsWith('.pdf')).sort((a, b) => rank(a) - rank(b) || a.length - b.length)[0];
+  const main = alone.map((d) => d.path).filter((p) => !weekOf(inside(p)) && !isPdf(p)).sort((a, b) => rank(a) - rank(b) || a.length - b.length)[0];
   const size = { lines: 0, words: 0, formulas: 0 };
-  for (const path of documents.filter((p) => !p.endsWith('.pdf'))) for (const [key, n] of Object.entries(measure(read(path) || ''))) size[key] += n;
+  for (const path of documents.filter((p) => !isPdf(p))) for (const [key, n] of Object.entries(measure(read(path) || ''))) size[key] += n;
 
   const lessons = new Map(); // a source is better than the PDF made from it
-  for (const path of [...documents].sort((a, b) => a.endsWith('.pdf') - b.endsWith('.pdf'))) {
+  for (const path of [...documents].sort((a, b) => isPdf(a) - isPdf(b))) {
     const n = weekOf(inside(path));
     if (n && !lessons.has(n)) lessons.set(n, { n, path, last: last(path) });
   }
@@ -62,11 +67,11 @@ function readCourse(folder, { paths, read, histories, commits, subjects, range, 
   const subject = subjects.get(folder);
   return {
     folder, title: subject?.name || (main && titleOf(read(main) || '')) || folder.split('/').pop() || name, ...size,
-    images: own.filter((p) => IMAGE.test(p)).length, people: [...counts].sort((a, b) => b[1] - a[1]).map(([login]) => login),
+    images: own.filter((p) => IMAGE.test(p)).length, people: [...counts].filter(([login]) => !hidden(login)).sort((a, b) => b[1] - a[1]).map(([login]) => login),
     created: touched.at(-1)?.time ?? null, last: touched[0]?.time ?? null, commits: periodSeries(touched.map((c) => ({ t: c.time })), range, period).map((p) => p.v),
-    chapters: main ? chaptersOf(withIncludes(main, read)) : [], lessons: [...lessons.values()].sort((a, b) => a.n - b.n), planned: Number.isInteger(subject?.weeks) ? subject.weeks : null,
+    chapters: main ? chaptersOf(withIncludes(main, read)) : [], lessons: [...lessons.values()].sort((a, b) => a.n - b.n), planned: subject?.weeks ?? null,
     documents: alone.filter((d) => !weekOf(inside(d.path))).sort((a, b) => (b.path === main) - (a.path === main) || rank(a.path) - rank(b.path) || a.path.localeCompare(b.path))
-      .map((d) => ({ ...d, title: (!d.path.endsWith('.pdf') && titleOf(read(d.path) || '')) || inside(d.path).split('/').pop().replace(/\.\w+$/, '').replace(/[_-]+/g, ' '), last: last(d.path) })),
+      .map((d) => ({ ...d, title: (!isPdf(d.path) && titleOf(read(d.path) || '')) || inside(d.path).split('/').pop().replace(/\.\w+$/, '').replace(/[_-]+/g, ' '), last: last(d.path) })),
   };
 }
 
@@ -78,7 +83,7 @@ function readCourse(folder, { paths, read, histories, commits, subjects, range, 
 export async function analyze(ctx) {
   const [commits, histories] = await Promise.all([ctx.commits(), ctx.histories()]);
   const range = commits.length ? { from: commits.at(-1).time, to: commits[0].time } : {};
-  const repo = { paths: ctx.ownFiles(), read: ctx.readText, histories, commits, range, period: ctx.period, subjects: readSubjects(ctx.readText('subjects.json')), name: ctx.repo.split('/')[1] };
+  const repo = { paths: ctx.ownFiles(), read: ctx.readText, histories, commits, range, period: ctx.period, subjects: readSubjects(ctx.readText('subjects.json')), name: ctx.repo.split('/')[1], hidden: ctx.hidden };
   const courses = courseFolders(repo.paths).map((folder) => readCourse(folder, repo)).sort((a, b) => (b.last || 0) - (a.last || 0));
   const sum = (value) => courses.reduce((n, c) => n + value(c), 0);
   return {

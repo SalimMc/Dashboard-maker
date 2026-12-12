@@ -77,7 +77,7 @@ The **status** is deduced, never typed (`scripts/lib/screen-status.js`):
 
 | Status | Rule |
 |---|---|
-| Planned | only named in an open issue ("Implement the Saved events screen") |
+| Planned | only named in an open issue ("Implement the Saved events screen"); titles about a fix, an improvement or a refactoring do not count |
 | In development | the screen or its ViewModel is missing or only in an open pull request, or an issue naming the screen is open |
 | Developed | every file is merged and no issue about it is open |
 | Finalized | developed, with tests, and unchanged for two weeks |
@@ -93,7 +93,7 @@ The **status** is deduced, never typed (`scripts/lib/screen-status.js`):
 For the type `course-notes` (`scripts/lib/course-files.js`). A **course** is the highest folder holding LaTeX, Typst, Markdown or PDF
 documents; folders such as `week/`, `notes/`, `course/`, `cheatsheets/` or `images/` are parts of the folder above them.
 
-- **Title**: `name` in a `subjects.json` at the root (`[{ "id": "folder", "name": "…", "weeks": 14 }]`, as in notes-engine), else the
+- **Title**: `name` in a `subjects.json` at the root (`[{ "id": "folder", "name": "…", "weeks": 14 }]`, as in notes-engine; 60 weeks at most), else the
   `\title{}` of the main document (or a command of its own such as `\coursetitle{}`), else the folder.
 - **Weeks**: files numbered in `week/`, `lectures/`… or named `week03`, `lecture 4`… A dashed cell is a week without notes; the
   length is `weeks`, else the last week with notes.

@@ -20,12 +20,13 @@ const FILES = {
 const read = (path) => FILES[path] ?? null;
 const commit = (login, day, ...paths) => ({ login, merge: false, time: Date.parse(`${day}T10:00:00Z`) / 1000, files: paths.map((path) => ({ path, add: 1, del: 0 })) });
 const commits = [commit('bob', '2026-03-10', 'physics/notes/lecture3.md'), commit('ann', '2026-03-02', 'algebra/week/02.tex'), commit('ann', '2026-02-23', 'algebra/course.tex', 'algebra/week/01.tex')];
-const ctx = { repo: 'o/notes', ownFiles: () => Object.keys(FILES), readText: read, commits: async () => commits, histories: async () => fileHistories(commits), period: createPeriod({ period: 'week', weekStart: 'monday' }) };
+const ctx = { repo: 'o/notes', ownFiles: () => Object.keys(FILES), readText: read, commits: async () => commits, histories: async () => fileHistories(commits), hidden: (login) => login === 'robot', period: createPeriod({ period: 'week', weekStart: 'monday' }) };
 
 test('a course is the highest folder with documents, not one of its parts', () => {
   assert.deepEqual(courseFolders(Object.keys(FILES)), ['algebra', 'physics']);
   assert.deepEqual(courseFolders(['ba5/algebra/week/1.tex', 'ba5/physics/course.tex', 'macros.tex']), ['ba5/algebra', 'ba5/physics']);
   assert.deepEqual(courseFolders(['main.tex', 'chapters/1.tex', '.github/x.md']), ['']);
+  assert.deepEqual(courseFolders(['elec/week 1/a.tex', 'elec/week-02/a.tex', 'maths/course 2/a.tex']), ['elec', 'maths']);
   assert.deepEqual(courseFolders(['README.md', 'CONTRIBUTING.md']), []);
 });
 
@@ -36,6 +37,7 @@ test('weeks come from the folders and the names', () => {
 test('titles, included files, chapters and sizes', () => {
   assert.equal(titleOf(read('algebra/course.tex')), 'Algebra — short');
   assert.equal(titleOf('\\subtitle{No}\n\\coursetitle{Électronique I}{BA5}'), 'Électronique I');
+  assert.equal(titleOf('\\title[Short]{A \\textbf{long {nested {one}}}}'.replace('{one}', 'one')), 'A long nested one');
   assert.equal(titleOf('text'), null);
   const files = withIncludes('algebra/course.tex', read);
   assert.deepEqual(files.map((f) => f.path), ['algebra/course.tex', 'algebra/week/01.tex', 'algebra/week/02.tex']);
@@ -44,6 +46,7 @@ test('titles, included files, chapters and sizes', () => {
   assert.deepEqual(measure('Hello \\textbf{big} world % no\n$$x$$'), { lines: 2, words: 4, formulas: 1 });
   assert.deepEqual(standalone(['a.tex', 'a.pdf', 'part.tex', 'b.pdf'], (p) => (p === 'a.tex' ? '\\documentclass{book}' : '')), [{ path: 'a.tex', pdf: 'a.pdf' }, { path: 'b.pdf', pdf: 'b.pdf' }]);
   assert.equal(readSubjects('{"a":1}').size, 0);
+  assert.deepEqual(readSubjects('[{"id":"a","name":{},"weeks":1000000}]').get('a'), { name: undefined, weeks: undefined });
 });
 
 test('the section describes each course, the latest changed first', async () => {
@@ -54,6 +57,12 @@ test('the section describes each course, the latest changed first', async () => 
   assert.deepEqual(algebra.lessons.map((l) => [l.n, l.path]), [[1, 'algebra/week/01.tex'], [2, 'algebra/week/02.tex']]);
   assert.deepEqual(algebra.documents.map((d) => [d.title, d.pdf]), [['Algebra — short', null], ['formulas 1', 'algebra/cheatsheets/formulas_1.pdf']]);
   assert.deepEqual([totals.courses, totals.lessons, weeks.length], [2, 3, 3]);
+});
+
+test('the text of a PDF is not counted, whatever the case of its name, and bots are not people', async () => {
+  const files = { 'a/scan.PDF': '%PDF one two', 'a/n.md': 'three' };
+  const { courses } = await analyze({ ...ctx, ownFiles: () => Object.keys(files), readText: (p) => files[p] ?? null, commits: async () => [commit('robot', '2026-03-02', 'a/n.md')] });
+  assert.deepEqual([courses[0].words, courses[0].people], [1, []]);
 });
 
 test('weeks without notes are shown as missing', async () => {

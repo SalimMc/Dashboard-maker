@@ -55,7 +55,7 @@ function slice(from, to, inner, outer) {
  * Clock of 24 hours: the longer the ray, the more commits.
  * @param {number[]} hours - 24 counts, from midnight.
  * @param {string} title - Text in the middle, under the busiest hour.
- * @returns {string} SVG.
+ * @returns {string} SVG; the middle is empty without commits.
  */
 export function dayClock(hours, title) {
   const max = Math.max(...hours, 1);
@@ -65,7 +65,7 @@ export function dayClock(hours, title) {
   });
   const marks = [[0, 0, -104], [6, 112, 4], [12, 0, 113], [18, -112, 4]].map(([h, x, y]) => `<text x="${x}" y="${y}">${h}</text>`);
   return `<svg class="clock" viewBox="-122 -118 244 236" role="img" aria-label="${esc(title)}">${rays.join('')}${marks.join('')}
-    <text class="big" y="4">${esc(fmtHour(hours.indexOf(max)))}</text><text class="note" y="18">${esc(title)}</text></svg>`;
+    ${hours.includes(max) ? `<text class="big" y="4">${esc(fmtHour(hours.indexOf(max)))}</text><text class="note" y="18">${esc(title)}</text>` : ''}</svg>`;
 }
 
 /**

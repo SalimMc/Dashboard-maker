@@ -15,6 +15,9 @@ const STABLE = 14 * 86400;
 const CLEAR_NAME = 5;
 
 const PLANNED_RE = /\b(?:the|a|an)\s+([a-z][a-z0-9 ]{1,60}?)\s+(screen|page|viewmodel)s?\b/i;
+
+/** Titles about something that exists already, under another name in the code. */
+const EXISTING_RE = /\b(fix\w*|bugs?|refactor\w*|improve\w*|remove\w*)\b/i;
 const FILLER_WORDS = /\b(?:the|a|an|to|of|in|for|on|with|and|every|each|all|new|same|other|this|that)\b/i;
 
 /**
@@ -52,7 +55,7 @@ export function plannedScreens(units, issues) {
   const features = new Set(units.map((u) => u.feature));
   const existing = units.map((u) => plain(u.key));
   const found = new Map();
-  for (const issue of issues.filter((i) => i.state === 'open')) {
+  for (const issue of issues.filter((i) => i.state === 'open' && !EXISTING_RE.test(i.title))) {
     const m = PLANNED_RE.exec(issue.title);
     const words = m ? m[1].split(FILLER_WORDS).pop().trim().split(/\s+/).filter(Boolean) : [];
     const name = plain(words.join(''));

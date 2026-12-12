@@ -88,7 +88,7 @@ export const nameOf = (login, people) => people[login]?.name || login;
  */
 export const faces = (logins, people) => `<span class="faces">${logins.map((login) => {
   const name = nameOf(login, people);
-  return `<span title="${esc(name)}">${avatar(login, people) || `<i class="avatar">${esc(name[0])}</i>`}</span>`;
+  return `<span title="${esc(name)}">${avatar(login, people) || `<i class="avatar">${esc([...name][0])}</i>`}</span>`;
 }).join('')}</span>`;
 
 /**
