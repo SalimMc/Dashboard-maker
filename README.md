@@ -8,7 +8,7 @@ The dashboard adapts to the project: it detects what kind of project the reposit
 web front end or back end, game, data science, course notes, command-line tool…) and adds the sections that make
 sense for it, such as **Screens** for an MVVM mobile app, **Routes & API** for a website, **Data model** when
 there is a database, or **Game content** for a game. A profile gets its own dashboard: repositories,
-languages and contribution calendar. Each visitor reads it in English, French, Spanish, Czech or Arabic, in one of 17 themes, light or
+languages and contribution calendar. Each visitor reads it in English, French, Spanish, Czech or Arabic, in one of 20 themes, light or
 dark. A **second screen** mode turns it into a page to leave open next to the code: what happens on GitHub now, the state of
 the checks, the pull requests to review, a focus timer.
 
