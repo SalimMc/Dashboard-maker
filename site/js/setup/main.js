@@ -15,7 +15,8 @@ import { initTheme } from '../core/theme.js';
 import { parseTargets } from '../shared/targets.js';
 import { drawConfigPage } from './config-page.js';
 import { linksOf } from './current.js';
-import { linksPage, linksProblem, splitLinks } from './links-page.js';
+import { wireRows } from './link-rows.js';
+import { linksPage, linksProblem } from './links-page.js';
 import { openMemory } from './memory.js';
 import { MAX_PROBED } from './probe.js';
 import { readTarget, setScope, takeTop } from './read-target.js';
@@ -110,26 +111,7 @@ async function analyze() {
  */
 function wireLinks() {
   const main = $('#main');
-  const fields = () => [...main.querySelectorAll('[name=link]')];
-  const redraw = (focused) => {
-    drawLinks();
-    fields()[focused]?.focus();
-  };
-  main.addEventListener('input', (e) => {
-    if (e.target.name !== 'link') return;
-    const i = fields().indexOf(e.target);
-    const typed = splitLinks(e.target.value);
-    const several = typed.length > 1; // several links pasted at once: one field each
-    links.splice(i, 1, ...(several ? typed : [e.target.value]));
-    if (several) redraw(i + typed.length - 1);
-  });
-  main.addEventListener('click', (e) => {
-    const remove = e.target.closest('[data-remove]');
-    if (remove) {
-      links.splice(Number(remove.dataset.remove), 1);
-      redraw(Math.min(Number(remove.dataset.remove), links.length - 1));
-    } else if (e.target.id === 'addLink') redraw(links.push('') - 1);
-  });
+  wireRows(main, '#linksForm', () => links, { draw: drawLinks });
   main.addEventListener('submit', (e) => {
     e.preventDefault();
     analyze();

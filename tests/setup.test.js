@@ -6,7 +6,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { displayCard } from '../site/js/setup/display-card.js';
-import { linksPage, linksProblem, splitLinks } from '../site/js/setup/links-page.js';
+import { splitLinks } from '../site/js/setup/link-rows.js';
+import { linksPage, linksProblem } from '../site/js/setup/links-page.js';
 import { reposCard, sectionTable } from '../site/js/setup/repos-view.js';
 import { chosenConfig, chosenTarget, createState, generalSections, initialScope, maxRepos, sectionRows } from '../site/js/setup/state.js';
 import { normalizeConfig } from '../site/js/shared/config.js';
@@ -46,7 +47,7 @@ test('the links page has one field per link, with its kind once refused', () => 
   assert.match(html, /Profile or organization/);
   assert.match(html, /No &lt;b&gt;/);
   assert.match(html, /value="o\/&quot;a"/);
-  assert.doesNotMatch(html, /id="addLink"/); // full
+  assert.doesNotMatch(html, /data-add/); // full
 });
 
 test('the scope shown first is the one of the current config', () => {

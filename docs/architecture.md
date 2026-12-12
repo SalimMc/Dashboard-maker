@@ -127,7 +127,7 @@ the build always detect the same type.
 │       ├── wall/            second screen: entry, facts and owner-facts, scene (frame), scenes and scenes-owner, feed, event-view and github (what happens now), buddies (news of other people), accounts/ (the person on other sites, one module per site), videos/ (YouTube channels), news (announcements), loop and memory (reading every minute, last answers), clock, focus (timer)
 │       └── setup/           setup: entry, state and read-target (choices), probe (GitHub reads), memory (what was
 │                            already read), ranking
-│                            (picking repositories), current (reconfiguring), links-page and config-page
+│                            (picking repositories), current (reconfiguring), link-rows (one field per link), links-page and config-page
 │                            with its cards: repos-view, display-card, links-card (buddies, accounts, channels), timezone-field, timezones
 └── tests/                   node:test suites, including the code-rule checks
 ```

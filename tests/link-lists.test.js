@@ -55,10 +55,15 @@ test('the config keeps the lists, and refuses what does not belong to them', () 
 
 test('the cards list the links, escaped, and say what is wrong', () => {
   const html = linkCards({ buddies: ['bob', 'cat'], accounts: ['https://lichess.org/@/ann'], channels: ['https://www.youtube.com/@Fireship'] });
-  assert.match(html, /https:\/\/github\.com\/bob\nhttps:\/\/github\.com\/cat<\/textarea>/);
+  assert.equal(html.match(/name="link"/g).length, 4, 'one field per link');
+  assert.match(html, /value="https:\/\/github\.com\/cat"/);
   assert.match(html, /cat\.png/);
-  assert.match(html, /<b>Lichess<\/b> <bdi>ann/);
-  assert.match(html, /@Fireship<\/bdi>/);
+  assert.match(html, /pill">Lichess</);
+  assert.match(html, /pill">YouTube</);
+  const empty = linkCards({ buddies: [], accounts: [], channels: [] });
+  assert.equal(empty.match(/name="link"/g).length, 3, 'an empty field to start with');
+  assert.doesNotMatch(empty, /data-remove|link-mark/);
+  assert.equal(linkCards({ buddies: Array(10).fill('bob'), accounts: [], channels: [] }).match(/data-add/g).length, 2, 'a full list has no button');
   assert.match(linksAlert('buddies', { values: [], wrong: ['o/a'] }), /o\/a/);
   assert.match(linksAlert('channels', { values: Array(11).fill('x'), wrong: [] }), /10/);
   assert.equal(linksAlert('accounts', { values: ['x'], wrong: [] }), '');

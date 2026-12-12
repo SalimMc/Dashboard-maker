@@ -80,11 +80,12 @@ main:has(#config) { max-width: 1440px; }
   .preview { border-inline-start: 0; padding-inline-start: 0; }
   .links-page h2 { font-size: 28px; }
 }
-@media (max-width: 600px) { .save-bar { position: static; } }
 
 /* Lists of links: buddies, accounts, channels */
-.links-card textarea { width: 100%; } .links-card .alert { margin-top: 10px; }
-.link-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; } .link-tags:empty { display: none; }
-.link-tag { display: flex; align-items: center; gap: 8px; min-height: 42px; box-sizing: border-box; padding: 5px 14px; border: 1px solid var(--border); border-radius: 99px; color: var(--text); overflow-wrap: anywhere; }
-.link-tag img { width: 30px; height: 30px; margin-inline-start: -8px; border-radius: 50%; }
-.link-tag.missing { border-color: var(--bad); color: var(--bad); text-decoration: line-through; } .link-tag.missing img { display: none; }
+.links-card .alert { margin-top: 10px; } .links-card .link-field:has(.link-mark) input { padding-inline-end: 130px; } .links-card .link-field:has(img) input { padding-inline-end: 60px; }
+img.link-mark { position: absolute; inset-inline-end: 11px; top: 11px; width: 32px; height: 32px; border-radius: 50%; }
+
+@media (max-width: 600px) {
+  .save-bar { position: static; }
+  .link-field:has(.pill) input, .links-card .link-field:has(.pill) input { padding-inline-end: 16px; } .link-field .pill { position: static; margin-top: 6px; } /* under the link, which needs the room */
+}
