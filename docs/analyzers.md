@@ -35,7 +35,7 @@ export async function analyze(ctx, detection) {
 
 Rules:
 
-- **Return plain JSON**, small: the site downloads all of it. Pre-aggregate (weekly series, top 15…).
+- **Return plain JSON**, small: the site downloads all of it. Pre-aggregate (series per period, top 15…).
 - **Document the output** in the file header: it is the contract with the renderer.
 - **Use the context** for shared data so it is loaded once: never call `git log` or list pull requests yourself.
 - **Keep pure helpers exported** (parsing, counting) and test them in `tests/analyzers.test.js`.
@@ -57,6 +57,7 @@ Repository context (`createRepoContext`):
 | `commits()` | `Promise<Commit[]>` | newest first, with `login` (see `scripts/lib/gitlog.js`) |
 | `histories()` | `Promise<Map>` | creator, last author and commit count per path (`scripts/lib/history.js`) |
 | `pulls()`, `issues()` | `Promise<object[]>` | API objects with `login` (issues exclude pull requests) |
+| `period` | `Period` | week or month of the charts: pass it to the helpers of `time.js` and `trends.js` |
 | `people` | object | identities seen so far |
 | `hidden(login)` | boolean | true for bots when `hideBots` |
 | `history` | `object[]` | previous daily snapshots, for the Trends section (`scripts/lib/snapshots.js`); `[]` without `--history` |
@@ -78,7 +79,8 @@ User context (`createUserContext`): `login`, `user` (`GET /users/{login}`), `gh`
  * @file Renderer of the "Releases" section (data: scripts/analyzers/repo/releases.js).
  */
 import { card, table } from '../core/ui.js';
-import { esc, fmtDate } from '../core/format.js';
+import { fmtDate } from '../core/dates.js';
+import { esc } from '../core/format.js';
 
 /**
  * Renders the section.
@@ -96,7 +98,9 @@ export function render(el, data, page) {
 Rules:
 
 - **Escape every value from GitHub** with `esc()` or use the helpers of `core/ui.js`, which escape for you.
-- Prefix canvas ids with the section id (`releases-perMonth`): all sections share one page.
+- Give each `chartBox()` a name that is unique in the section (`releases-perMonth`) and pass it to the functions of
+  `core/charts.js`. Only the open section is in the page, so other repositories can use the same names.
+- Write dates with `core/dates.js`, so that they follow the settings.
 - Draw charts after setting `innerHTML`, with `core/charts.js`; they follow the theme automatically.
 
 ## The catalog entry

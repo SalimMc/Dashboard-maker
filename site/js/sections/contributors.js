@@ -3,7 +3,8 @@
  */
 
 import { lineChart } from '../core/charts.js';
-import { fmtDate, fmtNum } from '../core/format.js';
+import { fmtDate, periodLabels, perPeriod } from '../core/dates.js';
+import { fmtNum } from '../core/format.js';
 import { card, chartBox, person, table } from '../core/ui.js';
 
 /**
@@ -20,10 +21,10 @@ export function render(el, data, page) {
     fmtNum(p.prsMerged), fmtNum(p.prsOpened), fmtNum(p.issuesOpened), fmtDate(p.first), fmtDate(p.last),
   ]);
   el.innerHTML = `
-    ${card('Commits per week', chartBox('contributors-weekly'), 'most active people, merge commits excluded')}
+    ${card(`Commits ${perPeriod()}`, chartBox('contributors-weekly'), 'most active people, merge commits excluded')}
     ${card('Everyone', table([{ label: '#' }, { label: 'Person' }, { label: 'Commits', num: true }, { label: 'Lines', num: true },
     { label: 'PRs merged', num: true }, { label: 'PRs opened', num: true }, { label: 'Issues opened', num: true }, { label: 'First commit', num: true },
     { label: 'Last commit', num: true }], rows), `${data.people.length} people`)}`;
   const names = (login) => page.people[login]?.name || login;
-  lineChart('contributors-weekly', data.weekly.weeks, data.weekly.series.map((s) => ({ label: names(s.login), data: s.values })));
+  lineChart('contributors-weekly', periodLabels(data.weekly.weeks), data.weekly.series.map((s) => ({ label: names(s.login), data: s.values })));
 }

@@ -3,7 +3,8 @@
  */
 
 import { barChart } from '../core/charts.js';
-import { esc, fmtDate } from '../core/format.js';
+import { fmtDate, periodLabels, perPeriod } from '../core/dates.js';
+import { esc } from '../core/format.js';
 import { barList, card, chartBox, kpis, person, pill, table } from '../core/ui.js';
 import { fileLink } from '../core/links.js';
 
@@ -35,7 +36,7 @@ export function render(el, data, page) {
     ${card('Technologies', `<div class="chips">${data.technologies.map((t) => pill(t, 'info')).join('') || '<span class="muted">None detected.</span>'}</div>`)}
     ${data.collections.length ? card('Collections', barList(data.collections.map((c) => ({ name: c.name, value: c.refs, text: `${c.refs} refs · ${c.files} files` }))), 'Firestore collections referenced in code') : ''}
     ${entityCards(data.entities, page)}
-    ${m.count ? `${card('Migrations added per week', chartBox('datamodel-migrations', true))}${card('Latest migrations', table([{ label: 'File' }, { label: 'By' }, { label: 'Added', num: true }], latest))}` : ''}
+    ${m.count ? `${card(`Migrations added ${perPeriod()}`, chartBox('datamodel-migrations', true))}${card('Latest migrations', table([{ label: 'File' }, { label: 'By' }, { label: 'Added', num: true }], latest))}` : ''}
     ${!data.entities.length && !data.collections.length && !m.count ? card('Nothing found', '<p class="muted">No schema file, model, collection or migration was recognized.</p>') : ''}`;
-  if (m.count) barChart('datamodel-migrations', m.weeks, [{ label: 'Migrations', data: m.added }]);
+  if (m.count) barChart('datamodel-migrations', periodLabels(m.weeks), [{ label: 'Migrations', data: m.added }]);
 }

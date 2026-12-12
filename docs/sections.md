@@ -11,7 +11,8 @@ Common rules:
 - **Bots** are hidden from rankings when `settings.hideBots` is on.
 - **People** are GitHub logins when GitHub links the commit email to an account, otherwise the git name
   (see `scripts/lib/identities.js`).
-- **Weeks** start on Monday 00:00 UTC.
+- **Charts count per week or per month** (`settings.period`), in UTC. A week starts on `settings.weekStart` (Monday by
+  default). "Per week" below means the chosen period.
 
 ## Repository sections
 
@@ -71,7 +72,11 @@ A group dashboard (several repositories, or every repository of a person or orga
 |---|---|---|
 | **Projects** | totals; one row per repository with its detected type, language, commits, people, open PRs and issues, lines and last commit; commits per week stacked by repository; repositories that could not be analyzed and why | each member |
 | **Contributors, Activity, Pull requests, Issues, Code, Trends** | the repository sections above, computed on all members together | every member merged |
-| **Per-repository tabs** | Screens, Routes & API, Data model, Game content, Notebooks of the members that need them, titled "Screens · name" | that member only |
+| **By repository** | one page per repository, with its own sub-pages: Overview, Contributors, Activity, Pull requests, Issues, Code, and Screens, Routes & API, Data model, Game content or Notebooks when it has some | that member only |
+
+Which sub-pages a repository has is set by `repoSections` ([configuration.md](configuration.md#keys)), by default the
+ones recommended for its type. Switching to another repository keeps the same sub-page open. When a group has a single
+repository, the sub-pages that would repeat the group-wide tabs are left out.
 
 How members are merged (`scripts/lib/group-context.js`): file paths start with their repository
 (`owner/name/src/a.kt`), so hotspots, biggest files and folders compare repositories (the Code folders chart

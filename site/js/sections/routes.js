@@ -2,7 +2,8 @@
  * @file Renderer of the "Routes & API" section (data: scripts/analyzers/repo/routes.js).
  */
 
-import { esc, fmtDate } from '../core/format.js';
+import { fmtDate } from '../core/dates.js';
+import { esc } from '../core/format.js';
 import { card, kpis, person, pill, table } from '../core/ui.js';
 import { fileLink } from '../core/links.js';
 

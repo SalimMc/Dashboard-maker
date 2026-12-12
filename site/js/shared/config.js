@@ -7,7 +7,8 @@
  */
 
 import { PROJECT_TYPE_IDS } from './project-types.js';
-import { fitsTarget, sectionInfo, SECTIONS } from './sections.js';
+import { fitsTarget, isPerRepo, sectionInfo, SECTIONS } from './sections.js';
+import { DEFAULT_SETTINGS, readSettings } from './settings.js';
 import { isRepoFullName, LOGIN_RE, normalizeGroup, parseTarget } from './targets.js';
 
 /** Name of the config file at the root of a dashboard repository. */
@@ -24,24 +25,6 @@ export const CONFIG_VERSION = 1;
 
 /** Default limits, chosen so that a large repository still builds in a few minutes. */
 export const DEFAULT_LIMITS = Object.freeze({ commits: 20000, pulls: 1000, issues: 1000, repoSizeMb: 1500, repos: 300, groupRepos: 20 });
-
-/** Default settings. */
-export const DEFAULT_SETTINGS = Object.freeze({ title: null, timezone: 'UTC', hideBots: true });
-
-/**
- * Whether a string is a time zone name the runtime knows (e.g. "Europe/Zurich").
- * @param {unknown} tz - Candidate time zone.
- * @returns {boolean} True when Intl accepts it.
- */
-export function isTimeZone(tz) {
-  if (typeof tz !== 'string' || !tz) return false;
-  try {
-    new Intl.DateTimeFormat('en', { timeZone: tz });
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 /**
  * Reads the target of a raw config, accepting both the object form and a plain string.
@@ -84,7 +67,7 @@ function readSections(raw, kind, errors) {
 }
 
 /**
- * Reads the per-repository sections of a group: repository -> list of per-repository section ids.
+ * Reads the sections of each repository of a group: repository -> ids of the sections of its own page.
  * @param {unknown} raw - The `repoSections` value of the file.
  * @param {string | undefined} kind - Target kind (the key is only allowed for groups).
  * @param {string[]} errors - Receives a message per invalid entry.
@@ -99,17 +82,17 @@ function readRepoSections(raw, kind, errors) {
   const out = {};
   for (const [repo, ids] of Object.entries(raw)) {
     if (!isRepoFullName(repo) || !Array.isArray(ids)) errors.push(`"repoSections" entry "${repo}" must map a repository to a list of section ids.`);
-    else if (ids.some((id) => sectionInfo(id)?.group !== 'per-repo')) errors.push(`"repoSections.${repo}" may only list ${perRepoIds().join(', ')}.`);
+    else if (ids.some((id) => !isPerRepo(sectionInfo(id)))) errors.push(`"repoSections.${repo}" may only list ${perRepoIds().join(', ')}.`);
     else out[repo] = [...new Set(ids)];
   }
   return out;
 }
 
 /**
- * Ids of the sections that run per repository in groups, for messages.
+ * Ids of the sections a repository of a group can have, for messages.
  * @returns {string[]} Section ids.
  */
-const perRepoIds = () => SECTIONS.filter((x) => x.group === 'per-repo').map((x) => x.id);
+const perRepoIds = () => SECTIONS.filter(isPerRepo).map((x) => x.id);
 
 /**
  * Merges numeric overrides into defaults, rejecting anything that is not a positive integer.
@@ -144,11 +127,7 @@ export function normalizeConfig(raw) {
   if (raw.projectType != null && !PROJECT_TYPE_IDS.includes(raw.projectType)) errors.push(`Unknown "projectType" "${raw.projectType}".`);
   const sections = readSections(raw.sections, target?.kind, errors);
   const repoSections = readRepoSections(raw.repoSections, target?.kind, errors);
-  const s = raw.settings || {};
-  const settings = { ...DEFAULT_SETTINGS };
-  if (s.title != null) settings.title = String(s.title).slice(0, 120);
-  if (s.timezone != null) isTimeZone(s.timezone) ? (settings.timezone = s.timezone) : errors.push(`Unknown time zone "${s.timezone}".`);
-  if (s.hideBots != null) settings.hideBots = Boolean(s.hideBots);
+  const settings = readSettings(raw.settings, errors);
   const limits = readLimits(DEFAULT_LIMITS, raw.limits, 'limits', errors);
   if (errors.length) return { ok: false, errors, config: null };
   return { ok: true, errors, config: { version: CONFIG_VERSION, target, projectType: raw.projectType ?? null, sections, repoSections, settings, limits } };

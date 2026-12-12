@@ -13,7 +13,7 @@
 
 import { prismaModels, sqlTables } from '../../lib/schema/declarative.js';
 import { firestoreCollections, jvmEntities, mongooseModels, pythonModels, stringConstants } from '../../lib/schema/orm.js';
-import { weeklySeries } from '../../lib/time.js';
+import { periodSeries } from '../../lib/time.js';
 import { isTestPath } from '../../../site/js/shared/languages.js';
 
 const MAX_SCANNED = 1500;
@@ -61,15 +61,15 @@ export async function analyze(ctx, detection) {
   const migrations = paths.filter((p) => MIGRATION.test(p))
     .map((file) => ({ file, created: histories.get(file)?.created ?? null, creator: histories.get(file)?.creator ?? null }));
   const dated = migrations.filter((m) => m.created);
-  const series = weeklySeries(dated.map((m) => ({ t: m.created })));
+  const series = periodSeries(dated.map((m) => ({ t: m.created })), {}, ctx.period);
   return {
     technologies: detection?.traits?.database || [],
     entities: entities.slice(0, 300),
     collections: [...collections.values()].map((c) => ({ name: c.name, refs: c.refs, files: c.files.size })).sort((a, b) => b.refs - a.refs),
     migrations: {
       count: migrations.length,
-      weeks: series.map((w) => w.week),
-      added: series.map((w) => w.v),
+      weeks: series.map((p) => p.start),
+      added: series.map((p) => p.v),
       latest: dated.sort((a, b) => b.created - a.created).slice(0, 15),
     },
   };

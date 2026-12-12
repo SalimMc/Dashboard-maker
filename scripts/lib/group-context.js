@@ -12,6 +12,7 @@
 
 import { once } from './context.js';
 import { fileHistories } from './history.js';
+import { createPeriod } from '../../site/js/shared/period.js';
 import { unix } from './time.js';
 
 /**
@@ -66,7 +67,7 @@ export function createGroupContext({ config, gh, parts }) {
   };
 
   return {
-    kind: 'group', repo: null, gh, parts, settings: config.settings, limits: config.limits,
+    kind: 'group', repo: null, gh, parts, settings: config.settings, limits: config.limits, period: createPeriod(config.settings),
     repoInfo: groupInfo(parts.map((p) => p.ctx.repoInfo)),
     files: prefixed((ctx) => ctx.files()),
     ownFiles: prefixed((ctx) => ctx.ownFiles()),

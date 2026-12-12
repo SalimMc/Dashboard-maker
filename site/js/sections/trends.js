@@ -7,7 +7,8 @@
  */
 
 import { lineChart } from '../core/charts.js';
-import { esc, fmtDate, fmtNum } from '../core/format.js';
+import { fmtDate, periodLabels } from '../core/dates.js';
+import { esc, fmtNum } from '../core/format.js';
 import { card, chartBox, kpis } from '../core/ui.js';
 
 /** Changes are measured against the latest snapshot at least this many days old (or the first one). */
@@ -60,7 +61,8 @@ export function render(el, data, page) {
     <p class="muted small">${intro}</p>
     <div class="grid2">${data.series.map((s) => card(s.title, chartBox(`trends-${s.id}`), s.note)).join('')}</div>
     ${changing.length ? `<div class="grid2">${changing.map((m) => card(m.label, chartBox(`trends-snap-${m.key}`, true), 'daily snapshots')).join('')}</div>` : ''}`;
-  for (const s of data.series) lineChart(`trends-${s.id}`, data.weeks, s.lines, { fill: s.stacked, stacked: s.stacked });
-  const days = snapshots.map((s) => s.day);
+  const labels = periodLabels(data.weeks);
+  for (const s of data.series) lineChart(`trends-${s.id}`, labels, s.lines, { fill: s.stacked, stacked: s.stacked });
+  const days = periodLabels(snapshots.map((s) => s.day), 'day');
   for (const m of changing) lineChart(`trends-snap-${m.key}`, days, [{ label: m.label, data: snapshots.map((s) => s[m.key] ?? null) }]);
 }

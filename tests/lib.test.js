@@ -14,7 +14,7 @@ import { createGitHub, nextLink } from '../scripts/lib/github.js';
 import { fileHistories, historyOf } from '../scripts/lib/history.js';
 import { createIdentities, isBot } from '../scripts/lib/identities.js';
 import { readConfigFile } from '../scripts/lib/output.js';
-import { median, weekStart, weeklySeries, zonedClock } from '../scripts/lib/time.js';
+import { median, periodSeries, zonedClock } from '../scripts/lib/time.js';
 
 test('parseGitLog reads headers, numstat lines, binaries and merges', () => {
   const rec = (fields, lines) => `\x1e${fields.join('\x1f')}\n${lines.join('\n')}\n`;
@@ -83,10 +83,9 @@ test('identities resolve emails, noreply addresses and names', () => {
 });
 
 test('time helpers', () => {
-  assert.equal(new Date(weekStart(Date.UTC(2026, 11, 10, 15) / 1000) * 1000).toISOString(), '2026-12-07T00:00:00.000Z'); // a Thursday -> Monday
-  const s = weeklySeries([{ t: Date.UTC(2026, 0, 5) / 1000 }, { t: Date.UTC(2026, 0, 20) / 1000, v: 3 }]);
-  assert.deepEqual(s, [{ week: '2026-01-05', v: 1 }, { week: '2026-01-12', v: 0 }, { week: '2026-01-19', v: 3 }]);
-  assert.deepEqual(weeklySeries([]), []);
+  const s = periodSeries([{ t: Date.UTC(2026, 0, 5) / 1000 }, { t: Date.UTC(2026, 0, 20) / 1000, v: 3 }]);
+  assert.deepEqual(s, [{ start: '2026-01-05', v: 1 }, { start: '2026-01-12', v: 0 }, { start: '2026-01-19', v: 3 }]);
+  assert.deepEqual(periodSeries([]), []);
   assert.deepEqual(zonedClock('Europe/Zurich')(Date.UTC(2026, 6, 5, 22, 30) / 1000), { weekday: 0, hour: 0 }); // Monday 00:30 summer time
   assert.equal(median([5, 1, 3]), 3);
   assert.equal(median([1, 2, 3, 4]), 2.5);

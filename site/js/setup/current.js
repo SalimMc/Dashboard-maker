@@ -1,6 +1,6 @@
 /**
  * @file The current config when reconfiguring: which of its choices still apply to what is being configured,
- * and the text that refills step 1. Pure functions; js/setup/main.js uses them.
+ * and the links that refill the first page. Pure functions; state.js and main.js use them.
  */
 
 import { targetUrl } from '../shared/targets.js';
@@ -46,8 +46,13 @@ export function mergeRepoSections(saved, shown, target) {
 }
 
 /**
- * Text to prefill step 1 with when reconfiguring.
- * @param {object | undefined} target - Target of the current config.
- * @returns {string} Links separated by spaces.
+ * Links to fill the first page with when reconfiguring.
+ * @param {object | null} saved - Current config, or null.
+ * @returns {string[]} One link per field: the profile that repositories were picked from, or each repository.
  */
-export const prefillOf = (target) => (!target ? '' : target.repos ? target.repos.map((r) => `https://github.com/${r}`).join(' ') : targetUrl(target));
+export function linksOf(saved) {
+  if (!saved) return [''];
+  const { target, settings } = saved;
+  if (settings?.account) return [`https://github.com/${settings.account}`];
+  return target.repos ? target.repos.map((r) => `https://github.com/${r}`) : [targetUrl(target)];
+}

@@ -5,14 +5,15 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildConfig, DEFAULT_LIMITS, isTimeZone, newFileUrl, normalizeConfig } from '../site/js/shared/config.js';
+import { buildConfig, DEFAULT_LIMITS, newFileUrl, normalizeConfig } from '../site/js/shared/config.js';
+import { DEFAULT_SETTINGS, isTimeZone } from '../site/js/shared/settings.js';
 
 test('a minimal config gets every default', () => {
   const { ok, config } = normalizeConfig({ target: { kind: 'repo', repo: 'o/r' } });
   assert.ok(ok);
   assert.deepEqual(config, {
     version: 1, target: { kind: 'repo', repo: 'o/r' }, projectType: null, sections: null, repoSections: null,
-    settings: { title: null, timezone: 'UTC', hideBots: true }, limits: { ...DEFAULT_LIMITS },
+    settings: { ...DEFAULT_SETTINGS }, limits: { ...DEFAULT_LIMITS },
   });
 });
 
@@ -36,7 +37,7 @@ test('sections must match the target kind and are de-duplicated', () => {
 
 test('settings and limits are applied', () => {
   const { config } = normalizeConfig({ target: 'o/r', settings: { title: 'My app', timezone: 'Europe/Zurich', hideBots: false }, limits: { commits: 500 } });
-  assert.deepEqual(config.settings, { title: 'My app', timezone: 'Europe/Zurich', hideBots: false });
+  assert.deepEqual(config.settings, { ...DEFAULT_SETTINGS, title: 'My app', timezone: 'Europe/Zurich', hideBots: false });
   assert.equal(config.limits.commits, 500);
   assert.equal(config.limits.pulls, DEFAULT_LIMITS.pulls);
 });

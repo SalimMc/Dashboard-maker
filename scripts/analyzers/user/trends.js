@@ -4,7 +4,7 @@
  */
 
 import { repoTotals } from './profile.js';
-import { cumulativePerWeek, weekGrid } from '../../lib/trends.js';
+import { cumulativePerPeriod, periodGrid } from '../../lib/trends.js';
 import { unix } from '../../lib/time.js';
 
 /** Snapshot metrics, in display order; `series` names the rebuilt series that already charts the metric. */
@@ -25,17 +25,17 @@ export async function snapshot(ctx) {
 }
 
 /**
- * Weekly series rebuilt from the repositories, from the creation of the account to now.
+ * Series per period rebuilt from the repositories, from the creation of the account to now.
  * @param {object} ctx - User context.
  * @param {number} now - Unix seconds.
- * @returns {Promise<{weeks: string[], series: object[]}>} Week labels and series (see trends.js).
+ * @returns {Promise<{weeks: string[], series: object[]}>} First day of each period and series (see trends.js).
  */
 export async function series(ctx, now) {
   const repos = await ctx.repos();
-  const weeks = weekGrid(unix(ctx.user.created_at), now);
-  const created = (list) => cumulativePerWeek(list.map((r) => unix(r.created)), weeks);
+  const periods = periodGrid(unix(ctx.user.created_at), now, ctx.period);
+  const created = (list) => cumulativePerPeriod(list.map((r) => unix(r.created)), periods);
   return {
-    weeks: weeks.map((w) => w.week),
+    weeks: periods.map((p) => p.start),
     series: [{ id: 'repositories', title: 'Repositories', note: 'by creation date, among the analyzed repositories', stacked: true, lines: [
       { label: 'Own', data: created(repos.filter((r) => !r.fork)) },
       { label: 'Forks', data: created(repos.filter((r) => r.fork)) },

@@ -95,8 +95,8 @@ export function barList(rows) {
 
 /**
  * An empty canvas inside a box that gives it its height, for charts.js.
- * @param {string} id - Canvas id.
+ * @param {string} id - Chart name, unique in the section.
  * @param {boolean} [short=false] - Smaller height.
  * @returns {string} HTML.
  */
-export const chartBox = (id, short = false) => `<div class="chart-box${short ? ' short' : ''}"><canvas id="${esc(id)}"></canvas></div>`;
+export const chartBox = (id, short = false) => `<div class="chart-box${short ? ' short' : ''}"><canvas data-chart="${esc(id)}"></canvas></div>`;

@@ -4,9 +4,22 @@
  * Charts take their colors from the CSS tokens so they follow the theme.
  */
 
-import { css, esc } from './format.js';
+import { fmtHour, weekdayOrder } from './dates.js';
+import { $, css, esc } from './format.js';
 
 const charts = new Map();
+let root = null;
+
+/**
+ * Sets the element whose charts are drawn from now on, and frees the charts drawn before.
+ * @param {HTMLElement} el - Section element; chartBox() canvases are looked up inside it.
+ * @returns {void}
+ */
+export function drawIn(el) {
+  for (const chart of charts.values()) chart.destroy();
+  charts.clear();
+  root = el;
+}
 
 /**
  * Color of the n-th series (cycles through --cat-1 … --cat-8).
@@ -16,13 +29,13 @@ const charts = new Map();
 export const seriesColor = (i) => css(`--cat-${(i % 8) + 1}`);
 
 /**
- * Draws (or redraws) a chart in a canvas.
- * @param {string} id - Canvas id.
+ * Draws (or redraws) a chart in the canvas made by chartBox().
+ * @param {string} id - Chart name.
  * @param {object} config - Chart.js configuration (type, data, options).
  * @returns {object | null} The Chart instance, or null when the canvas or Chart.js is missing.
  */
 export function drawChart(id, config) {
-  const canvas = document.getElementById(id);
+  const canvas = root && $(`[data-chart="${id}"]`, root);
   if (!canvas || !window.Chart) return null;
   charts.get(id)?.destroy();
   const grid = css('--border');
@@ -55,7 +68,7 @@ const singleSeries = (series) => (series.length === 1 ? { plugins: { legend: { d
 
 /**
  * Line (or area) chart of several series sharing the same labels.
- * @param {string} id - Canvas id.
+ * @param {string} id - Chart name.
  * @param {string[]} labels - X labels.
  * @param {{label: string, data: number[]}[]} series - Series.
  * @param {{fill?: boolean, stacked?: boolean}} [opts] - Area and stacking.
@@ -64,14 +77,14 @@ const singleSeries = (series) => (series.length === 1 ? { plugins: { legend: { d
 export function lineChart(id, labels, series, { fill = false, stacked = false } = {}) {
   return drawChart(id, {
     type: 'line', stacked,
-    data: { labels, datasets: series.map((s, i) => ({ ...s, borderColor: seriesColor(i), backgroundColor: `${seriesColor(i)}55`, fill, tension: 0.25, pointRadius: 0, borderWidth: 2 })) },
+    data: { labels, datasets: series.map((s, i) => ({ ...s, borderColor: seriesColor(i), backgroundColor: `${seriesColor(i)}55`, fill, tension: 0.25, pointRadius: labels.length === 1 ? 4 : 0, borderWidth: 2 })) },
     options: singleSeries(series),
   });
 }
 
 /**
  * Bar chart.
- * @param {string} id - Canvas id.
+ * @param {string} id - Chart name.
  * @param {string[]} labels - Category labels.
  * @param {{label: string, data: number[]}[]} series - Series.
  * @param {{horizontal?: boolean, stacked?: boolean}} [opts] - Orientation and stacking.
@@ -87,7 +100,7 @@ export function barChart(id, labels, series, { horizontal = false, stacked = fal
 
 /**
  * Doughnut chart.
- * @param {string} id - Canvas id.
+ * @param {string} id - Chart name.
  * @param {string[]} labels - Slice labels.
  * @param {number[]} values - Slice values.
  * @returns {object | null} The chart.
@@ -101,15 +114,14 @@ export function doughnut(id, labels, values) {
 }
 
 /**
- * Weekday × hour heatmap as an HTML table (darker = more).
+ * Weekday × hour heatmap as an HTML table (stronger = more), first day of the week first.
  * @param {number[][]} grid - 7 rows (Monday first) of 24 values.
  * @returns {string} HTML.
  */
 export function heatmap(grid) {
   const max = Math.max(1, ...grid.flat());
-  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const head = `<tr><th></th>${Array.from({ length: 24 }, (_, h) => `<th style="text-align:center">${h % 3 ? '' : h}</th>`).join('')}</tr>`;
-  const rows = grid.map((row, d) => `<tr><th>${days[d]}</th>${row.map((v, h) => `<td title="${days[d]} ${h}:00 · ${v}"
+  const head = `<tr><th></th>${[0, 3, 6, 9, 12, 15, 18, 21].map((h) => `<th colspan="3">${fmtHour(h).replace(':00', '')}</th>`).join('')}</tr>`;
+  const rows = weekdayOrder().map(({ index, name }) => `<tr><th>${name}</th>${grid[index].map((v, h) => `<td title="${name} ${fmtHour(h)} · ${v}"
     style="background:color-mix(in srgb, var(--accent) ${Math.round((v / max) * 100)}%, var(--surface2))"></td>`).join('')}</tr>`).join('');
   return `<div class="table-box"><table class="heatmap">${head}${rows}</table></div>`;
 }
@@ -123,7 +135,8 @@ export function calendar(days) {
   if (!days.length) return '<div class="empty">No contributions.</div>';
   const max = Math.max(1, ...days.map((d) => d[1]));
   const level = (n) => (n === 0 ? 0 : Math.min(4, Math.ceil((n / max) * 4)));
-  const firstWeekday = (new Date(`${days[0][0]}T00:00:00Z`).getUTCDay() + 6) % 7; // Monday = 0
+  const weekday = (new Date(`${days[0][0]}T00:00:00Z`).getUTCDay() + 6) % 7; // Monday = 0
+  const firstWeekday = weekdayOrder().findIndex((d) => d.index === weekday);
   const cells = [...Array(firstWeekday).fill(null), ...days];
   const weeks = [];
   for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));

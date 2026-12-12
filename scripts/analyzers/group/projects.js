@@ -1,16 +1,16 @@
 /**
- * @file "Projects" section of a group: one row per member repository, totals, and commits per week per repository.
+ * @file "Projects" section of a group: one row per member repository, totals, and commits per period per repository.
  *
  * Output:
  *   { repos: [{ repo, url, description, language, type, label, confidence, stars, forks, commits, contributors,
  *       openPulls, openIssues, lines, lastCommit: unix | null }] (most commits first),
  *     totals: { repos, commits, contributors, openPulls, openIssues, stars },
  *     skipped: [{ repo, reason }] (members that could not be analyzed),
- *     weeks: [YYYY-MM-DD], perRepo: [{ repo, data: [number] }] (commits per week, same weeks for all) }
+ *     weeks: [YYYY-MM-DD], perRepo: [{ repo, data: [number] }] (commits per period, same periods for all) }
  */
 
 import { sourceLines } from '../repo/code.js';
-import { weeklySeries } from '../../lib/time.js';
+import { periodSeries } from '../../lib/time.js';
 
 /**
  * Summary of one member.
@@ -42,7 +42,7 @@ export async function analyze(ctx) {
   const all = await ctx.commits();
   const range = all.length ? { from: all[all.length - 1].time, to: all[0].time } : {};
   const perRepo = await Promise.all(ctx.parts.map(async (p) => ({
-    repo: p.repo, series: weeklySeries((await p.ctx.commits()).map((c) => ({ t: c.time })), range),
+    repo: p.repo, series: periodSeries((await p.ctx.commits()).map((c) => ({ t: c.time })), range, ctx.period),
   })));
   const sum = (key) => rows.reduce((n, r) => n + r[key], 0);
   return {
@@ -52,7 +52,7 @@ export async function analyze(ctx) {
       openPulls: sum('openPulls'), openIssues: sum('openIssues'), stars: sum('stars'),
     },
     skipped: ctx.skipped || [],
-    weeks: perRepo[0]?.series.map((w) => w.week) || [],
-    perRepo: perRepo.map((p) => ({ repo: p.repo, data: p.series.map((w) => w.v) })),
+    weeks: perRepo[0]?.series.map((p) => p.start) || [],
+    perRepo: perRepo.map((p) => ({ repo: p.repo, data: p.series.map((x) => x.v) })),
   };
 }

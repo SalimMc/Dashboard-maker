@@ -39,7 +39,11 @@ npm test
 | `tests/targets.test.js`, `tests/config.test.js` | target parsing, config validation, setup output |
 | `tests/detect.test.js` | detection on one fictional repository per type |
 | `tests/registry.test.js` | catalog, analyzers and renderers stay in sync; recommendations |
-| `tests/trends.test.js` | history file, rebuilt weekly series, change shown under the Trends KPIs |
+| `tests/trends.test.js` | history file, rebuilt series, change shown under the Trends KPIs |
+| `tests/display.test.js` | settings, periods, date formats, time zone search, name and picture, tabs |
+| `tests/setup.test.js` | setup pages: links that go together, config made from the choices, cards |
+| `tests/picking.test.js`, `tests/reconfigure.test.js` | order of the repositories to pick; current config kept when reconfiguring |
+| `tests/group.test.js` | group targets, merged context, pages of each member |
 | `tests/lib.test.js` | git log parser, GitHub client (fake fetch), identities, time, histories, options |
 | `tests/parsers.test.js` | routes, endpoints, SQL, Prisma, ORM models, Firestore |
 | `tests/analyzers.test.js` | pure helpers of every analyzer |
@@ -68,4 +72,4 @@ They are enforced by `tests/quality.test.js` where a machine can check them:
 ## Code style
 
 Two-space indentation, single quotes, semicolons, trailing commas in multi-line literals, `const` by default,
-arrow functions for short callbacks. Names say what things are (`weeklySeries`, not `ws`).
+arrow functions for short callbacks. Names say what things are (`periodSeries`, not `ps`).

@@ -1,0 +1,99 @@
+/**
+ * @file Tests of how the dashboard shows time and finds its way: settings, periods, date formats, time zone search,
+ * name and picture, and the tabs of the "By repository" page.
+ */
+
+import { afterEach, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { fmtDateTime, fmtHour, periodLabels, perPeriod, setDateStyle, weekdayOrder } from '../site/js/core/dates.js';
+import { defaultTitle, LOGO, pictureOf } from '../site/js/core/identity.js';
+import { BY_REPO, repoNav, resolveHash, sameSection, tabLinks } from '../site/js/dashboard/tabs.js';
+import { searchZones } from '../site/js/setup/timezones.js';
+import { createPeriod } from '../site/js/shared/period.js';
+import { DEFAULT_SETTINGS, readSettings, WEEKDAYS } from '../site/js/shared/settings.js';
+
+const at = (iso) => Date.parse(`${iso}T15:00:00Z`) / 1000;
+const day = (t) => new Date(t * 1000).toISOString().slice(0, 10);
+
+afterEach(() => setDateStyle());
+
+test('settings accept only known choices', () => {
+  const errors = [];
+  assert.deepEqual(readSettings({ period: 'month', weekStart: 'sunday', clock: '12h', account: 'octocat' }, errors),
+    { ...DEFAULT_SETTINGS, period: 'month', weekStart: 'sunday', clock: '12h', account: 'octocat' });
+  assert.deepEqual(errors, []);
+  readSettings({ period: 'year', weekStart: 'mon', dateFormat: 'iso', clock: '25h', account: 'not a login' }, errors);
+  assert.equal(errors.length, 5, errors.join('\n'));
+});
+
+test('a week can start on any day', () => {
+  const starts = WEEKDAYS.map((weekStart) => day(createPeriod({ period: 'week', weekStart }).start(at('2026-12-12')))); // a Saturday
+  assert.deepEqual(starts, ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12', '2026-12-06']);
+  const week = createPeriod({ period: 'week', weekStart: 'monday' });
+  assert.equal(day(week.next(week.start(at('2026-12-31')))), '2027-01-04');
+});
+
+test('a month goes from its first to its last day', () => {
+  const month = createPeriod({ period: 'month', weekStart: 'monday' });
+  assert.equal(day(month.start(at('2026-02-28'))), '2026-02-01');
+  assert.equal(day(month.next(month.start(at('2026-12-31')))), '2027-01-01');
+});
+
+test('labels follow the date format', () => {
+  const weeks = ['2026-11-30', '2026-12-07'];
+  assert.deepEqual(periodLabels(weeks), ['30 Nov', '7 Dec']);
+  const labelsWith = (settings) => {
+    setDateStyle(settings);
+    return periodLabels(weeks);
+  };
+  assert.deepEqual(labelsWith({ dateFormat: 'month-day' }), ['Nov 30', 'Dec 7']);
+  assert.deepEqual(labelsWith({ dateFormat: 'numeric' }), ['30/11', '07/12']);
+  assert.deepEqual(labelsWith({ dateFormat: 'week-number' }), ['W49', 'W50']);
+  assert.deepEqual(periodLabels(['2026-12-28', '2027-01-04']), ['W53 2026', 'W1 2027']);
+  assert.deepEqual(labelsWith({ period: 'month' }), ['Nov 2026', 'Dec 2026']);
+  assert.equal(perPeriod(), 'per month');
+});
+
+test('hours and weekdays follow the settings', () => {
+  assert.equal(fmtHour(14), '14:00');
+  setDateStyle({ clock: '12h', timezone: 'Asia/Tokyo', weekStart: 'sunday' });
+  assert.deepEqual([0, 12, 14].map(fmtHour), ['12 AM', '12 PM', '2 PM']);
+  assert.equal(fmtDateTime('2026-12-12T20:05:00Z'), '13 Dec 2026, 5:05 AM');
+  assert.deepEqual(weekdayOrder().slice(0, 2), [{ index: 6, name: 'Sun' }, { index: 0, name: 'Mon' }]);
+});
+
+test('time zones are found by city, country or offset', () => {
+  const zones = (query) => searchZones(query).map((z) => z.zone);
+  assert.deepEqual(zones('Suisse'), ['Europe/Zurich']);
+  assert.ok(zones('new york').includes('America/New_York'));
+  assert.ok(zones('utc+9').includes('Asia/Tokyo'));
+  assert.ok(zones('UTC +09').includes('Asia/Tokyo'));
+  assert.ok(searchZones('utc+1').every((z) => z.offset === 'UTC+1'));
+  assert.deepEqual(zones('atlantis'), []);
+});
+
+test('an account gives its picture and its name, repositories give the logo', () => {
+  const list = { kind: 'group', repos: ['o/a', 'o/b'] };
+  assert.match(pictureOf({ kind: 'user', login: 'octocat' }, {}), /^https:\/\/github\.com\/octocat\.png/);
+  assert.match(pictureOf(list, { account: 'me' }), /\/me\.png/);
+  assert.equal(pictureOf({ kind: 'repo', repo: 'o/a' }, {}), LOGO);
+  assert.equal(pictureOf(list, {}), LOGO);
+  assert.equal(defaultTitle(list, { account: 'me' }), 'me');
+  assert.equal(defaultTitle({ kind: 'group', org: 'Org' }), 'Org');
+});
+
+const entry = (id, repo) => (repo ? { id, repo, title: id, key: `${id}--${repo.replace('/', '--')}` } : { id, title: id });
+
+test('the sections of each repository are gathered in one tab', () => {
+  const sections = [entry('projects'), entry('overview', 'o/a'), entry('activity', 'o/a'), entry('overview', 'o/b')];
+  const [projects, a, aActivity, b] = sections;
+  assert.deepEqual(resolveHash(sections, ''), { tab: 'projects', section: projects });
+  assert.deepEqual(resolveHash(sections, BY_REPO), { tab: BY_REPO, section: a });
+  assert.deepEqual(resolveHash(sections, 'activity--o--a'), { tab: BY_REPO, section: aActivity });
+  assert.equal(sameSection(sections, 'o/b', 'activity'), b); // no such page there: its first one
+  assert.equal(tabLinks(sections, BY_REPO).match(/<a /g).length, 2);
+  assert.doesNotMatch(tabLinks([projects], 'projects'), /By repository/);
+  const nav = repoNav(sections, aActivity);
+  assert.match(nav, /pick-pill on" href="#activity--o--a"/);
+  assert.match(nav, /href="#overview--o--b"/);
+});

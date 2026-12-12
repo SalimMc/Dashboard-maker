@@ -39,7 +39,8 @@ A group of repositories:
   "version": 1,
   "target": { "kind": "group", "org": "SwEnt-FestivAR", "exclude": ["SwEnt-FestivAR/demos"] },
   "sections": ["projects", "contributors", "activity", "pull-requests", "issues", "code", "trends"],
-  "repoSections": { "SwEnt-FestivAR/FestivAR": ["screens", "data-model"] }
+  "repoSections": { "SwEnt-FestivAR/FestivAR": ["overview", "activity", "screens", "data-model"] },
+  "settings": { "period": "month", "dateFormat": "month-day", "clock": "12h" }
 }
 ```
 
@@ -53,10 +54,15 @@ More examples: [`examples/`](../examples).
 | `target` | **yes** | | What the dashboard is about, see below. |
 | `projectType` | no | detected | Forces the project type (repositories only). One of the ids in [project-types.md](project-types.md). |
 | `sections` | no | recommended | Tabs to show, in this order. Without it, the sections recommended for the detected type are shown. For a group: the group-wide tabs. |
-| `repoSections` | no | recommended | Groups only: per-repository tabs of each member, `{"owner/name": ["screens", …]}`. Members not listed get the sections recommended for their detected type, at every build. The setup page writes it with **Choose its sections**. |
-| `settings.title` | no | the target | Title in the top bar and the browser tab (120 characters at most). |
-| `settings.timezone` | no | `UTC` | IANA time zone (`Europe/Zurich`) used for "when people commit". |
+| `repoSections` | no | recommended | Groups only: the pages of each member in the **By repository** tab, `{"owner/name": ["overview", "screens", …]}`. The list is complete: what is not in it is not shown. Members not listed get the sections recommended for their detected type, at every build. |
+| `settings.title` | no | the account or the repositories | Title in the top bar and the browser tab (120 characters at most). |
+| `settings.timezone` | no | `UTC` | IANA time zone (`Europe/Zurich`) used for "when people commit" and for hours. Weeks and months are counted in UTC. |
 | `settings.hideBots` | no | `true` | Leaves bots (Dependabot, Renovate, `*[bot]`) out of rankings and charts. |
+| `settings.period` | no | `week` | What one point of the charts stands for: `week`, or `month` (from its 1st to its last day). |
+| `settings.weekStart` | no | `monday` | First day of the week, `monday` to `sunday`: where weeks are cut, and the first row of the heatmap. |
+| `settings.dateFormat` | no | `day-month` | `day-month` (7 Dec), `month-day` (Dec 7), `numeric` (07/12) or `week-number` (W50 on the charts per week, 7 Dec elsewhere). |
+| `settings.clock` | no | `24h` | `24h` (14:30) or `12h` (2:30 PM). |
+| `settings.account` | no | none | Login whose name and picture the dashboard takes. The setup page writes it when the repositories were picked from a profile. |
 | `limits.commits` | no | `20000` | Most recent commits analyzed. Older commits are ignored. |
 | `limits.pulls` | no | `1000` | Most recent pull requests read from the API. |
 | `limits.issues` | no | `1000` | Most recent issues read from the API (the API mixes in pull requests, which are then dropped). |
@@ -98,6 +104,6 @@ automatic `GITHUB_TOKEN`, which cannot see private repositories of other account
 | `repo` | `overview`, `contributors`, `activity`, `pull-requests`, `issues`, `code`, `screens`, `routes`, `data-model`, `game`, `notebooks`, `trends` |
 | `user` | `profile`, `repositories`, `languages`, `contributions`, `trends` |
 | `group` (`sections`) | `projects`, `contributors`, `activity`, `pull-requests`, `issues`, `code`, `trends` |
-| `group` (`repoSections`) | `screens`, `routes`, `data-model`, `game`, `notebooks` |
+| `group` (`repoSections`) | `overview`, `contributors`, `activity`, `pull-requests`, `issues`, `code`, `screens`, `routes`, `data-model`, `game`, `notebooks` |
 
 A section of the wrong target kind is an error. What each one shows: [sections.md](sections.md).

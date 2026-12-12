@@ -3,7 +3,8 @@
  * One card per unit (screen + ViewModel), grouped by feature, with a name / feature filter.
  */
 
-import { esc, fmtDate, fmtNum } from '../core/format.js';
+import { fmtDate } from '../core/dates.js';
+import { esc, fmtNum } from '../core/format.js';
 import { card, kpis, person, pill } from '../core/ui.js';
 import { fileLink } from '../core/links.js';
 

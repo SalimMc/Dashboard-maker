@@ -111,7 +111,7 @@ cache* (evicted after 7 days without use).
 **Decision**: a group dashboard prepares each member like a repository, then wraps them in one context whose
 paths are prefixed with the repository and whose commits, pull requests and issues are concatenated. The
 existing analyzers run on it unchanged; only "Projects" is specific to groups. Sections that only make sense
-inside one project (screens, routes, data model…) run per member, as their own tabs.
+inside one project (screens, routes, data model…) run per member (see decision 15).
 
 **Why**: no second implementation of contributors, activity, code or trends to keep in sync, and every future
 improvement of a repository section reaches groups for free. Prefixed paths keep files of different
@@ -134,15 +134,40 @@ a new file; its "edit" page cannot be prefilled. A new file per save makes recon
 one, the step people got wrong); *letting the build delete older files* (the build would need write access to
 the default branch, which it does not have, see [security.md](security.md)).
 
-## 14. Picked repositories are a plain list, ordered by the person's recent commits
+## 14. Picked repositories are a plain list, ordered by the person's commits
 
 **Decision**: picking repositories of a profile on the setup page writes an ordinary group
-(`{ "kind": "group", "repos": [ … ] }`). GitHub's commit search orders the candidates; sections of one repository
-are read only when the person opens them.
+(`{ "kind": "group", "repos": [ … ] }`). GitHub's commit search orders the candidates over the period the person
+chooses, and "take the N most active" ticks them. The sections of the first 10 ticked repositories are read at once,
+the others on demand.
 
 **Why**: the build needs nothing new, and the chosen repositories never change by themselves. Commit search finds
-the work done in organizations, which the repository list of an account misses, for 3 calls outside the 60 per hour.
-Reading a repository on demand keeps accounts with many repositories within that limit.
+the work done in organizations, which the repository list of an account misses, for 4 calls outside the 60 per hour.
+With many commits, the pages read are spread over the period so that the counts stand for all of it. A repository that
+only copies commits of one of the person's own is left out. Reading a repository on demand keeps accounts with many
+repositories within the limit.
 
 **Rejected**: *choosing the most active repositories again at each build* (the dashboard would silently change
 subject); *counting commits with one call per repository* (too many calls for an anonymous visitor).
+
+## 15. One "By repository" tab with sub-pages
+
+**Decision**: in a group, the sections of one repository are gathered in a single tab: choose the repository, then one
+of its pages (overview, activity, screens…). Every section that a repository dashboard has can be one of them, except
+Trends.
+
+**Why**: the top bar stays short with 20 repositories, and a repository keeps the same pages as in its own dashboard,
+drawn by the same code. Future sections about one repository get a place without any new navigation.
+
+**Rejected**: *one top-level tab per repository and section* ("Screens · app", unreadable beyond three repositories);
+*a repository filter on the general tabs* (it hides that the numbers changed meaning, and special sections have no
+general tab).
+
+## 16. Week or month is chosen in the config, not in the page
+
+**Decision**: the build cuts every series with one period object (`site/js/shared/period.js`): a week starting on any
+day, or a calendar month. Date formats are applied by the site from the same settings.
+
+**Why**: `data.json` stays small and every chart agrees. The setup page previews the choice with the same code.
+
+**Rejected**: *sending daily data and grouping in the browser* (about seven times more data for each series).

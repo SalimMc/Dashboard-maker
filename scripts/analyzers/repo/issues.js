@@ -8,7 +8,7 @@
  *     open: [{ n, title, login, assignees: [login], labels: [{ name, color }], created, url }] (newest first, 50 max) }
  */
 
-import { median, unix, weeklySeries } from '../../lib/time.js';
+import { median, periodSeries, unix } from '../../lib/time.js';
 
 /**
  * Counts issues per label.
@@ -38,8 +38,8 @@ export async function analyze(ctx) {
   const closed = issues.filter((i) => i.state === 'closed');
   const created = issues.map((i) => unix(i.created_at));
   const range = created.length ? { from: Math.min(...created), to: Math.floor(Date.now() / 1000) } : {};
-  const opened = weeklySeries(created.map((t) => ({ t })), range);
-  const closedSeries = weeklySeries(closed.map((i) => ({ t: unix(i.closed_at) })), range);
+  const opened = periodSeries(created.map((t) => ({ t })), range, ctx.period);
+  const closedSeries = periodSeries(closed.map((i) => ({ t: unix(i.closed_at) })), range, ctx.period);
   const days = median(closed.map((i) => (unix(i.closed_at) - unix(i.created_at)) / 86400));
   return {
     counts: {
@@ -49,9 +49,9 @@ export async function analyze(ctx) {
       notPlanned: closed.filter((i) => i.state_reason === 'not_planned').length,
     },
     medianDaysToClose: days == null ? null : Math.round(days * 10) / 10,
-    weeks: opened.map((w) => w.week),
-    opened: opened.map((w) => w.v),
-    closed: closedSeries.map((w) => w.v),
+    weeks: opened.map((p) => p.start),
+    opened: opened.map((p) => p.v),
+    closed: closedSeries.map((p) => p.v),
     labels: labelCounts(issues).slice(0, 10),
     open: open.slice(0, 50).map((i) => ({
       n: i.number, title: i.title, login: i.login, created: i.created_at, url: i.html_url,

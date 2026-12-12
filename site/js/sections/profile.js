@@ -2,7 +2,8 @@
  * @file Renderer of the "Profile" section (data: scripts/analyzers/user/profile.js).
  */
 
-import { esc, fmtDate } from '../core/format.js';
+import { fmtDate } from '../core/dates.js';
+import { esc } from '../core/format.js';
 import { card, kpis, link } from '../core/ui.js';
 
 /**

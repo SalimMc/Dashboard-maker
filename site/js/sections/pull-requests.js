@@ -3,6 +3,7 @@
  */
 
 import { lineChart } from '../core/charts.js';
+import { periodLabels, perPeriod } from '../core/dates.js';
 import { ago, esc, fmtNum } from '../core/format.js';
 import { barList, card, chartBox, kpis, person, pill } from '../core/ui.js';
 
@@ -26,10 +27,10 @@ export function render(el, data, page) {
     ${p.draft ? pill('draft') : ''}${person(p.login, page.people)}<span class="muted small">${ago(p.created)}</span></li>`).join('');
   el.innerHTML = `
     ${kpis([['Open', c.open, `${fmtNum(c.draft)} drafts`], ['Merged', c.merged], ['Closed without merge', c.closedUnmerged], ['Median time to merge', fmtHours(data.medianHoursToMerge)]])}
-    ${card('Opened and merged per week', chartBox('prs-weekly'))}
+    ${card(`Opened and merged ${perPeriod()}`, chartBox('prs-weekly'))}
     <div class="grid2">
       ${card('Open pull requests', `<ul class="list">${open || '<li class="empty">No open pull request.</li>'}</ul>`)}
       ${card('Most merged', barList(data.topMergers.map((m) => ({ name: page.people[m.login]?.name || m.login, value: m.merged }))))}
     </div>`;
-  lineChart('prs-weekly', data.weeks, [{ label: 'Opened', data: data.opened }, { label: 'Merged', data: data.merged }]);
+  lineChart('prs-weekly', periodLabels(data.weeks), [{ label: 'Opened', data: data.opened }, { label: 'Merged', data: data.merged }]);
 }

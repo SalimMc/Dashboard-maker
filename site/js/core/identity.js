@@ -1,0 +1,56 @@
+/**
+ * @file Name and picture of a dashboard: the GitHub picture of the profile or organization it is about, or the
+ * generic logo for a repository and for a list of repositories. Used in the top bar and as the browser tab icon.
+ */
+
+import { targetLabel } from '../shared/targets.js';
+import { $ } from './format.js';
+
+/** Generic logo, next to the pages. */
+export const LOGO = 'logo.svg';
+
+/**
+ * Account a dashboard is about.
+ * @param {object} target - Target.
+ * @param {{account?: string | null}} [settings] - Settings (`account`: the profile a list of repositories was picked from).
+ * @returns {string | null} Login, or null when the dashboard is not about an account.
+ */
+export const accountOf = (target, settings) => target.login || target.org || (target.kind === 'group' && settings?.account) || null;
+
+/**
+ * Picture of a dashboard.
+ * @param {object} target - Target.
+ * @param {object} [settings] - Settings.
+ * @returns {string} Image URL.
+ */
+export function pictureOf(target, settings) {
+  const login = accountOf(target, settings);
+  return login ? `https://github.com/${login}.png?size=96` : LOGO;
+}
+
+/**
+ * Title of a dashboard that has none in its settings.
+ * @param {object} target - Target.
+ * @param {object} [settings] - Settings.
+ * @returns {string} The account, or the repositories.
+ */
+export const defaultTitle = (target, settings) => accountOf(target, settings) || targetLabel(target);
+
+/**
+ * Shows a picture in the top bar and in the browser tab; the logo comes back if it cannot be loaded.
+ * @param {string} src - Image URL.
+ * @returns {void}
+ */
+export function showPicture(src) {
+  const image = $('.brand .logo');
+  const icon = $('link[rel=icon]');
+  const apply = (url) => {
+    image.src = url;
+    icon.href = url;
+  };
+  image.onerror = () => {
+    image.onerror = null;
+    apply(LOGO);
+  };
+  apply(src);
+}

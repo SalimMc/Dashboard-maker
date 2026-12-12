@@ -3,7 +3,8 @@
  */
 
 import { doughnut } from '../core/charts.js';
-import { esc, fmtBytes, fmtDate, ago } from '../core/format.js';
+import { fmtDate } from '../core/dates.js';
+import { esc, fmtBytes, ago } from '../core/format.js';
 import { card, chartBox, kpis, link, pill } from '../core/ui.js';
 
 /**

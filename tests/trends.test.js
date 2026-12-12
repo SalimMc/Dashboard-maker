@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { MAX_SNAPSHOTS, mergeSnapshot, parseHistory, readHistoryFile, sameTarget, writeHistoryFile } from '../scripts/lib/snapshots.js';
-import { cumulativePerWeek, distinctPerWeek, linesPerWeek, MAX_WEEKS, openPerWeek, weekGrid } from '../scripts/lib/trends.js';
+import { cumulativePerPeriod, distinctPerPeriod, linesPerPeriod, MAX_PERIODS, openPerPeriod, periodGrid } from '../scripts/lib/trends.js';
 import { unix } from '../scripts/lib/time.js';
 import { changeText, referenceSnapshot } from '../site/js/sections/trends.js';
 import { isSourcePath } from '../scripts/analyzers/repo/code.js';
@@ -44,39 +44,39 @@ test('history files round-trip', () => {
   assert.deepEqual(readHistoryFile(null, repo), []);
 });
 
-const weeks = weekGrid(unix('2026-01-05T00:00:00Z'), unix('2026-01-21T00:00:00Z')); // Mondays Jan 5, 12, 19
+const weeks = periodGrid(unix('2026-01-05T00:00:00Z'), unix('2026-01-21T00:00:00Z')); // Mondays Jan 5, 12, 19
 
-test('weekGrid lists Mondays with their end, capped', () => {
-  assert.deepEqual(weeks.map((w) => w.week), ['2026-01-05', '2026-01-12', '2026-01-19']);
+test('periodGrid lists Mondays with their end, capped', () => {
+  assert.deepEqual(weeks.map((w) => w.start), ['2026-01-05', '2026-01-12', '2026-01-19']);
   assert.equal(weeks[0].end, unix('2026-01-12T00:00:00Z'));
-  assert.equal(weekGrid(0, unix('2026-01-01T00:00:00Z')).length, MAX_WEEKS);
+  assert.equal(periodGrid(0, unix('2026-01-01T00:00:00Z')).length, MAX_PERIODS);
 });
 
-test('openPerWeek counts items open at the end of each week', () => {
+test('openPerPeriod counts items open at the end of each week', () => {
   const items = [
     { created_at: '2026-01-06T00:00:00Z', closed_at: '2026-01-14T00:00:00Z' },
     { created_at: '2026-01-13T00:00:00Z', closed_at: null },
   ];
-  assert.deepEqual(openPerWeek(items, weeks), [1, 1, 1]);
+  assert.deepEqual(openPerPeriod(items, weeks), [1, 1, 1]);
 });
 
-test('linesPerWeek rebuilds levels backwards from today', () => {
+test('linesPerPeriod rebuilds levels backwards from today', () => {
   const at = (iso) => unix(iso);
   const commits = [
     { time: at('2026-01-20T00:00:00Z'), merge: false, files: [{ path: 'a.kt', add: 10, del: 0 }, { path: 'a.test.kt', add: 5, del: 0 }] },
     { time: at('2026-01-13T00:00:00Z'), merge: false, files: [{ path: 'a.kt', add: 30, del: 10 }] },
     { time: at('2026-01-14T00:00:00Z'), merge: true, files: [{ path: 'a.kt', add: 999, del: 0 }] },
   ];
-  assert.deepEqual(linesPerWeek(commits, weeks, 100, (p) => !p.includes('test')), [70, 90, 100]);
-  assert.deepEqual(linesPerWeek([], weeks, 5, () => true), [5, 5, 5]);
+  assert.deepEqual(linesPerPeriod(commits, weeks, 100, (p) => !p.includes('test')), [70, 90, 100]);
+  assert.deepEqual(linesPerPeriod([], weeks, 5, () => true), [5, 5, 5]);
   const vendored = [{ time: at('2026-01-20T00:00:00Z'), merge: false, files: [{ path: 'node_modules/x/index.js', add: 500, del: 0 }] }];
-  assert.deepEqual(linesPerWeek(vendored, weeks, 100, isSourcePath), [100, 100, 100]); // same files as today's count
+  assert.deepEqual(linesPerPeriod(vendored, weeks, 100, isSourcePath), [100, 100, 100]); // same files as today's count
 });
 
-test('distinctPerWeek and cumulativePerWeek count running totals', () => {
+test('distinctPerPeriod and cumulativePerPeriod count running totals', () => {
   const t = unix('2026-01-13T00:00:00Z');
-  assert.deepEqual(distinctPerWeek([{ t, key: 'a' }, { t: t + 86400 * 7, key: 'a' }, { t: t + 86400 * 7, key: 'b' }], weeks), [0, 1, 2]);
-  assert.deepEqual(cumulativePerWeek([t, t, unix('2026-01-06T00:00:00Z')], weeks, 10), [11, 13, 13]);
+  assert.deepEqual(distinctPerPeriod([{ t, key: 'a' }, { t: t + 86400 * 7, key: 'a' }, { t: t + 86400 * 7, key: 'b' }], weeks), [0, 1, 2]);
+  assert.deepEqual(cumulativePerPeriod([t, t, unix('2026-01-06T00:00:00Z')], weeks, 10), [11, 13, 13]);
 });
 
 test('the renderer compares today with a snapshot about a month old', () => {

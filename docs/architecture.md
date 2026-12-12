@@ -59,14 +59,17 @@ site. The engine repository never runs anything for others. See [decisions.md](d
 The site is static HTML, CSS and native ES modules, plus Chart.js from a CDN. It has two pages:
 
 - `index.html` + `js/dashboard/main.js`: loads `data.json`; if not configured, redirects to the setup
-  page; otherwise creates one tab per section and calls the section's renderer the first time the tab opens.
-- `setup.html` + `js/setup/main.js`: the configuration wizard. It reads the target with the public GitHub
-  API from the visitor's browser, runs the **same** detection code as the build, and generates the config.
+  page; otherwise shows the section named in the URL hash. Only the open section is in the page. `tabs.js` decides
+  the tabs: one per group-wide section, then "By repository", which gathers the sections carrying a `repo`.
+- `setup.html` + `js/setup/main.js`: the setup, in two pages of one document: the links, then `#config`. It reads
+  the target with the public GitHub API from the visitor's browser, runs the **same** detection code as the build, and
+  generates the config. `state.js` holds the choices and turns them into a config without touching the DOM;
+  `read-target.js` fills it from GitHub; `links-page.js`, `config-page.js` and the cards draw it.
 
 ## Shared code
 
 `site/js/shared/` is imported by both the browser and Node. It holds everything both sides must agree on:
-target parsing, the config format, the project types, the framework catalog, the detection rules and the
+target parsing, the config format and its settings, the periods of the charts (week or month), the project types, the framework catalog, the detection rules and the
 section catalog. It uses only standard JavaScript (no DOM, no Node built-ins). This is why the setup page and
 the build always detect the same type.
 
@@ -85,7 +88,7 @@ the build always detect the same type.
 │   ├── serve.js             local static server
 │   ├── lib/                 infrastructure: args, git, git log, GitHub client, identities, context,
 │   │   │                    file histories, time helpers, output, snapshots (history.json),
-│   │   │                    trends (weekly series rebuilt from past events), repo-target (clone + detect
+│   │   │                    trends (series rebuilt from past events), repo-target (clone + detect
 │   │   │                    one repository), group and group-context (group targets)
 │   │   ├── routes/          readers of file-based routes and endpoint declarations
 │   │   └── schema/          readers of SQL / Prisma schemas and ORM models
@@ -96,11 +99,13 @@ the build always detect the same type.
 │   ├── css/                 base.css (shared), dashboard.css, setup.css
 │   └── js/
 │       ├── shared/          code shared with the build (see above)
-│       ├── core/            browser helpers: format, ui (HTML pieces), charts, links (files, commits), theme
+│       ├── core/            browser helpers: format, ui (HTML pieces), charts, dates (formats of the settings),
+│       │                    identity (name and picture), links (files, commits), theme
 │       ├── sections/        one renderer per section, registry in index.js
-│       ├── dashboard/       dashboard page entry
-│       └── setup/           setup page: entry, probe (GitHub reads), current (reconfiguring), ranking and
-│                            choices (picking repositories, reading the form), views and group-views (HTML)
+│       ├── dashboard/       dashboard page entry, tabs
+│       └── setup/           setup: entry, state and read-target (choices), probe (GitHub reads), ranking
+│                            (picking repositories), current (reconfiguring), links-page and config-page
+│                            with its cards: repos-view, display-card, timezone-field, timezones
 └── tests/                   node:test suites, including the code-rule checks
 ```
 

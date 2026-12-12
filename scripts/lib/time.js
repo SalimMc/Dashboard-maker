@@ -1,10 +1,11 @@
 /**
- * @file Time helpers for the analyzers: weekly buckets, time-zone aware weekday and hour, medians.
- * All timestamps are unix seconds unless the name says otherwise. Weeks start on Monday 00:00 UTC.
+ * @file Time helpers for the analyzers: series per period (week or month), time-zone aware weekday and hour, medians.
+ * All timestamps are unix seconds unless the name says otherwise.
  */
 
-const DAY = 86400;
-const WEEKDAYS = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
+import { DEFAULT_PERIOD } from '../../site/js/shared/period.js';
+
+const WEEKDAY_INDEX = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
 
 /**
  * Unix seconds of an ISO date string.
@@ -16,34 +17,23 @@ export function unix(iso) {
 }
 
 /**
- * Start of the UTC week (Monday 00:00) containing a timestamp.
- * @param {number} t - Unix seconds.
- * @returns {number} Unix seconds of that Monday.
- */
-export function weekStart(t) {
-  const day = Math.floor(t / DAY);
-  const weekday = (day + 3) % 7; // 1970-01-01 was a Thursday (index 3 when Monday is 0)
-  return (day - weekday) * DAY;
-}
-
-/**
- * Counts values per week, filling the weeks with no value with zeros.
+ * Counts values per period, filling the periods with no value with zeros.
  * @param {{t: number, v?: number}[]} items - Dated items; `v` is the amount (1 when missing).
  * @param {{from?: number, to?: number}} [range] - Optional bounds (unix seconds) to extend the series.
- * @returns {{week: string, v: number}[]} One entry per week, oldest first; `week` is the Monday as YYYY-MM-DD.
+ * @param {import('../../site/js/shared/period.js').Period} [period] - Week or month (ctx.period).
+ * @returns {{start: string, v: number}[]} One entry per period, oldest first; `start` is its first day as YYYY-MM-DD.
  */
-export function weeklySeries(items, range = {}) {
+export function periodSeries(items, range = {}, period = DEFAULT_PERIOD) {
   const sums = new Map();
   for (const { t, v = 1 } of items) {
-    const w = weekStart(t);
-    sums.set(w, (sums.get(w) || 0) + v);
+    const p = period.start(t);
+    sums.set(p, (sums.get(p) || 0) + v);
   }
   if (!sums.size && range.from == null) return [];
   const keys = [...sums.keys()];
-  const first = weekStart(range.from ?? Math.min(...keys));
-  const last = weekStart(range.to ?? Math.max(...keys));
+  const last = period.start(range.to ?? Math.max(...keys));
   const out = [];
-  for (let w = first; w <= last; w += 7 * DAY) out.push({ week: isoDay(w), v: sums.get(w) || 0 });
+  for (let p = period.start(range.from ?? Math.min(...keys)); p <= last; p = period.next(p)) out.push({ start: isoDay(p), v: sums.get(p) || 0 });
   return out;
 }
 
@@ -67,7 +57,7 @@ export function zonedClock(timeZone) {
   return (t) => {
     const parts = fmt.formatToParts(new Date(t * 1000));
     const get = (type) => parts.find((p) => p.type === type).value;
-    return { weekday: WEEKDAYS[get('weekday')], hour: Number(get('hour')) % 24 };
+    return { weekday: WEEKDAY_INDEX[get('weekday')], hour: Number(get('hour')) % 24 };
   };
 }
 

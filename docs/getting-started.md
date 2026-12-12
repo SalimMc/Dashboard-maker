@@ -26,20 +26,24 @@ yet, the site shows the **setup page**.
 
 ## 4. Configure it on the setup page
 
-1. Paste the link of a public repository (`https://github.com/owner/name`), of a profile or organization
-   (`https://github.com/name`), or several repository links separated by spaces (up to 10 here), and click
-   **Analyze**. The page reads them with the public GitHub API and detects what kind of project each one is.
-   For a profile or organization, choose what to show:
-   - its **profile** (repositories, languages, contributions);
-   - **all its repositories** together: untick the ones to leave out, new ones join by themselves;
-   - **only the repositories you pick**, 10 at most. For a person, those with their most recent commits come
-     first, even when an organization hosts them, and the first 5 are ticked.
-2. Check the project type and the sections. The sections that fit the project are ticked; the others are
-   listed below in case you want them anyway. With several repositories, each one also gets its own tabs
-   (Screens, Routes…): **Choose its sections** shows them and lets you change them.
-3. Click **Create the file on GitHub**. GitHub opens its editor with the configuration filled in (a new file of
-   `dashboard-configs/`):
-   scroll down and click **Commit changes**.
+1. **The links.** Paste the link of a public repository (`https://github.com/owner/name`), or of a profile or
+   organization (`https://github.com/name`). To follow several repositories, click **Add another repository**: one
+   link per field, 10 at most. Links that cannot share a dashboard (a profile with a repository, two organizations)
+   are refused with the reason. Click **Analyze**: the page reads them with the public GitHub API.
+2. **The config**, on a second page (**Change the links** goes back):
+   - *What to show*, for a profile or organization: **repositories you pick** (10 at most), **all its
+     repositories** (new ones join by themselves), or **the profile itself**.
+   - *Repositories*: tick the ones to include. For a person, choose how many to take (1 to 10) and over which period
+     (last month, 3 months, year, all time): the ones with the most commits by that person are ticked, even when an
+     organization hosts them.
+   - *General view*: the tabs that add up all the repositories (or the tabs of the single repository, with its
+     project type).
+   - *Each repository on its own*: one row per repository, one column per page of the **By repository** tab. Screens,
+     routes, data model… are offered only where they were found in the code.
+   - *Display*: title, time zone (search by city, country or `UTC+2`), one point per week or per month, first day of
+     the week, date and hour formats, with a preview.
+3. Click **Save on GitHub**. GitHub opens its editor with the configuration filled in (a new file of
+   `dashboard-configs/`): click **Commit changes**.
 
 The commit starts a new build. Two to five minutes later, reload your site: the dashboard is there.
 
@@ -51,8 +55,8 @@ push; you can also start it by hand from the Actions tab. See [workflows.md](wor
 ## Changing the configuration later
 
 Click **Reconfigure** at the top right of your dashboard. The setup page opens with your current configuration
-already analyzed and every choice as you left it: tick or untick sections and repositories, add repository links
-and click **Analyze** again, change the title… Then click **Save the changes on GitHub** and **Commit changes**:
+already analyzed and every choice as you left it: tick or untick sections and repositories, change the display, or go back to
+**Change the links**. Then click **Save on GitHub** and **Commit changes**:
 GitHub opens with the new file already filled in, there is nothing to copy. The next build uses it.
 
 You can also edit the file directly on GitHub (see [where the build finds it](configuration.md#where-the-build-finds-it)).

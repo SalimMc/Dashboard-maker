@@ -1,15 +1,15 @@
 /**
  * @file Group targets: lists the member repositories, prepares each one and runs the sections.
  *
- * Group-wide sections run once on the merged context (scripts/lib/group-context.js). Per-repository sections
- * (screens, routes, data model…) run on each member that needs them, as their own tabs: their entry in
+ * Group-wide sections run once on the merged context (scripts/lib/group-context.js). The sections of each member
+ * (activity, code, screens…) run on its own context and are shown on the "By repository" page: their entry in
  * data.json carries `repo` and a unique `key` (docs/data-format.md).
  */
 
 import { prepareRepo } from './repo-target.js';
 import { createGroupContext } from './group-context.js';
 import { runSections } from '../analyzers/index.js';
-import { defaultSections, repoSectionsFor } from '../../site/js/shared/sections.js';
+import { defaultSections, repoSectionsFor, sectionInfo } from '../../site/js/shared/sections.js';
 import { isGroupCandidate } from '../../site/js/shared/targets.js';
 
 /**
@@ -62,7 +62,7 @@ export async function prepareGroup(config, gh, workDir, log) {
 }
 
 /**
- * Per-repository section ids of a member: from `repoSections` when listed there, otherwise recommended.
+ * Section ids of the page of a member: from `repoSections` when listed there, otherwise recommended.
  * @param {object} config - Normalized config.
  * @param {{repo: string, detection: object}} part - Member.
  * @returns {string[]} Section ids.
@@ -73,7 +73,8 @@ export function memberSections(config, part) {
 }
 
 /**
- * Runs the group-wide sections, then the per-repository ones, placed before Trends.
+ * Runs the group-wide sections, then those of each member. With a single member, the sections that the group
+ * already shows are not repeated for it.
  * @param {object} config - Normalized config.
  * @param {object} ctx - Group context.
  * @param {(m: string) => void} log - Logger.
@@ -82,14 +83,14 @@ export function memberSections(config, part) {
 export async function runGroupSections(config, ctx, log) {
   const ids = config.sections || defaultSections('group', null);
   log(`Sections: ${ids.join(', ')}`);
-  const shared = await runSections(ids, ctx, null, log);
-  const perRepo = [];
+  const out = await runSections(ids, ctx, null, log);
+  const alone = ctx.parts.length === 1;
   for (const part of ctx.parts) {
-    const name = part.repo.split('/')[1];
-    for (const s of await runSections(memberSections(config, part), part.ctx, part.detection, log)) {
-      perRepo.push({ ...s, key: `${s.id}--${part.repo.replace('/', '--')}`, title: `${s.title} · ${name}`, repo: part.repo });
+    const own = memberSections(config, part).filter((id) => !alone || sectionInfo(id).group === 'per-repo');
+    log(`${part.repo}: ${own.join(', ') || 'no section of its own'}`);
+    for (const s of await runSections(own, part.ctx, part.detection, log)) {
+      out.push({ ...s, key: `${s.id}--${part.repo.replace('/', '--')}`, repo: part.repo, detection: s.id === 'overview' ? part.detection : undefined });
     }
   }
-  const at = shared.findIndex((s) => s.id === 'trends');
-  return at < 0 ? [...shared, ...perRepo] : [...shared.slice(0, at), ...perRepo, ...shared.slice(at)];
+  return out;
 }

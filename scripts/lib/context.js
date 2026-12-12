@@ -10,6 +10,7 @@ import { listFiles, readText, fileSize } from './git.js';
 import { readCommits } from './gitlog.js';
 import { createIdentities } from './identities.js';
 import { fileHistories } from './history.js';
+import { createPeriod } from '../../site/js/shared/period.js';
 import { isIgnoredPath } from '../../site/js/shared/languages.js';
 
 /**
@@ -71,7 +72,7 @@ export function createRepoContext({ config, dir, gh, repoInfo, repo = config.tar
   const hidden = (login) => settings.hideBots && Boolean(ids.people[login]?.bot);
 
   return {
-    kind: 'repo', repo, dir, gh, settings, limits, repoInfo,
+    kind: 'repo', repo, dir, gh, settings, limits, repoInfo, period: createPeriod(settings),
     files, ownFiles, commits, histories, pulls, issues, hidden,
     people: ids.people,
     readText: (rel) => readText(dir, rel),
@@ -94,5 +95,5 @@ export function createUserContext({ config, gh, user }) {
       language: r.language, stars: r.stargazers_count, forks: r.forks_count, pushed: r.pushed_at, created: r.created_at, topics: r.topics || [],
     }));
   });
-  return { kind: 'user', login, gh, user, settings: config.settings, limits: config.limits, repos };
+  return { kind: 'user', login, gh, user, settings: config.settings, limits: config.limits, period: createPeriod(config.settings), repos };
 }

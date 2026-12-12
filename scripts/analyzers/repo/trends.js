@@ -4,7 +4,7 @@
  */
 
 import { isSourcePath, sourceLines } from './code.js';
-import { cumulativePerWeek, distinctPerWeek, linesPerWeek, openPerWeek, weekGrid } from '../../lib/trends.js';
+import { cumulativePerPeriod, distinctPerPeriod, linesPerPeriod, openPerPeriod, periodGrid } from '../../lib/trends.js';
 import { unix } from '../../lib/time.js';
 import { isTestPath } from '../../../site/js/shared/languages.js';
 
@@ -75,29 +75,29 @@ async function starDates(ctx) {
 }
 
 /**
- * Weekly series rebuilt from past events, from the first commit (or the creation of the repository) to now.
+ * Series per period rebuilt from past events, from the first commit (or the creation of the repository) to now.
  * @param {object} ctx - Repository context.
  * @param {number} now - Unix seconds.
- * @returns {Promise<{weeks: string[], series: object[]}>} Week labels and series (see trends.js).
+ * @returns {Promise<{weeks: string[], series: object[]}>} First day of each period and series (see trends.js).
  */
 export async function series(ctx, now) {
   const [commits, pulls, issues, stars] = await Promise.all([ctx.commits(), ctx.pulls(), ctx.issues(), starDates(ctx)]);
   const first = commits.length ? commits[commits.length - 1].time : unix(ctx.repoInfo.created_at);
-  const weeks = weekGrid(Math.min(first, unix(ctx.repoInfo.created_at)), now);
+  const periods = periodGrid(Math.min(first, unix(ctx.repoInfo.created_at)), now, ctx.period);
   const { code, tests } = lineTotals(ctx);
   const out = [
     { id: 'code', title: 'Lines of code', note: 'rebuilt from the commits', stacked: true, lines: [
-      { label: 'Production', data: linesPerWeek(commits, weeks, code, isCode) },
-      { label: 'Tests', data: linesPerWeek(commits, weeks, tests, isTest) },
+      { label: 'Production', data: linesPerPeriod(commits, periods, code, isCode) },
+      { label: 'Tests', data: linesPerPeriod(commits, periods, tests, isTest) },
     ] },
-    { id: 'open', title: 'Open pull requests and issues', note: 'at the end of each week', stacked: false, lines: [
-      { label: 'Pull requests', data: openPerWeek(pulls, weeks) },
-      { label: 'Issues', data: openPerWeek(issues, weeks) },
+    { id: 'open', title: 'Open pull requests and issues', note: 'at the end of each period', stacked: false, lines: [
+      { label: 'Pull requests', data: openPerPeriod(pulls, periods) },
+      { label: 'Issues', data: openPerPeriod(issues, periods) },
     ] },
     { id: 'contributors', title: 'Contributors', note: 'people who had committed so far', stacked: false, lines: [
-      { label: 'Contributors', data: distinctPerWeek(authorEvents(ctx, commits), weeks) },
+      { label: 'Contributors', data: distinctPerPeriod(authorEvents(ctx, commits), periods) },
     ] },
   ];
-  if (stars) out.push({ id: 'stars', title: 'Stars', note: 'from the star dates', stacked: false, lines: [{ label: 'Stars', data: cumulativePerWeek(stars, weeks) }] });
-  return { weeks: weeks.map((w) => w.week), series: out };
+  if (stars) out.push({ id: 'stars', title: 'Stars', note: 'from the star dates', stacked: false, lines: [{ label: 'Stars', data: cumulativePerPeriod(stars, periods) }] });
+  return { weeks: periods.map((p) => p.start), series: out };
 }

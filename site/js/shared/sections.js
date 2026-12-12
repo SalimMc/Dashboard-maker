@@ -12,8 +12,8 @@
  * @typedef {object} SectionInfo
  * @property {string} id - Stable identifier, written in dashboard.config.json.
  * @property {'repo'|'user'|'group'|'any'} target - Kind of target the section works on ('any': all of them).
- * @property {'merged'|'per-repo'} [group] - How a repository section joins a group dashboard: 'merged' runs once on
- *   all the repositories together, 'per-repo' runs for each repository that needs it (one tab per repository).
+ * @property {'merged'|'per-repo'} [group] - How a repository section joins a group dashboard. 'merged': once on all the
+ *   repositories together, and on the page of each repository; 'per-repo': only on the page of each repository.
  *   Without it, the section is not used in groups.
  * @property {string} title - Tab title.
  * @property {string} description - What the section shows, for the setup page.
@@ -26,7 +26,7 @@ const hasRoutes = (d) => ['web-fullstack', 'web-backend'].includes(d.type) || (d
 
 /** @type {SectionInfo[]} In display order. */
 export const SECTIONS = [
-  { id: 'overview', target: 'repo', title: 'Overview', description: 'Repository facts, totals, languages and the detected project type.', recommended: always },
+  { id: 'overview', target: 'repo', group: 'per-repo', title: 'Overview', description: 'Repository facts, totals, languages and the detected project type.', recommended: always },
   { id: 'projects', target: 'group', title: 'Projects', description: 'Every repository of the group with its type, activity and open work, and totals.', recommended: always },
   { id: 'contributors', target: 'repo', group: 'merged', title: 'Contributors', description: 'Commits, lines, pull requests and issues per person, and who is active each week.', recommended: always },
   { id: 'activity', target: 'repo', group: 'merged', title: 'Activity', description: 'Commits and lines per week, when the team commits (weekday × hour) and the latest commits.', recommended: always },
@@ -59,7 +59,7 @@ export function sectionInfo(id) {
 
 /**
  * Whether a section can be listed in the `sections` of a config for a kind of target. For groups, these are the
- * group-wide sections; per-repository sections go in `repoSections` (see repoSectionsFor()).
+ * group-wide sections; those of each repository go in `repoSections` (see repoSectionsFor()).
  * @param {SectionInfo} info - Section.
  * @param {'repo'|'user'|'group'} kind - Target kind.
  * @returns {boolean} True when the section works on that kind of target.
@@ -80,12 +80,19 @@ export function sectionsFor(kind, detection) {
 }
 
 /**
- * Per-repository sections of a group, flagged as recommended or not for the detection of one repository.
+ * Whether a section can be on the page of one repository of a group (listed in `repoSections`).
+ * @param {SectionInfo | undefined} info - Section.
+ * @returns {boolean} True for the repository sections that groups use.
+ */
+export const isPerRepo = (info) => Boolean(info?.group);
+
+/**
+ * Sections of the page of one repository of a group, flagged as recommended or not for its detection.
  * @param {object} detection - Result of detectProject() for that repository.
  * @returns {(SectionInfo & {isRecommended: boolean})[]} Sections in display order.
  */
 export function repoSectionsFor(detection) {
-  return SECTIONS.filter((s) => s.group === 'per-repo').map((s) => ({ ...s, isRecommended: s.recommended(detection) }));
+  return SECTIONS.filter(isPerRepo).map((s) => ({ ...s, isRecommended: s.recommended(detection) }));
 }
 
 /**

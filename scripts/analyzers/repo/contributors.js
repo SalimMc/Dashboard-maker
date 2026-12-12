@@ -1,5 +1,5 @@
 /**
- * @file "Contributors" section: what each person did, and the weekly commits of the most active people.
+ * @file "Contributors" section: what each person did, and the commits per period of the most active people.
  *
  * Output:
  *   { people: [{ login, name, avatar, url, commits, add, del, first: unix, last: unix, prsOpened, prsMerged,
@@ -8,7 +8,7 @@
  * Merge commits are left out of the counts: they carry no work of their own.
  */
 
-import { weeklySeries } from '../../lib/time.js';
+import { periodSeries } from '../../lib/time.js';
 
 const TOP = 8;
 
@@ -57,8 +57,8 @@ export async function analyze(ctx) {
   const top = people.slice(0, TOP).filter((p) => p.commits > 0);
   const series = top.map((p) => ({
     login: p.login,
-    values: weeklySeries(own.filter((c) => c.login === p.login).map((c) => ({ t: c.time })), range).map((w) => w.v),
+    values: periodSeries(own.filter((c) => c.login === p.login).map((c) => ({ t: c.time })), range, ctx.period).map((p) => p.v),
   }));
-  const weeks = weeklySeries([], range).map((w) => w.week);
+  const weeks = periodSeries([], range, ctx.period).map((p) => p.start);
   return { people, weekly: { weeks, series } };
 }

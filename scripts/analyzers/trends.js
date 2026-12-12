@@ -11,7 +11,7 @@
  *     metrics: [{ key, label, series? }] (snapshot metrics, display order; `series`: id of the rebuilt series
  *       that already charts it, so the site draws no snapshot chart for it while that series exists),
  *     snapshots: [{ day, <key>: number, … }] (previous snapshots + today's, sorted by day),
- *     weeks: ["YYYY-MM-DD", …] (Mondays, shared by every series),
+ *     weeks: ["YYYY-MM-DD", …] (first day of each period, shared by every series),
  *     series: [{ id, title, note, stacked: boolean, lines: [{ label, data: number[] }] }] }
  * The build writes `snapshots` back to history.json (scripts/build.js).
  */

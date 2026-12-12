@@ -1,5 +1,5 @@
 /**
- * @file Generic browser helpers: DOM shortcuts, HTML escaping and number / date formatting.
+ * @file Generic browser helpers: DOM shortcuts, HTML escaping, numbers and relative times (dates: dates.js).
  * Nothing here knows about the dashboard data.
  */
 
@@ -32,17 +32,6 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
  * @returns {string} Formatted number.
  */
 export const fmtNum = (n) => (n == null ? '—' : Number(n).toLocaleString('en-US'));
-
-/**
- * Formats a date ("7 Nov 2026"); accepts unix seconds or an ISO string; "—" when missing.
- * @param {number | string | null} t - Date.
- * @returns {string} Formatted date.
- */
-export function fmtDate(t) {
-  if (t == null) return '—';
-  const d = typeof t === 'number' ? new Date(t * 1000) : new Date(t);
-  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-}
 
 /**
  * Relative time ("3 days ago"); accepts unix seconds or an ISO string.

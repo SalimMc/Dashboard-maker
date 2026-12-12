@@ -3,6 +3,7 @@
  */
 
 import { barChart } from '../core/charts.js';
+import { periodLabels, perPeriod } from '../core/dates.js';
 import { ago, esc, fmtNum } from '../core/format.js';
 import { card, chartBox, kpis, link, pill, table } from '../core/ui.js';
 
@@ -37,7 +38,7 @@ export function render(el, data) {
     ${kpis([['Repositories', t.repos], ['Commits', t.commits], ['Contributors', t.contributors], ['Open pull requests', t.openPulls],
     ['Open issues', t.openIssues], ['Stars', t.stars]])}
     ${card('Repositories', table(cols, data.repos.map((r) => row(r, short))), 'most commits first')}
-    ${card('Commits per week', chartBox('projects-commits'), 'by repository')}
+    ${card(`Commits ${perPeriod()}`, chartBox('projects-commits'), 'by repository')}
     ${skipped.length ? card('Not analyzed', table([{ label: 'Repository' }, { label: 'Reason' }], skipped)) : ''}`;
-  barChart('projects-commits', data.weeks, data.perRepo.map((p) => ({ label: p.repo.split('/')[1], data: p.data })), { stacked: true });
+  barChart('projects-commits', periodLabels(data.weeks), data.perRepo.map((p) => ({ label: p.repo.split('/')[1], data: p.data })), { stacked: true });
 }

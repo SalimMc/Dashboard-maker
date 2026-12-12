@@ -14,6 +14,7 @@ import { fitsTarget, repoSectionsFor, sectionInfo, sectionsFor } from '../site/j
 import { normalizeGroup, parseTargets, targetLabel, targetUrl } from '../site/js/shared/targets.js';
 import { fileLocation } from '../site/js/core/links.js';
 
+const SHARED = ['overview', 'contributors', 'activity', 'pull-requests', 'issues', 'code']; // every repository has them
 const noTraits = { database: [], mvvm: false, tests: false, ci: false, docker: false, notebooks: 0 };
 
 test('parseTargets turns several repository links into a group', () => {
@@ -39,7 +40,7 @@ test('group configs validate sections, repoSections and limits', () => {
   assert.ok(ok.ok, ok.errors.join());
   assert.deepEqual(ok.config.repoSections, { 'Org/app': ['screens'] });
   assert.equal(ok.config.limits.groupRepos, 5);
-  const bad = normalizeConfig({ target: { kind: 'group', org: 'Org' }, sections: ['overview'], repoSections: { 'Org/app': ['code'] } });
+  const bad = normalizeConfig({ target: { kind: 'group', org: 'Org' }, sections: ['overview'], repoSections: { 'Org/app': ['trends'] } });
   assert.equal(bad.errors.length, 2);
   assert.ok(!normalizeConfig({ target: 'o/a', repoSections: {} }).ok); // only for groups
 });
@@ -48,7 +49,7 @@ test('the catalog splits repository sections into group-wide and per-repository 
   assert.deepEqual(sectionsFor('group', null).map((s) => s.id), ['projects', 'contributors', 'activity', 'pull-requests', 'issues', 'code', 'trends']);
   assert.ok(!fitsTarget(sectionInfo('projects'), 'repo') && !fitsTarget(sectionInfo('screens'), 'group'));
   const android = repoSectionsFor({ type: 'android', traits: noTraits });
-  assert.deepEqual(android.filter((s) => s.isRecommended).map((s) => s.id), ['screens']);
+  assert.deepEqual(android.filter((s) => s.isRecommended).map((s) => s.id), [...SHARED, 'screens']);
 });
 
 test('the merged context prefixes paths and merges history of every member', async () => {
@@ -70,8 +71,8 @@ test('the merged context prefixes paths and merges history of every member', asy
   assert.equal(ctx.repoInfo.stargazers_count, 3);
   assert.deepEqual(splitGroupPath(ctx.parts, 'o/a/src/a.kt').rel, 'src/a.kt');
 
-  const sections = await runGroupSections({ ...config, sections: ['projects', 'code', 'trends'], repoSections: { 'o/a': ['screens'] } }, ctx, () => {});
-  assert.deepEqual(sections.map((s) => s.key || s.id), ['projects', 'code', 'screens--o--a', 'trends']);
+  const sections = await runGroupSections({ ...config, sections: ['projects', 'code', 'trends'], repoSections: { 'o/a': ['screens'], 'o/b': ['overview', 'activity'] } }, ctx, () => {});
+  assert.deepEqual(sections.map((s) => s.key || s.id), ['projects', 'code', 'trends', 'screens--o--a', 'overview--o--b', 'activity--o--b']);
   assert.ok(sections.every((s) => !s.error), sections.map((s) => s.error).join());
   const projects = sections[0].data;
   assert.deepEqual(projects.totals, { repos: 2, commits: 2, contributors: 2, openPulls: 2, openIssues: 0, stars: 3 });
@@ -82,7 +83,7 @@ test('the merged context prefixes paths and merges history of every member', asy
 test('memberSections uses repoSections, then the detection', () => {
   const config = { repoSections: { 'O/App': ['routes'] } };
   assert.deepEqual(memberSections(config, { repo: 'o/app', detection: null }), ['routes']);
-  assert.deepEqual(memberSections({}, { repo: 'o/web', detection: { type: 'web-backend', traits: noTraits } }), ['routes']);
+  assert.deepEqual(memberSections({}, { repo: 'o/web', detection: { type: 'web-backend', traits: noTraits } }), [...SHARED, 'routes']);
 });
 
 test('an organization group keeps live, non-excluded repositories within the limit', async () => {

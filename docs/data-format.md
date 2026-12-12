@@ -23,7 +23,7 @@ next to the site files; both pages read it.
   "configFile": "dashboard-configs/2026-12-12T10-30-05Z.json", // config file used, relative to the repository
   "config": { … },                           // the normalized config: the setup page starts from it when reconfiguring
   "target": { "kind": "repo", "repo": "owner/name" },
-  "settings": { "title": null, "timezone": "UTC", "hideBots": true },
+  "settings": { "title": null, "timezone": "UTC", "period": "week", … }, // every key, see configuration.md
   "fatal": "…",                              // only when the target could not be prepared; nothing below exists then
   "detection": { … } | null,                 // repositories only, see below
   "people": { "<login>": { "login", "name", "avatar", "url", "bot" } },
@@ -36,9 +36,10 @@ next to the site files; both pages read it.
 ```
 
 In a **group** dashboard, `target` is the group (`{ "kind": "group", "org": … }` or `{ … "repos": [ … ] }`),
-`detection` is null (each member's type is in the Projects section), and per-repository tabs carry `repo` and a
-unique `key`. The site uses `key || id` for the tab and the URL hash, `id` to pick the renderer, and renders
-the tab as if the dashboard were about `repo`. File paths in group-wide sections start with their repository
+`detection` is null (each member's type is in the Projects section), and the sections of one repository come last, with `repo` and a
+unique `key`. The site uses `key || id` for the URL hash, `id` to pick the renderer, gathers the entries with a `repo`
+in the "By repository" tab, and renders them as if the dashboard were about `repo`. An `overview` entry also carries the
+`detection` of its repository. File paths in group-wide sections start with their repository
 (`owner/name/path`), and recent commits carry `repo`.
 
 ### `detection`
@@ -73,7 +74,8 @@ Each analyzer documents its output at the top of its file, under "Output":
 | projects (groups) | `scripts/analyzers/group/projects.js` |
 
 Conventions: timestamps are unix seconds unless the field holds an ISO string from the API (`created`,
-`pushed`…); weekly series are parallel arrays (`weeks[i]` is the Monday of `values[i]`).
+`pushed`…); series over time are parallel arrays: `weeks[i]` is the first day of the period of `values[i]`, a week
+or a month depending on `settings.period` (the key keeps its first name).
 
 ## History file
 

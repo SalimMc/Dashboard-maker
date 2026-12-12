@@ -1,50 +1,50 @@
 /**
- * @file Weekly series rebuilt from past events, so that trend charts are complete from the very first build.
+ * @file Series per week or month rebuilt from past events, so that trend charts are complete from the very first build.
  *
- * All functions are pure and work on a list of weeks built by weekGrid(): each value is measured at the end of
- * its week (Sunday 24:00 UTC). Inputs are already-loaded commits, pull requests, issues or dates.
+ * All functions are pure and work on a list of periods built by periodGrid(): each value is measured at the
+ * end of its period. Inputs are already-loaded commits, pull requests, issues or dates.
  */
 
-import { isoDay, unix, weekStart } from './time.js';
-
-const WEEK = 7 * 86400;
+import { DEFAULT_PERIOD } from '../../site/js/shared/period.js';
+import { isoDay, unix } from './time.js';
 
 /** Longest series returned (five years of weeks). */
-export const MAX_WEEKS = 260;
+export const MAX_PERIODS = 260;
 
 /**
- * Weeks from the one containing `from` to the one containing `to`, at most MAX_WEEKS (the most recent ones).
+ * Periods from the one containing `from` to the one containing `to`, at most MAX_PERIODS (the most recent ones).
  * @param {number} from - Unix seconds of the first event.
  * @param {number} to - Unix seconds of the last measure (usually now).
- * @returns {{week: string, end: number}[]} Monday as YYYY-MM-DD and end of the week (unix seconds), oldest first.
+ * @param {import('../../site/js/shared/period.js').Period} [period] - Week or month (ctx.period).
+ * @returns {{start: string, end: number}[]} First day as YYYY-MM-DD and end (unix seconds) of each period, oldest first.
  */
-export function weekGrid(from, to) {
+export function periodGrid(from, to, period = DEFAULT_PERIOD) {
   const out = [];
-  for (let w = weekStart(to); w >= weekStart(from) && out.length < MAX_WEEKS; w -= WEEK) out.push({ week: isoDay(w), end: w + WEEK });
-  return out.reverse();
+  for (let p = period.start(from); p <= period.start(to); p = period.next(p)) out.push({ start: isoDay(p), end: period.next(p) });
+  return out.slice(-MAX_PERIODS);
 }
 
 /**
- * Number of items open at the end of each week (pull requests, issues).
+ * Number of items open at the end of each period (pull requests, issues).
  * @param {{created_at: string, closed_at?: string | null}[]} items - API objects.
- * @param {{end: number}[]} weeks - Grid from weekGrid().
- * @returns {number[]} Open items per week.
+ * @param {{end: number}[]} periods - Grid from periodGrid().
+ * @returns {number[]} Open items per period.
  */
-export function openPerWeek(items, weeks) {
+export function openPerPeriod(items, periods) {
   const spans = items.map((i) => [unix(i.created_at), i.closed_at ? unix(i.closed_at) : Infinity]);
-  return weeks.map(({ end }) => spans.reduce((n, [open, close]) => n + (open < end && close >= end ? 1 : 0), 0));
+  return periods.map(({ end }) => spans.reduce((n, [open, close]) => n + (open < end && close >= end ? 1 : 0), 0));
 }
 
 /**
- * Lines at the end of each week, rebuilt backwards from today's count: lines(w) = today - net changes after w.
+ * Lines at the end of each period, rebuilt backwards from today's count: lines(w) = today - net changes after w.
  * Working backwards keeps the levels right even when the history is cut by limits.commits.
  * @param {object[]} commits - Commits with `time`, `merge` and `files` ({path, add, del}).
- * @param {{end: number}[]} weeks - Grid from weekGrid().
+ * @param {{end: number}[]} periods - Grid from periodGrid().
  * @param {number} current - Lines today.
  * @param {(path: string) => boolean} counts - Whether a file is part of this measure.
- * @returns {number[]} Lines per week (never negative).
+ * @returns {number[]} Lines per period (never negative).
  */
-export function linesPerWeek(commits, weeks, current, counts) {
+export function linesPerPeriod(commits, periods, current, counts) {
   const net = new Map();
   for (const c of commits) {
     if (c.merge) continue;
@@ -55,36 +55,36 @@ export function linesPerWeek(commits, weeks, current, counts) {
   const out = [];
   let level = current;
   let i = 0;
-  for (let w = weeks.length - 1; w >= 0; w--) {
-    for (; i < changes.length && changes[i][0] >= weeks[w].end; i++) level -= changes[i][1];
+  for (let w = periods.length - 1; w >= 0; w--) {
+    for (; i < changes.length && changes[i][0] >= periods[w].end; i++) level -= changes[i][1];
     out.push(Math.max(0, level));
   }
   return out.reverse();
 }
 
 /**
- * Running count of distinct keys seen up to the end of each week (contributors, for example).
+ * Running count of distinct keys seen up to the end of each period (contributors, for example).
  * @param {{t: number, key: string}[]} events - Dated keys.
- * @param {{end: number}[]} weeks - Grid from weekGrid().
- * @returns {number[]} Distinct keys per week.
+ * @param {{end: number}[]} periods - Grid from periodGrid().
+ * @returns {number[]} Distinct keys per period.
  */
-export function distinctPerWeek(events, weeks) {
+export function distinctPerPeriod(events, periods) {
   const firstSeen = new Map();
   for (const { t, key } of events) if (!firstSeen.has(key) || t < firstSeen.get(key)) firstSeen.set(key, t);
-  return cumulativePerWeek([...firstSeen.values()], weeks);
+  return cumulativePerPeriod([...firstSeen.values()], periods);
 }
 
 /**
- * Running count of dated events up to the end of each week (stars, repositories created…).
+ * Running count of dated events up to the end of each period (stars, repositories created…).
  * @param {number[]} times - Unix seconds.
- * @param {{end: number}[]} weeks - Grid from weekGrid().
+ * @param {{end: number}[]} periods - Grid from periodGrid().
  * @param {number} [offset] - Count before the first event (events older than the data).
- * @returns {number[]} Cumulative count per week.
+ * @returns {number[]} Cumulative count per period.
  */
-export function cumulativePerWeek(times, weeks, offset = 0) {
+export function cumulativePerPeriod(times, periods, offset = 0) {
   const sorted = [...times].sort((a, b) => a - b);
   let i = 0;
-  return weeks.map(({ end }) => {
+  return periods.map(({ end }) => {
     while (i < sorted.length && sorted[i] < end) i++;
     return offset + i;
   });
