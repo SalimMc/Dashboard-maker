@@ -7,13 +7,18 @@ How the look of the site is organized, and how to change it without breaking a t
 | File | Content |
 |---|---|
 | `site/css/base.css` | design tokens (colors, radius, shadow) for light and dark themes; elements shared by both pages: top bar, cards, grids, pills, buttons |
+| `site/css/boards.css` | dashboard page only: week navigation, pull request board, issues per person, hotspots, settings |
 | `site/css/dashboard.css` | dashboard page only: tabs, KPIs, tables, people, charts, heatmap, calendar, screen units |
 | `site/css/setup.css` | setup page only: links, cells to tick, section table, display card |
 | `site/logo.svg` | generic logo: top bar and browser tab of dashboards about repositories |
 | `site/js/core/identity.js` | name and picture: the GitHub picture of the profile or organization, the logo otherwise |
 | `site/js/core/dates.js` | every date, hour and period label, written as `settings` asks: never format a date elsewhere |
 | `site/js/core/ui.js` | HTML building blocks: `card`, `kpis`, `table`, `pill`, `person`, `barList`, `chartBox`… |
-| `site/js/core/links.js` | links to files and commits on GitHub, for repository and group dashboards (`fileLink`, `commitUrl`) |
+| `site/js/core/i18n.js` | languages: `t()` for a text, `count()` for a number with its word; dictionaries in `site/js/i18n/` |
+| `site/js/core/metric-chart.js` | a chart per week with a switch: commits, merged PRs, lines changed |
+| `site/js/core/fold.js` | parts that fold, remembered in the browser |
+| `site/js/core/choices.js`, `preferences.js` | choices drawn as segments; display preferences of the visitor |
+| `site/js/core/links.js` | links to files, commits, pull requests and issues on GitHub, for repository and group dashboards (`fileLink`, `commitUrl`, `itemLink`) |
 | `site/js/core/charts.js` | every chart: Chart.js defaults (grid, ticks, legend), `lineChart`, `barChart`, `doughnut`, `heatmap`, `calendar` |
 | `site/js/core/theme.js` | the theme button (`<html data-theme>`); the new theme spreads in a circle from the button (View Transitions), or changes at once where that is not supported or motion is reduced |
 
@@ -36,5 +41,18 @@ How the look of the site is organized, and how to change it without breaking a t
 6. **Responsive**: grids collapse to one column on narrow screens (`@media` at the end of each file); check
    a phone width (375 px) after a change.
 7. **Animations are short and optional**: every transition has a `prefers-reduced-motion` counterpart.
-8. **Check both themes and both pages** in the browser (`npm run build && npm run serve`, theme button,
-   `setup.html`) before committing a visual change.
+8. **Every text goes through `t()`**, with whole sentences and `{values}`, never pieces glued together: the order of words
+   changes with the language. A text reaching `t()` through a variable is marked with `later()`. Add the translations to
+   every language: `npm test` lists the missing ones.
+9. **Both reading directions.** Arabic reads from right to left: use logical properties (`margin-inline-start`,
+   `text-align: start`), never left and right. Names and titles from GitHub go in `<bdi>`, paths and code stay left to right,
+   and arrows have the class `arrow`, which turns them. Time always runs from left to right in the charts.
+10. **Check both themes and both pages** in the browser (`npm run build && npm run serve`, theme button,
+   `setup.html`) before committing a visual change, and one page in Arabic.
+
+## Adding a language
+
+1. Add it to `LANGUAGES` in `site/js/core/i18n.js` (`rtl: true` when it reads from right to left).
+2. Copy `site/js/i18n/fr/` to `site/js/i18n/<id>/` and translate the values; keep the keys and the `{values}`. An entry starting
+   with `#` holds one form per plural category of the language.
+3. Run `npm test`: it lists what is missing.

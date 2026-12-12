@@ -51,7 +51,7 @@ test('labels follow the date format', () => {
   assert.deepEqual(labelsWith({ dateFormat: 'week-number' }), ['W49', 'W50']);
   assert.deepEqual(periodLabels(['2026-12-28', '2027-01-04']), ['W53 2026', 'W1 2027']);
   assert.deepEqual(labelsWith({ period: 'month' }), ['Nov 2026', 'Dec 2026']);
-  assert.equal(perPeriod(), 'per month');
+  assert.equal(perPeriod('Commits'), 'Commits per month');
 });
 
 test('hours and weekdays follow the settings', () => {

@@ -5,11 +5,15 @@
  *   { weeks: [YYYY-MM-DD], commits: [number], added: [number], deleted: [number] (per period, oldest first),
  *     heatmap: number[7][24] (commits per weekday × hour in settings.timezone, Monday first),
  *     busiestDay: { day: YYYY-MM-DD, commits } | null, activeDays: number,
- *     recent: [{ sha, subject, login, time, repo? }] (15 latest commits; `repo` in group dashboards) }
+ *     recent: [{ sha, subject, login, time, repo? }] (15 latest commits; `repo` in group dashboards),
+ *     periods: [PeriodDetails] (every week or month, oldest first: see scripts/lib/period-details.js),
+ *     hasScreens: boolean (the project has UI screens, listed in the periods) }
  * Commits are dated when they were written (author date). Merge commits are left out.
  */
 
+import { periodDetails } from '../../lib/period-details.js';
 import { isoDay, periodSeries, zonedClock } from '../../lib/time.js';
+import { datedScreens } from './screens.js';
 
 /**
  * Counts commits per weekday and hour.
@@ -34,6 +38,7 @@ export function weekdayHourMatrix(times, timeZone) {
  */
 export async function analyze(ctx) {
   const commits = (await ctx.commits()).filter((c) => !c.merge && !ctx.hidden(c.login));
+  const [pulls, issues, screens] = await Promise.all([ctx.pulls(), ctx.issues(), datedScreens(ctx)]);
   const range = commits.length ? { from: commits[commits.length - 1].time, to: commits[0].time } : {};
   const series = (pick) => periodSeries(commits.map((c) => ({ t: c.time, v: pick(c) })), range, ctx.period);
   const perCommit = series(() => 1);
@@ -51,5 +56,7 @@ export async function analyze(ctx) {
     busiestDay: busiest ? { day: busiest[0], commits: busiest[1] } : null,
     activeDays: perDay.size,
     recent: commits.slice(0, 15).map((c) => ({ sha: c.sha, subject: c.subject, login: c.login, time: c.time, repo: c.repo })),
+    periods: periodDetails({ commits, pulls: pulls.filter((p) => !ctx.hidden(p.login)), issues, screens }, Math.floor(Date.now() / 1000), ctx.period),
+    hasScreens: screens.length > 0,
   };
 }

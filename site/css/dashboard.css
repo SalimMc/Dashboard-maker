@@ -1,16 +1,19 @@
-/* Styles of the dashboard page (index.html): tabs, KPIs, tables, people, charts, heatmap, calendar, units. */
+/* Styles of the dashboard page (index.html): tabs, KPIs, tables, people, charts, heatmap, calendar, units. The cards
+   with their own layout (people, boards, hotspots) are in boards.css. */
 .tabs { display: flex; gap: 4px; background: var(--surface2); padding: 4px; border-radius: 12px; flex-wrap: wrap; }
-.tabs a { padding: 7px 14px; border-radius: 9px; color: var(--muted); font-weight: 500; }
-.tabs a:hover { text-decoration: none; color: var(--text); }
-.tabs a.on { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.tabs a, .tabs button { padding: 7px 14px; border: 0; border-radius: 9px; background: none; color: var(--muted); font: inherit; font-weight: 500; cursor: pointer; }
+.tabs.small button { padding: 5px 11px; }
+.tabs a:hover, .tabs button:hover:not(:disabled) { text-decoration: none; color: var(--text); }
+.tabs button:disabled { opacity: .35; cursor: default; }
+.tabs a.on, .tabs button[aria-pressed=true] { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
 .repo-nav { display: grid; gap: 14px; justify-items: start; margin-bottom: 18px; }
 .pick-pills { display: flex; gap: 8px; flex-wrap: wrap; }
 .pick-pill { padding: 9px 15px; border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-weight: 600; }
 .pick-pill:hover { text-decoration: none; border-color: var(--accent); }
 .pick-pill.on { background: var(--accent-soft); border-color: var(--accent); }
 
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
-.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+.kpis { display: flex; flex-wrap: wrap; gap: 14px; }
+.kpi { flex: 1 1 160px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
 .kpi .l { color: var(--muted); font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .04em; }
 .kpi .v { font-size: 26px; font-weight: 700; margin-top: 4px; }
 
@@ -19,29 +22,32 @@
 
 .table-box { overflow-x: auto; }
 .table { border-collapse: collapse; width: 100%; font-size: 13px; }
-.table th, .table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+.table th, .table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: start; vertical-align: middle; }
 .table th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
-.table td.n, .table th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table td.n, .table th.n { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .table tr:last-child td { border-bottom: 0; }
 
 .person { display: inline-flex; align-items: center; gap: 8px; color: var(--text); }
 .avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--surface2); flex: none; object-fit: cover; }
 .avatar.lg { width: 72px; height: 72px; }
+.lines { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .plus { color: var(--ok); } .minus { color: var(--bad); }
 
 .list { list-style: none; margin: 0; padding: 0; }
 .list li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
 .list li:last-child { border-bottom: 0; }
-.list .grow { flex: 1; min-width: 200px; }
+.list .grow { flex: 1; min-width: min(200px, 100%); overflow-wrap: anywhere; }
+.list.scroll { max-height: 420px; overflow-y: auto; padding-inline-end: 8px; }
+.item { color: var(--text); }
 .empty { color: var(--muted); font-style: italic; padding: 10px 0; }
 .label { font-size: 11px; padding: 1px 8px; border: 1px solid; border-radius: 99px; }
 
-.heatmap { border-collapse: separate; border-spacing: 3px; font-size: 11px; color: var(--muted); }
-.heatmap td { width: 22px; height: 18px; border-radius: 4px; }
-.heatmap th { font-weight: 500; white-space: nowrap; text-align: left; }
-.heatmap tr > th:first-child { padding-right: 6px; text-align: right; }
+.heatmap { direction: ltr; width: 100%; border-collapse: separate; border-spacing: 3px; font-size: 11px; color: var(--muted); }
+.heatmap td { min-width: 14px; height: 20px; border-radius: 4px; }
+.heatmap th { font-weight: 500; white-space: nowrap; text-align: start; }
+.heatmap tr > th:first-child { padding-inline-end: 6px; text-align: end; }
 
-.calendar { display: flex; gap: 3px; overflow-x: auto; padding-bottom: 4px; }
+.calendar { direction: ltr; display: flex; gap: 3px; overflow-x: auto; padding-bottom: 4px; }
 .calendar div { display: grid; grid-template-rows: repeat(7, 12px); gap: 3px; }
 .calendar i { width: 12px; height: 12px; border-radius: 3px; background: var(--surface2); }
 .calendar i.l1 { background: color-mix(in srgb, var(--accent) 30%, var(--surface2)); }
@@ -57,8 +63,10 @@
 .unit .file.missing { color: var(--muted); font-style: italic; display: flex; align-items: center; justify-content: center; }
 .feature-title { text-transform: capitalize; margin: 8px 0 -4px; }
 
-.bar-list .row { display: grid; grid-template-columns: minmax(120px, 220px) 1fr 70px; gap: 10px; align-items: center; padding: 4px 0; }
+.bar-list { display: grid; grid-template-columns: fit-content(220px) minmax(60px, 1fr) max-content; gap: 9px 12px; align-items: center; }
+.bar-list .row { display: contents; }
 .bar-list .track { height: 10px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+.bar-list .row > span { overflow-wrap: anywhere; }
 .bar-list .fill { height: 100%; background: var(--accent); border-radius: 99px; }
 .profile-head { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
 .repo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }

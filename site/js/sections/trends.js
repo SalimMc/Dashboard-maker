@@ -2,14 +2,16 @@
  * @file Renderer of the "Trends" section (data: scripts/analyzers/trends.js).
  *
  * Shows, in order: today's value of each snapshot metric with its change over about a month, the series rebuilt
- * from history (complete from the first build), then one chart per snapshot metric that has changed and that no
- * rebuilt series already shows.
+ * from history (complete from the first build), one chart per snapshot metric that has changed and that no rebuilt
+ * series already shows, then the day by day charts (trends-daily.js).
  */
 
 import { lineChart } from '../core/charts.js';
 import { fmtDate, periodLabels } from '../core/dates.js';
-import { esc, fmtNum } from '../core/format.js';
+import { esc, fmtSigned } from '../core/format.js';
+import { count, t } from '../core/i18n.js';
 import { card, chartBox, kpis } from '../core/ui.js';
+import { dailyCards, drawDaily } from './trends-daily.js';
 
 /** Changes are measured against the latest snapshot at least this many days old (or the first one). */
 const CHANGE_DAYS = 30;
@@ -35,8 +37,7 @@ export function referenceSnapshot(snapshots) {
  */
 export function changeText(now, before, day) {
   if (typeof now !== 'number' || typeof before !== 'number') return '';
-  const diff = now - before;
-  return `${diff > 0 ? '+' : diff < 0 ? '−' : '±'}${fmtNum(Math.abs(diff))} since ${fmtDate(Date.parse(day) / 1000)}`;
+  return t('{change} since {date}', { change: fmtSigned(now - before), date: fmtDate(Date.parse(day) / 1000) });
 }
 
 /**
@@ -53,16 +54,18 @@ export function render(el, data, page) {
   const rebuilt = new Set(data.series.map((s) => s.id));
   const changing = metrics.filter((m) => !rebuilt.has(m.series) && new Set(snapshots.map((s) => s[m.key])).size > 1);
   const intro = snapshots.length < 2
-    ? `History started on ${fmtDate(Date.parse(data.day) / 1000)}. A snapshot of these numbers is saved at every build, on the
-      <code>data</code> branch of ${page.host?.repo ? `<code>${esc(page.host.repo)}</code>` : 'the dashboard repository'}; their charts appear from the second day.`
-    : `${fmtNum(snapshots.length)} daily snapshots since ${fmtDate(Date.parse(snapshots[0].day) / 1000)}.${changing.length ? '' : ' None of these numbers has changed yet.'}`;
+    ? t('History started on {date}. A snapshot of these numbers is saved at every build, on the "data" branch of {repo}; their charts appear from the second day.',
+      { date: fmtDate(Date.parse(data.day) / 1000), repo: page.host?.repo || t('the dashboard repository') })
+    : [t('{snapshots} since {date}.', { snapshots: count(snapshots.length, 'daily snapshot'), date: fmtDate(Date.parse(snapshots[0].day) / 1000) }), !changing.length && t('None of these numbers has changed yet.')].filter(Boolean).join(' ');
   el.innerHTML = `
-    ${kpis(metrics.map((m) => [m.label, today[m.key] ?? 0, ref ? changeText(today[m.key], ref[m.key], ref.day) : '']))}
-    <p class="muted small">${intro}</p>
-    <div class="grid2">${data.series.map((s) => card(s.title, chartBox(`trends-${s.id}`), s.note)).join('')}</div>
-    ${changing.length ? `<div class="grid2">${changing.map((m) => card(m.label, chartBox(`trends-snap-${m.key}`, true), 'daily snapshots')).join('')}</div>` : ''}`;
+    ${kpis(metrics.map((m) => [t(m.label), today[m.key] ?? 0, ref ? changeText(today[m.key], ref[m.key], ref.day) : '']))}
+    <p class="muted small">${esc(intro)}</p>
+    <div class="grid2">${data.series.map((s) => card(t(s.title), chartBox(`trends-${s.id}`), t(s.note))).join('')}</div>
+    ${changing.length ? `<div class="grid2">${changing.map((m) => card(t(m.label), chartBox(`trends-snap-${m.key}`, true), t('daily snapshots'))).join('')}</div>` : ''}
+    ${dailyCards(data, page)}`;
   const labels = periodLabels(data.weeks);
-  for (const s of data.series) lineChart(`trends-${s.id}`, labels, s.lines, { fill: s.stacked, stacked: s.stacked });
+  for (const s of data.series) lineChart(`trends-${s.id}`, labels, s.lines.map((l) => ({ ...l, label: t(l.label) })), { fill: s.stacked, stacked: s.stacked });
   const days = periodLabels(snapshots.map((s) => s.day), 'day');
-  for (const m of changing) lineChart(`trends-snap-${m.key}`, days, [{ label: m.label, data: snapshots.map((s) => s[m.key] ?? null) }]);
+  for (const m of changing) lineChart(`trends-snap-${m.key}`, days, [{ label: t(m.label), data: snapshots.map((s) => s[m.key] ?? null) }]);
+  drawDaily(data);
 }

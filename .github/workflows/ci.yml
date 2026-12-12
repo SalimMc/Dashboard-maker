@@ -17,3 +17,5 @@ jobs:
         with:
           node-version: 24
       - run: npm test
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # read-only: one test asks the real GitHub API

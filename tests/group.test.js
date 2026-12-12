@@ -75,7 +75,7 @@ test('the merged context prefixes paths and merges history of every member', asy
   assert.deepEqual(sections.map((s) => s.key || s.id), ['projects', 'code', 'trends', 'screens--o--a', 'overview--o--b', 'activity--o--b']);
   assert.ok(sections.every((s) => !s.error), sections.map((s) => s.error).join());
   const projects = sections[0].data;
-  assert.deepEqual(projects.totals, { repos: 2, commits: 2, contributors: 2, openPulls: 2, openIssues: 0, stars: 3 });
+  assert.deepEqual(projects.totals, { repos: 2, commits: 2, contributors: 2, openPulls: 2, openIssues: 0, stars: 3, add: 3, del: 0 });
   assert.equal(projects.perRepo.length, 2);
   assert.equal(sections[1].data.lines, 3);
 });

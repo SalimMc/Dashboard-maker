@@ -28,6 +28,30 @@ function spreadFrom(origin, change) {
 }
 
 /**
+ * Theme chosen by the visitor.
+ * @returns {'auto'|'light'|'dark'} "auto" follows the system.
+ */
+export const themeChoice = () => localStorage.getItem(KEY) || 'auto';
+
+/**
+ * Changes the theme and remembers it.
+ * @param {'auto'|'light'|'dark'} choice - Theme.
+ * @param {HTMLElement} origin - Element the new theme spreads from.
+ * @param {() => void} onChange - Called once it is applied.
+ * @returns {void}
+ */
+export function setTheme(choice, origin, onChange) {
+  const root = document.documentElement;
+  if (choice === 'auto') localStorage.removeItem(KEY);
+  else localStorage.setItem(KEY, choice);
+  spreadFrom(origin, () => {
+    if (choice === 'auto') delete root.dataset.theme;
+    else root.dataset.theme = choice;
+    onChange();
+  });
+}
+
+/**
  * Applies the saved theme and wires the toggle button.
  * @param {HTMLElement | null} button - The ◐ button.
  * @param {() => void} [onChange] - Called after a switch (e.g. to redraw charts with the new colors).
@@ -35,15 +59,9 @@ function spreadFrom(origin, change) {
  */
 export function initTheme(button, onChange = () => {}) {
   const root = document.documentElement;
-  const saved = localStorage.getItem(KEY);
-  if (saved) root.dataset.theme = saved;
+  if (themeChoice() !== 'auto') root.dataset.theme = themeChoice();
   button?.addEventListener('click', () => {
     const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-    const next = dark ? 'light' : 'dark';
-    localStorage.setItem(KEY, next);
-    spreadFrom(button, () => {
-      root.dataset.theme = next;
-      onChange();
-    });
+    setTheme(dark ? 'light' : 'dark', button, onChange);
   });
 }

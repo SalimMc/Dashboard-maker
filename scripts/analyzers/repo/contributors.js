@@ -2,13 +2,15 @@
  * @file "Contributors" section: what each person did, and the commits per period of the most active people.
  *
  * Output:
- *   { people: [{ login, name, avatar, url, commits, add, del, first: unix, last: unix, prsOpened, prsMerged,
- *                issuesOpened }] (most commits first),
- *     weekly: { weeks: [YYYY-MM-DD], series: [{ login, values: [number] }] } (top 8 people) }
- * Merge commits are left out of the counts: they carry no work of their own.
+ *   { people: [{ login, name, avatar, url, commits, merges, add, del, first: unix, last: unix, prsOpened, prsMerged, prsOpen,
+ *                issuesOpened, issuesSolved }] (most commits first; `issuesSolved`: assigned to them and completed),
+ *     weekly: { weeks: [YYYY-MM-DD], series: [{ login, commits, merged, added, deleted }] } (top 8 people, one number per
+ *       period: commits, pull requests merged, lines) }
+ * Merge commits are only counted in `merges`: they carry no work of their own.
  */
 
-import { periodSeries } from '../../lib/time.js';
+import { isSolved } from '../../lib/items.js';
+import { periodSeries, unix } from '../../lib/time.js';
 
 const TOP = 8;
 
@@ -21,10 +23,15 @@ const TOP = 8;
  */
 export function totalsByPerson(commits, pulls, issues) {
   const rows = new Map();
-  const row = (login) => rows.get(login) || rows.set(login, { login, commits: 0, add: 0, del: 0, first: null, last: null, prsOpened: 0, prsMerged: 0, issuesOpened: 0 }).get(login);
+  const row = (login) => rows.get(login) || rows.set(login, {
+    login, commits: 0, merges: 0, add: 0, del: 0, first: null, last: null, prsOpened: 0, prsMerged: 0, prsOpen: 0, issuesOpened: 0, issuesSolved: 0,
+  }).get(login);
   for (const c of commits) {
-    if (c.merge) continue;
     const r = row(c.login);
+    if (c.merge) {
+      r.merges++;
+      continue;
+    }
     r.commits++;
     r.add += c.add;
     r.del += c.del;
@@ -35,8 +42,12 @@ export function totalsByPerson(commits, pulls, issues) {
     if (!p.login) continue;
     row(p.login).prsOpened++;
     if (p.merged_at) row(p.login).prsMerged++;
+    if (p.state === 'open') row(p.login).prsOpen++;
   }
-  for (const i of issues) if (i.login) row(i.login).issuesOpened++;
+  for (const i of issues) {
+    if (i.login) row(i.login).issuesOpened++;
+    if (isSolved(i)) for (const a of i.assignees || []) row(a.login).issuesSolved++;
+  }
   return rows;
 }
 
@@ -55,10 +66,15 @@ export async function analyze(ctx) {
   const own = commits.filter((c) => !c.merge);
   const range = own.length ? { from: own[own.length - 1].time, to: own[0].time } : {};
   const top = people.slice(0, TOP).filter((p) => p.commits > 0);
-  const series = top.map((p) => ({
-    login: p.login,
-    values: periodSeries(own.filter((c) => c.login === p.login).map((c) => ({ t: c.time })), range, ctx.period).map((p) => p.v),
-  }));
+  const values = (items) => periodSeries(items, range, ctx.period).map((p) => p.v);
+  const series = top.map(({ login }) => {
+    const theirs = own.filter((c) => c.login === login);
+    return {
+      login, commits: values(theirs.map((c) => ({ t: c.time }))),
+      merged: values(pulls.filter((p) => p.login === login && p.merged_at).map((p) => ({ t: unix(p.merged_at) }))),
+      added: values(theirs.map((c) => ({ t: c.time, v: c.add }))), deleted: values(theirs.map((c) => ({ t: c.time, v: c.del }))),
+    };
+  });
   const weeks = periodSeries([], range, ctx.period).map((p) => p.start);
   return { people, weekly: { weeks, series } };
 }

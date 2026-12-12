@@ -5,8 +5,9 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { detectProject } from '../site/js/shared/detect.js';
+import { detectProject, RULES } from '../site/js/shared/detect.js';
 import { manifestPaths } from '../site/js/shared/frameworks.js';
+import { PROJECT_TYPE_IDS } from '../site/js/shared/project-types.js';
 import { isIgnoredPath } from '../site/js/shared/languages.js';
 
 const pkg = (deps) => JSON.stringify({ dependencies: deps });
@@ -77,7 +78,7 @@ test('anything else is a library with low confidence', () => {
 test('a package with a command-line entry point is a tool, even when it ships HTML and CSS', () => {
   const paths = ['pyproject.toml', 'tool/cli.py', 'tool/site/template.html', 'tool/site/css/a.css'];
   const d = detect(paths, { 'pyproject.toml': '[project]\nname = "tool"\n\n[project.scripts]\ntool = "tool.cli:main"\n' });
-  assert.equal(d.type, 'library');
+  assert.equal(d.type, 'cli');
   assert.equal(d.confidence, 'high');
 });
 
@@ -95,4 +96,34 @@ test('dependencies and build output never count', () => {
 test('manifestPaths keeps shallow manifests outside dependency folders', () => {
   const paths = ['package.json', 'node_modules/a/package.json', 'a/b/c/d/e/package.json', 'app/build.gradle.kts', 'README.md'];
   assert.deepEqual(manifestPaths(paths, isIgnoredPath), ['package.json', 'app/build.gradle.kts']);
+});
+
+test('many kinds of projects are told apart', () => {
+  const many = (n, name) => Array.from({ length: n }, (_, i) => name(i + 1));
+  const cases = {
+    flutter: [['pubspec.yaml', 'lib/main.dart', 'android/app/src/main/AndroidManifest.xml'], { 'pubspec.yaml': 'dependencies:\n  flutter:\n    sdk: flutter\n' }],
+    'react-native': [['package.json', 'App.tsx'], { 'package.json': pkg({ 'react-native': '1', react: '19' }) }],
+    'browser-extension': [['manifest.json', 'popup.html', 'popup.css'], { 'manifest.json': '{ "manifest_version": 3 }' }],
+    'github-action': [['action.yml', 'index.js']],
+    infrastructure: [['main.tf', 'variables.tf']],
+    kubernetes: [['Chart.yaml', 'templates/deployment.yaml']],
+    embedded: [['platformio.ini', 'src/main.cpp']],
+    'smart-contracts': [['contracts/Token.sol', 'foundry.toml']],
+    'course-notes': [['algebra/lecture1.tex', 'algebra/lecture2.tex', 'analysis/week3.tex', 'macros.tex']],
+    music: [['a.mp3', 'b.mp3', 'c.mp3', 'README.md']],
+    'awesome-list': [['README.md'], {}, 'me/awesome-maps'],
+    'profile-readme': [['README.md'], {}, 'Me/me'],
+    dotfiles: [['zsh/.zshrc', 'nvim/init.lua'], {}, 'me/.dotfiles'],
+    algorithms: [many(12, (i) => `${i}-two-sum.py`)],
+    notes: [many(9, (i) => `topic/page${i}.md`)],
+    'rust-crate': [['Cargo.toml', 'src/lib.rs'], { 'Cargo.toml': '[package]\nname = "x"\n' }],
+    'python-package': [['pyproject.toml', 'x/a.py'], { 'pyproject.toml': '[project]\nname = "x"\n' }],
+    'static-site': [['index.html', 'style.css']],
+  };
+  for (const [type, [paths, manifests = {}, repo = 'me/thing']] of Object.entries(cases)) assert.equal(detectProject({ paths, manifests, repo }).type, type);
+});
+
+test('every type has a rule, and every rule a known type', () => {
+  assert.deepEqual(PROJECT_TYPE_IDS.filter((id) => !RULES.some((r) => r.type === id)), []);
+  assert.deepEqual(RULES.filter((r) => !PROJECT_TYPE_IDS.includes(r.type)), []);
 });

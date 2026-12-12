@@ -10,62 +10,48 @@
  * (files read from the clone), so both always agree. Standard JavaScript only.
  */
 
-import { PROJECT_TYPES, projectType } from './project-types.js';
-import { findFrameworks, MANIFEST_PATTERNS } from './frameworks.js';
-import { isIgnoredPath, languagesByFiles } from './languages.js';
+import { PROJECT_TYPES } from './project-types.js';
+import { findFrameworks } from './frameworks.js';
+import { isIgnoredPath, languageOf, languagesByFiles } from './languages.js';
+import { APP_RULES } from './rules-apps.js';
+import { CONTENT_RULES } from './rules-content.js';
 import { detectTraits } from './traits.js';
 
-const { JVM, PY, PKG, CARGO } = MANIFEST_PATTERNS;
+/** Type of a project no rule recognizes; it is named after its main language. */
+const FALLBACK = 'library';
 
-/** Framework kinds that make a project an application rather than a package or tool. */
-const APP_KINDS = ['frontend', 'fullstack', 'backend', 'game', 'mobile', 'data'];
-
-/**
- * Whether the project is a package without any application framework (so a package rule may apply).
- * @param {object} p - Probe.
- * @returns {boolean} True when no application framework was found.
- */
-const plainPackage = (p) => !APP_KINDS.some((kind) => p.kind(kind));
+/** Files written to be read rather than run, for `probe.writing`. */
+const WRITING = /\.(tex|sty|cls|md|typ|bib|org|adoc)$/i;
 
 /**
  * Scoring rules. `test` receives the probe; a matching rule adds `weight` to `type` and records `reason`.
  * @type {{type: string, weight: number, reason: string, test: (probe: object) => boolean}[]}
  */
-export const RULES = [
-  { type: 'android', weight: 6, reason: 'Gradle applies the Android plugin', test: (p) => p.dep(JVM, /com\.android\.(application|library)|android\.application|android\.library/) },
-  { type: 'android', weight: 4, reason: 'AndroidManifest.xml found', test: (p) => p.has(/(^|\/)AndroidManifest\.xml$/) },
-  { type: 'android', weight: 3, reason: 'Flutter app', test: (p) => p.framework('Flutter') },
-  { type: 'ios', weight: 6, reason: 'Xcode project found', test: (p) => p.has(/\.(xcodeproj|xcworkspace)\//) },
-  { type: 'ios', weight: 3, reason: 'Swift package', test: (p) => p.has(/(^|\/)Package\.swift$/) },
-  { type: 'ios', weight: 2, reason: 'Swift sources', test: (p) => p.count(/\.swift$/) >= 3 },
-  { type: 'game', weight: 8, reason: 'Unity project', test: (p) => p.has(/(^|\/)ProjectSettings\/ProjectVersion\.txt$/) },
-  { type: 'game', weight: 8, reason: 'Godot project', test: (p) => p.has(/(^|\/)project\.godot$/) },
-  { type: 'game', weight: 8, reason: 'Unreal project', test: (p) => p.has(/\.uproject$/) },
-  { type: 'game', weight: 6, reason: 'game library', test: (p) => p.kind('game') },
-  { type: 'game', weight: 2, reason: 'scene files', test: (p) => p.has(/\.(unity|tscn|umap)$/) },
-  { type: 'web-fullstack', weight: 7, reason: 'full-stack web framework', test: (p) => p.kind('fullstack') },
-  { type: 'web-frontend', weight: 5, reason: 'front-end framework', test: (p) => p.kind('frontend') },
-  { type: 'web-frontend', weight: 2, reason: 'HTML and CSS files', test: (p) => p.has(/\.html?$/) && p.has(/\.(css|scss|sass|less)$/) },
-  { type: 'web-backend', weight: 5, reason: 'server framework', test: (p) => p.kind('backend') },
-  { type: 'web-backend', weight: 3, reason: 'Django manage.py', test: (p) => p.has(/(^|\/)manage\.py$/) },
-  { type: 'data-science', weight: 3, reason: 'Jupyter notebooks', test: (p) => p.has(/\.ipynb$/) },
-  { type: 'data-science', weight: 3, reason: 'five notebooks or more', test: (p) => p.count(/\.ipynb$/) >= 5 },
-  { type: 'data-science', weight: 3, reason: 'data / machine learning libraries', test: (p) => p.kind('data') },
-  { type: 'library', weight: 3, reason: 'package with a command-line entry point', test: (p) => plainPackage(p) && (p.dep(PY, /\[project\.scripts\]|console_scripts/) || p.dep(PKG, /"bin"\s*:/) || p.dep(CARGO, /\[\[bin\]\]/)) },
-  { type: 'library', weight: 2, reason: 'publishable package manifest', test: (p) => plainPackage(p) && (p.dep(PY, /^\[project\]|setup\(/m) || p.dep(CARGO, /^\[package\]/m) || p.has(/\.gemspec$/)) },
-  { type: 'library', weight: 1, reason: 'no specific framework found', test: () => true },
-];
+export const RULES = [...APP_RULES, ...CONTENT_RULES].map(([type, weight, reason, test]) => ({ type, weight, reason, test }));
 
 /**
  * Builds the probe: small query helpers over the paths, manifests and frameworks, used by rules and traits.
  * @param {string[]} paths - Project paths (ignored folders already removed).
  * @param {Record<string, string>} manifests - Manifest path -> content.
  * @param {{name: string, kind: string}[]} frameworks - Frameworks found in the manifests.
- * @returns {object} The probe: has(re), count(re), dep(fileRe, contentRe), framework(name), kind(kind).
+ * @param {string} [repo] - "owner/name", for the rules about names.
+ * @returns {object} The probe: has(re), count(re) and share(re) on the paths; dep(fileRe, contentRe) on the manifests;
+ *   framework(name), kind(kind); named(re) on the repository name, `profile` (it is named after its owner); `sources`
+ *   (files in a known language), language(name) (its share of them) and `writing` (share of the files written to be read).
  */
-export function makeProbe(paths, manifests, frameworks) {
+export function makeProbe(paths, manifests, frameworks, repo = '') {
   const entries = Object.entries(manifests);
+  const [owner, name = ''] = repo.toLowerCase().split('/');
+  const languages = paths.map(languageOf).filter(Boolean);
+  const writing = paths.filter((p) => WRITING.test(p)).length;
+  const code = paths.filter((p) => languageOf(p) && !WRITING.test(p)).length;
   return {
+    share: (re) => paths.filter((p) => re.test(p)).length / (paths.length || 1),
+    named: (re) => re.test(name),
+    profile: Boolean(name) && owner === name,
+    sources: languages.length,
+    language: (lang) => languages.filter((l) => l === lang).length / (languages.length || 1),
+    writing: writing / (writing + code || 1),
     has: (re) => paths.some((p) => re.test(p)),
     count: (re) => paths.reduce((n, p) => n + (re.test(p) ? 1 : 0), 0),
     dep: (fileRe, contentRe) => entries.some(([p, text]) => fileRe.test(p) && contentRe.test(text)),
@@ -98,26 +84,28 @@ export function scoreTypes(probe) {
 
 /**
  * Detects the type, frameworks, traits and languages of a project.
- * @param {{paths: string[], manifests?: Record<string, string>}} input - Repository paths and manifest contents.
+ * @param {{paths: string[], manifests?: Record<string, string>, repo?: string}} input - Repository paths, manifest
+ *   contents and "owner/name".
  * @returns {{type: string, label: string, confidence: 'high'|'medium'|'low', reasons: string[],
  *   scores: Record<string, number>, frameworks: string[], traits: import('./traits.js').Traits,
  *   languages: {language: string, files: number}[]}} The detection result, ready to be stored in data.json.
  */
-export function detectProject({ paths, manifests = {} }) {
+export function detectProject({ paths, manifests = {}, repo = '' }) {
   const own = paths.filter((p) => !isIgnoredPath(p));
   const frameworks = findFrameworks(manifests);
-  const probe = makeProbe(own, manifests, frameworks);
+  const probe = makeProbe(own, manifests, frameworks, repo);
   const { scores, reasons } = scoreTypes(probe);
   const best = PROJECT_TYPES.reduce((a, b) => (scores[b.id] > scores[a.id] ? b : a));
   const score = scores[best.id];
+  const languages = languagesByFiles(own);
   return {
     type: best.id,
-    label: projectType(best.id).label,
+    label: best.id === FALLBACK && languages.length ? `${languages[0].language} project` : best.label,
     confidence: score >= 6 ? 'high' : score >= 3 ? 'medium' : 'low',
     reasons: reasons[best.id],
-    scores,
+    scores: Object.fromEntries(Object.entries(scores).filter(([, n]) => n > 0)),
     frameworks: frameworks.map((f) => f.name),
     traits: detectTraits(probe, own),
-    languages: languagesByFiles(own),
+    languages,
   };
 }

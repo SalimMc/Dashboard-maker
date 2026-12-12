@@ -13,22 +13,92 @@ ignored everywhere (`isIgnoredPath()` in `languages.js`).
 
 ## How the vote works
 
-Each rule of `RULES` adds a weight to one type when it matches. The type with the highest total wins; ties
-go to the type listed first in `project-types.js`. "Library" always gets 1 point, so it wins when
-nothing else matched; packages and command-line tools also earn it points, but only when no application
-framework (front end, server, game, mobile, data) was found, so a Flask app with a `[project.scripts]` entry
-stays a back end.
+Each rule adds a weight to one type when it matches: applications, plugins and packages in
+[`rules-apps.js`](../site/js/shared/rules-apps.js), documents, science, systems and infrastructure in
+[`rules-content.js`](../site/js/shared/rules-content.js). The type with the highest total wins; ties go to the type listed
+first in [`project-types.js`](../site/js/shared/project-types.js). Package and command-line rules only apply when no
+application framework was found, so a Flask app with a `[project.scripts]` entry stays a back end. Some rules also read the
+name of the repository (`awesome-…`, `….github.io`, `dotfiles`).
 
-| Type (`projectType`) | Main signals (weight) |
-|---|---|
-| `android` | Gradle applies the Android plugin (6), `AndroidManifest.xml` (4), Flutter (3) |
-| `ios` | `.xcodeproj` / `.xcworkspace` (6), `Package.swift` (3), 3+ Swift files (2) |
-| `web-fullstack` | Next.js, Nuxt, SvelteKit or Remix (7); also front end ≥ 5 **and** back end ≥ 5 |
-| `web-frontend` | React, Vue, Svelte, Angular, Solid, Preact, Astro (5), HTML + CSS files (2) |
-| `web-backend` | Express, Fastify, Koa, NestJS, Django, Flask, FastAPI, Spring Boot, Ktor, Rails, Sinatra, Laravel, Symfony, Gin, Echo, Fiber, Actix, Axum (5), `manage.py` (3) |
-| `game` | Unity, Godot or Unreal project files (8), libGDX, LWJGL, Pygame, Phaser or Bevy (6), scene files (2) |
-| `data-science` | notebooks (3), 5+ notebooks (3), pandas / NumPy / scikit-learn / PyTorch / TensorFlow (3) |
-| `library` | command-line entry point: `[project.scripts]` / `console_scripts`, `"bin"` in `package.json`, `[[bin]]` in `Cargo.toml` (3); package manifest: `[project]` or `setup(` in Python, `[package]` in Cargo, a `.gemspec` (2); fallback (1) |
+When nothing matches, the type is `library` (1 point always) and the project is named after its main language, for example
+"Rust project".
+
+| Family | Type (`projectType`) | Signals (weight) |
+|---|---|---|
+| mobile | `flutter` | Flutter app (14) |
+|  | `react-native` | React Native or Expo app (14) |
+|  | `kotlin-multiplatform` | Kotlin Multiplatform plugin (12) |
+|  | `android` | Gradle applies the Android plugin (6), AndroidManifest.xml found (4) |
+|  | `ios` | Xcode project found (6), Swift package (3), Swift sources (2) |
+| plugin | `browser-extension` | browser extension manifest (12) |
+|  | `vscode-extension` | VS Code extension manifest (12) |
+|  | `jetbrains-plugin` | IntelliJ plugin (12) |
+|  | `obsidian-plugin` | Obsidian plugin manifest (12) |
+|  | `figma-plugin` | Figma plugin (12) |
+|  | `editor-plugin` | Vim, Neovim, Emacs or Sublime Text plugin (7) |
+|  | `wordpress` | WordPress files (9) |
+|  | `github-action` | action.yml at the root (9) |
+|  | `mcp-server` | Model Context Protocol SDK (11) |
+|  | `bot` | chat bot library (8) |
+| desktop | `desktop` | desktop framework (9), Windows desktop project (7), window layout files (5) |
+| game | `game-mod` | mod manifest (10) |
+|  | `game` | Unity project (8), Godot project (8), Unreal project (8), game library (6), scene files (2) |
+| web | `docs-site` | documentation generator (8) |
+|  | `static-site` | static site generator (7), HTML pages without a build (5), GitHub Pages repository (6) |
+|  | `component-library` | Storybook with a published package (8) |
+|  | `web-fullstack` | full-stack web framework (7); also front end ≥ 5 **and** server ≥ 5 |
+|  | `web-frontend` | front-end framework (5), HTML and CSS files (2) |
+|  | `web-backend` | server framework (5), Django manage.py (3) |
+| data | `ai-app` | language model SDK (6) |
+|  | `machine-learning` | deep learning library (7), training scripts or model files (2) |
+|  | `data-pipeline` | data pipeline tool (9) |
+|  | `data-science` | Jupyter notebooks (3), five notebooks or more (3), data / machine learning libraries (3), R notebooks (4) |
+|  | `dataset` | mostly data files (6) |
+| system | `operating-system` | kernel or boot files (9) |
+|  | `compiler` | grammar or compiler stages (6) |
+|  | `robotics` | ROS package (9) |
+|  | `embedded` | microcontroller project (9) |
+|  | `hardware` | circuit or HDL files (9) |
+|  | `graphics` | mostly shaders (5) |
+|  | `smart-contracts` | Solidity or Hardhat / Foundry project (10) |
+| infra | `kubernetes` | Helm chart or Kustomize files (9) |
+|  | `infrastructure` | Terraform, Pulumi, Ansible or CloudFormation (9) |
+|  | `docker-image` | Dockerfile without an application (4) |
+|  | `dotfiles` | shell and editor configuration (9) |
+|  | `test-automation` | only end-to-end tests (6) |
+|  | `api-spec` | OpenAPI, AsyncAPI or Protocol Buffers (6) |
+|  | `database` | mostly SQL (5) |
+|  | `monorepo` | workspace of several packages (6) |
+| science | `formal-proofs` | proof assistant files (9) |
+|  | `scientific` | MATLAB, Julia, Fortran or Mathematica (6) |
+|  | `algorithms` | coding challenge solutions (8) |
+|  | `coursework` | labs or assignments (5) |
+| document | `course-notes` | lectures written in LaTeX, Typst or Markdown (11) |
+|  | `resume` | resume file (8) |
+|  | `slides` | slide deck (7) |
+|  | `book` | book sources (8) |
+|  | `latex` | mostly LaTeX or Typst (7) |
+|  | `notes` | Obsidian vault (9), mostly Markdown pages (5) |
+|  | `awesome-list` | curated list (10) |
+|  | `profile-readme` | repository named after its owner (12) |
+|  | `music` | mostly audio files or scores (6) |
+|  | `cad` | 3D model files (8) |
+|  | `fonts` | font sources (8) |
+|  | `design` | mostly images (4) |
+| package | `cli` | package with a command-line entry point (6), program entry point (5) |
+|  | `npm-package` | publishable package.json (4) |
+|  | `python-package` | Python package manifest (4) |
+|  | `rust-crate` | Cargo package (4) |
+|  | `go-module` | Go module (4) |
+|  | `java-library` | library published to Maven (4) |
+|  | `dotnet-library` | .NET project (4) |
+|  | `ruby-gem` | gemspec (5) |
+|  | `php-package` | Composer library (5) |
+|  | `r-package` | R package files (8) |
+|  | `cpp-library` | C or C++ build files with public headers (5) |
+|  | `template` | template repository (7) |
+|  | `scripts` | shell, PowerShell or Python scripts (3) |
+| other | `library` | no specific framework found (1) |
 
 **Confidence**: high from 6 points, medium from 3, low below.
 
@@ -55,15 +125,16 @@ Project-specific ones follow `recommended()` in [`sections.js`](../site/js/share
 
 | Section | Recommended when |
 |---|---|
-| Screens | type is `android` or `ios`, or the `mvvm` trait |
-| Routes & API | type starts with `web-` |
+| Screens | family is `mobile`, or the `mvvm` trait |
+| Routes & API | type is `web-fullstack` or `web-backend`, or `web-frontend` with a framework |
 | Data model | at least one database technology |
-| Game content | type is `game` |
+| Game content | family is `game` |
 | Notebooks | type is `data-science`, or the repository has notebooks |
 
 ## Adding a type or a framework
 
 - A framework: add an entry to `FRAMEWORKS` in `frameworks.js` with its `kind`. Existing rules already score
   every kind.
-- A type: add it to `PROJECT_TYPES`, add rules to `RULES`, decide which sections it recommends, and add a
-  fixture to `tests/detect.test.js`.
+- A type: add it to its family in `project-types.js` (the family decides the recommended sections), add a rule to
+  `rules-apps.js` or `rules-content.js`, translate its name in `site/js/i18n/<language>/catalog.js`, and add a fixture to
+  `tests/detect.test.js`.

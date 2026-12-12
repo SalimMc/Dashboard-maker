@@ -1,9 +1,11 @@
 /**
  * @file Repository part of the "Trends" section (scripts/analyzers/trends.js): today's snapshot and the series
- * rebuilt from the commits, pull requests, issues and star dates.
+ * rebuilt from the commits, pull requests, issues and star dates, per period and per day.
  */
 
-import { isSourcePath, sourceLines } from './code.js';
+import { weekdayHourMatrix } from './activity.js';
+import { dailySeries } from '../../lib/daily.js';
+import { isSourcePath, sourceLines } from '../../lib/sources.js';
 import { cumulativePerPeriod, distinctPerPeriod, linesPerPeriod, openPerPeriod, periodGrid } from '../../lib/trends.js';
 import { unix } from '../../lib/time.js';
 import { isTestPath } from '../../../site/js/shared/languages.js';
@@ -100,4 +102,19 @@ export async function series(ctx, now) {
   ];
   if (stars) out.push({ id: 'stars', title: 'Stars', note: 'from the star dates', stacked: false, lines: [{ label: 'Stars', data: cumulativePerPeriod(stars, periods) }] });
   return { weeks: periods.map((p) => p.start), series: out };
+}
+
+/**
+ * Daily series and rhythm of the team.
+ * @param {object} ctx - Repository context.
+ * @param {number} now - Unix seconds.
+ * @returns {Promise<{daily: object, heatmap: number[][]}>} Daily series (scripts/lib/daily.js) and commits per weekday × hour.
+ */
+export async function details(ctx, now) {
+  const commits = (await ctx.commits()).filter((c) => !c.merge && !ctx.hidden(c.login));
+  const lines = [...sourceLines(ctx).values()].reduce((a, b) => a + b, 0);
+  return {
+    daily: dailySeries({ commits, pulls: (await ctx.pulls()).filter((p) => !ctx.hidden(p.login)), lines, isSource: isSourcePath }, now),
+    heatmap: weekdayHourMatrix(commits.map((c) => c.time), ctx.settings.timezone),
+  };
 }

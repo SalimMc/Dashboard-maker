@@ -13,8 +13,8 @@ input[type=radio] { accent-color: var(--accent); width: 18px; height: 18px; marg
 .link-row { display: flex; gap: 10px; }
 .link-field { position: relative; flex: 1; min-width: 0; }
 .link-field input { width: 100%; height: 54px; padding: 0 16px; font-size: 16px; }
-.link-field:has(.pill) input { padding-right: 180px; }
-.link-field .pill { position: absolute; right: 14px; top: 17px; }
+.link-field:has(.pill) input { padding-inline-end: 180px; }
+.link-field .pill { position: absolute; inset-inline-end: 14px; top: 17px; }
 .link-row.bad input { border-color: var(--bad); }
 .link-row.bad .pill { color: var(--bad); }
 .add-link { height: 54px; border: 1.5px dashed var(--border); border-radius: 10px; background: none; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; }
@@ -52,31 +52,21 @@ main:has(#config) { max-width: 1440px; }
 .section-table th, .section-table td { padding: 11px 10px; text-align: center; white-space: nowrap; }
 .section-table thead th { color: var(--muted); font-size: 12px; }
 .section-table tbody th, .section-table tbody td { border-top: 1px solid var(--border); }
-.section-table th:first-child { position: sticky; left: 0; background: var(--surface); text-align: left; }
+.section-table th:first-child { position: sticky; inset-inline-start: 0; background: var(--surface); text-align: start; }
 .section-table tbody th span { display: block; font-weight: 400; }
-.section-table .pending { text-align: left; white-space: normal; }
+.section-table .pending { text-align: start; white-space: normal; }
 
 /* Display card */
 .display { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; }
-.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-content: start; }
 .fields[data-period=month] [data-field=weekStart], .fields[data-period=month] label:has([value=week-number]) { display: none; }
 [data-field=weekStart] { grid-column: 1 / -1; }
-.field { margin: 0; padding: 0; border: 0; min-width: 0; }
-.field > span, .field > label, .field legend { display: block; margin-bottom: 7px; padding: 0; font-weight: 600; }
-.field > input, .combo input { width: 100%; height: 44px; }
 .tick { display: flex; gap: 10px; align-items: center; font-weight: 600; cursor: pointer; }
-.segments { display: flex; flex-wrap: wrap; gap: 4px; width: fit-content; max-width: 100%; padding: 4px; border-radius: 11px; background: var(--surface2); }
-.segments label { position: relative; cursor: pointer; }
-.segments input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.segments span { display: block; padding: 7px 11px; border-radius: 8px; color: var(--muted); font-weight: 600; }
-.segments input:checked + span { background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--border); }
-.segments input:focus-visible + span { outline: 2px solid var(--accent); }
 .combo { position: relative; }
 .combo-list { position: absolute; z-index: 8; top: 50px; left: 0; right: 0; max-height: 270px; overflow: auto; padding: 5px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface2); }
 .combo-list p { margin: 0; padding: 10px; }
 .combo-option { display: flex; justify-content: space-between; gap: 12px; padding: 10px; border-radius: 8px; cursor: pointer; }
 .combo-option:hover, .combo-option[aria-selected=true] { background: var(--accent-soft); }
-.preview { border-left: 1px solid var(--border); padding-left: 28px; }
+.preview { border-inline-start: 1px solid var(--border); padding-inline-start: 28px; }
 .preview-bars { display: flex; gap: 6px; height: 190px; }
 .preview-bars div { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; text-align: center; }
 .preview-bars i { display: block; border-radius: 4px 4px 0 0; background: var(--cat-1); }
@@ -86,8 +76,8 @@ main:has(#config) { max-width: 1440px; }
 .save-bar .btn:not([href]) { opacity: .5; pointer-events: none; }
 
 @media (max-width: 900px) {
-  .display, .fields { grid-template-columns: minmax(0, 1fr); }
-  .preview { border-left: 0; padding-left: 0; }
+  .display { grid-template-columns: minmax(0, 1fr); }
+  .preview { border-inline-start: 0; padding-inline-start: 0; }
   .links-page h2 { font-size: 28px; }
 }
 @media (max-width: 600px) { .save-bar { position: static; } }

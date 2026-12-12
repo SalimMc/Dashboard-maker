@@ -184,3 +184,57 @@ again at each opening used them up after a few visits. Now reconfiguring with th
 **Rejected**: *a token in the page* (it would be public, so anyone could use it); *signing in with GitHub* (it needs a
 server, see decision 1); *asking the visitor to paste a token* (a secret to create and to protect, for a page used
 once in a while).
+
+## 18. Hotspots are ranked, not measured
+
+**Decision**: the score of a file is 45% recent activity, 30% number of files using it and 25% size. Each criterion is the
+rank of the file among the production files. Uses are estimated from the text (imports, class names) without a compiler.
+
+**Why**: a file is risky when it changes now, when others depend on it and when it is too big to read at once. Churn alone
+put version files and style sheets first. A change counts for the logarithm of its lines, halved every 30 days, so ten real
+changes weigh more than one reformatting. Ranks keep one extreme file from flattening all the others. Languages whose
+imports say nothing about files (Go) are scored on the two other criteria.
+
+**Rejected**: *heat only* (the previous score); *a count of bug-fix commits* (it depends on how each team writes its
+messages); *a real dependency graph* (one parser per language).
+
+## 19. The effort of a review is estimated from the diff
+
+**Decision**: each open pull request is tagged easy, medium or hard: weighted lines, plus 8 per file and 15 per extra
+folder, times 1.3 when it touches workflows, migrations, authentication, payments or access rules. Up to 80 is easy, up to
+350 medium. Generated files weigh nothing, tests half, documents a fifth, deleted lines a third.
+
+**Why**: raw line counts call a lock file "hard" and a two-line change to access rules "easy". The tooltip gives the
+numbers, so that the tag can be questioned.
+
+**Rejected**: *asking a language model* (a key, a cost, and code sent to a third party).
+
+## 20. Translations are JavaScript files keyed by the English text
+
+**Decision**: `t('Open issues')` looks the English text up in `site/js/i18n/<language>/*.js`. A test reads the sources and
+fails when a text is missing, unused, or loses one of its values. Titles, names and labels from GitHub stay as written.
+
+**Why**: the browser imports them without any parser or bundler, only for the language in use, and the code stays readable.
+A missing file falls back to English instead of breaking the page. Plural forms follow `Intl.PluralRules`: Czech has four,
+Arabic six.
+
+**Rejected**: *XML or JSON files* (the same content, with a loader to write, and a parser in the case of XML); *a translation library* (a dependency);
+*automatic translation in the browser* (it also translates code, names and titles).
+
+## 21. People are merged from what their commits have in common
+
+**Decision**: when one commit links an email or a name to an account, every commit with the same email or the same name
+belongs to that account, and the repositories of a group share what they learned. At most 10 authors still unknown are
+looked up one by one.
+
+**Why**: the same person often commits from two machines with two emails, and appeared twice. Machine emails
+(`…@localhost`) are never used as a link.
+
+**Rejected**: *a list of aliases in the config* (emails would become public).
+
+## 22. Display choices of the visitor stay in the browser
+
+**Decision**: language, theme, date format and hours can be changed on the Settings page and are kept in `localStorage`. What
+changes the numbers (repositories, period, time zone, bots) stays in the config and goes through **Reconfigure**.
+
+**Why**: visitors read the same dashboard in their own language without changing it for the others.

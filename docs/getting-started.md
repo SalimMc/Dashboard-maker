@@ -54,7 +54,7 @@ push; you can also start it by hand from the Actions tab. See [workflows.md](wor
 
 ## Changing the configuration later
 
-Click **Reconfigure** at the top right of your dashboard. The setup page opens with your current configuration
+Open the settings (the gear at the top right of your dashboard) and click **Reconfigure**. The setup page opens with your current configuration
 already analyzed and every choice as you left it: tick or untick sections and repositories, change the display, or go back to
 **Change the links**. Then click **Save on GitHub** and **Commit changes**:
 GitHub opens with the new file already filled in, there is nothing to copy. The next build uses it.

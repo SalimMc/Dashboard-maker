@@ -1,7 +1,9 @@
 /**
  * @file Generic browser helpers: DOM shortcuts, HTML escaping, numbers and relative times (dates: dates.js).
- * Nothing here knows about the dashboard data.
+ * Nothing here knows about the dashboard data. Numbers and times follow the language (i18n.js).
  */
+
+import { language, later, t } from './i18n.js';
 
 /**
  * First element matching a CSS selector.
@@ -31,31 +33,36 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
  * @param {number | null | undefined} n - Number.
  * @returns {string} Formatted number.
  */
-export const fmtNum = (n) => (n == null ? '—' : Number(n).toLocaleString('en-US'));
+export const fmtNum = (n) => (n == null ? '—' : Number(n).toLocaleString(language().locale));
 
 /**
  * Relative time ("3 days ago"); accepts unix seconds or an ISO string.
- * @param {number | string | null} t - Date.
+ * @param {number | string | null} time - Date.
  * @param {number} [now=Date.now()] - Reference time in milliseconds.
  * @returns {string} Relative time, or "—".
  */
-export function ago(t, now = Date.now()) {
-  if (t == null) return '—';
-  const ms = typeof t === 'number' ? t * 1000 : Date.parse(t);
+export function ago(time, now = Date.now()) {
+  if (time == null) return '—';
+  const ms = typeof time === 'number' ? time * 1000 : Date.parse(time);
   const s = Math.max(0, (now - ms) / 1000);
   const units = [[31536000, 'year'], [2592000, 'month'], [604800, 'week'], [86400, 'day'], [3600, 'hour'], [60, 'minute']];
-  for (const [size, name] of units) if (s >= size) return plural(Math.floor(s / size), name) + ' ago';
-  return 'just now';
+  const unit = units.find(([size]) => s >= size);
+  return unit ? new Intl.RelativeTimeFormat(language().locale).format(-Math.floor(s / unit[0]), unit[1]) : t('just now');
 }
 
 /**
- * "3 issues", "1 issue".
- * @param {number} n - Count.
- * @param {string} word - Singular form.
- * @param {string} [many] - Plural form (default: word + "s").
- * @returns {string} Count with the right form.
+ * A change with its sign ("+1,234", "−5").
+ * @param {number} n - Number.
+ * @returns {string} Signed number.
  */
-export const plural = (n, word, many = `${word}s`) => `${fmtNum(n)} ${n === 1 ? word : many}`;
+export const fmtSigned = (n) => `${n > 0 ? '+' : n < 0 ? '−' : '±'}${fmtNum(Math.abs(n))}`;
+
+/**
+ * Last part of a path or of "owner/name".
+ * @param {string} path - Path.
+ * @returns {string} Its last segment.
+ */
+export const baseName = (path) => path.slice(path.lastIndexOf('/') + 1);
 
 /**
  * Human file size ("1.2 MB").
@@ -63,14 +70,15 @@ export const plural = (n, word, many = `${word}s`) => `${fmtNum(n)} ${n === 1 ? 
  * @returns {string} Formatted size.
  */
 export function fmtBytes(bytes) {
-  const units = ['B', 'KB', 'MB', 'GB'];
+  const units = [later('B'), later('KB'), later('MB'), later('GB')];
   let v = bytes;
   let i = 0;
   while (v >= 1024 && i < units.length - 1) {
     v /= 1024;
     i++;
   }
-  return `${v >= 10 || i === 0 ? Math.round(v) : v.toFixed(1)} ${units[i]}`;
+  const digits = v >= 10 || i === 0 ? 0 : 1;
+  return `${v.toLocaleString(language().locale, { minimumFractionDigits: digits, maximumFractionDigits: digits })} ${t(units[i])}`;
 }
 
 /**

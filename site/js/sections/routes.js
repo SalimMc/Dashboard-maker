@@ -4,6 +4,7 @@
 
 import { fmtDate } from '../core/dates.js';
 import { esc } from '../core/format.js';
+import { count, t } from '../core/i18n.js';
 import { card, kpis, person, pill, table } from '../core/ui.js';
 import { fileLink } from '../core/links.js';
 
@@ -27,18 +28,17 @@ const routeRows = (routes, page) => routes.map((r) => [`<code>${esc(r.route)}</c
  */
 export function render(el, data, page) {
   if (!data.pages.length && !data.api.length && !data.endpoints.length) {
-    el.innerHTML = card('Routes & API', `<p class="muted">No pages or API endpoints found in ${data.scanned} source files. This section reads
-      file-based routing (Next.js, Nuxt, SvelteKit, Remix, Astro) and route declarations (Express, Flask, FastAPI, Django, Spring, Ktor,
-      Laravel); a plain HTML site has none. You can remove it with <b>Reconfigure</b>.</p>`);
+    el.innerHTML = card(t('Routes & API'), `<p class="muted">${esc(t('No pages or API endpoints found in {files}. This section reads file-based routing (Next.js, Nuxt, SvelteKit, Remix, Astro) and route declarations (Express, Flask, FastAPI, Django, Spring, Ktor, Laravel); a plain HTML site has none. You can remove it from the settings.',
+      { files: count(data.scanned, 'source file') }))}</p>`);
     return;
   }
-  const cols = [{ label: 'Route' }, { label: 'File' }, { label: 'Framework' }, { label: 'Created by' }, { label: 'Created', num: true }];
+  const cols = [{ label: t('Route') }, { label: t('File') }, { label: t('Framework') }, { label: t('Created by') }, { label: t('Created'), num: true }];
   const endpointRows = data.endpoints.map((e) => [pill(e.method, TONE[e.method] || ''), `<code>${esc(e.path)}</code>`, `${fileLink(page, e.file)}<span class="muted small">:${e.line}</span>`]);
   el.innerHTML = `
-    ${kpis([['Pages', data.pages.length], ['API routes (files)', data.api.length], ['Endpoints in code', data.endpoints.length],
+    ${kpis([[t('Pages'), data.pages.length], [t('API routes'), data.api.length], [t('Endpoints in code'), data.endpoints.length],
     ...Object.entries(data.methods).slice(0, 3).map(([m, n]) => [m, n])])}
-    ${card('Pages', table(cols, routeRows(data.pages, page), 'No file-based pages found.'), 'from file-based routing')}
-    ${card('API routes', table(cols, routeRows(data.api, page), 'No file-based API routes found.'))}
-    ${card('Endpoints declared in code', table([{ label: 'Method' }, { label: 'Path' }, { label: 'Where' }], endpointRows, 'No endpoint declarations found.'),
-    `scanned ${data.scanned} source files (Express, Flask, FastAPI, Django, Spring, Ktor, Laravel)`)}`;
+    ${card(t('Pages'), table(cols, routeRows(data.pages, page), t('No file-based pages found.')), t('from file-based routing'))}
+    ${card(t('API routes'), table(cols, routeRows(data.api, page), t('No file-based API routes found.')))}
+    ${card(t('Endpoints in code'), table([{ label: t('Method') }, { label: t('Path') }, { label: t('File') }], endpointRows, t('No endpoint declarations found.')),
+    `${count(data.scanned, 'source file')} · Express, Flask, FastAPI, Django, Spring, Ktor, Laravel`)}`;
 }

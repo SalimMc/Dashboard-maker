@@ -34,25 +34,58 @@ export function once(load) {
 /** API commits read to link git authors to GitHub accounts (100 per call): for one repository, and per group member. */
 export const IDENTITY_SAMPLE = { repo: 3000, member: 500 };
 
+/** Authors still unknown after that whose account is asked to the API, one call each, most commits first. */
+const MAX_LOOKUPS = 10;
+
+/**
+ * Asks GitHub who wrote a commit of each author that is still unknown: their commits are older than the sample.
+ * @param {object} gh - GitHub client.
+ * @param {string} repo - "owner/name".
+ * @param {object} ids - Identities, completed in place.
+ * @param {object[]} commits - Parsed commits.
+ * @returns {Promise<void>} Resolves once learned.
+ */
+async function lookUpAuthors(gh, repo, ids, commits) {
+  const unknown = new Map();
+  for (const c of commits) {
+    if (ids.loginOf(c.name, c.email)) continue;
+    const entry = unknown.get(c.email) || unknown.set(c.email, { sha: c.sha, commits: 0 }).get(c.email);
+    entry.commits++;
+  }
+  const top = [...unknown.values()].sort((a, b) => b.commits - a.commits).slice(0, MAX_LOOKUPS);
+  const found = await Promise.all(top.map(({ sha }) => gh.rest(`/repos/${repo}/commits/${sha}`).catch(() => null)));
+  ids.learn(found.filter(Boolean));
+  ids.learnGit(commits);
+}
+
 /**
  * Creates the context of a repository target.
- * @param {{config: object, dir: string, gh: object, repoInfo: object, repo?: string}} options - Normalized config,
+ * @param {{config: object, dir: string, gh: object, repoInfo: object, repo?: string, ids?: object}} options - Normalized config,
  *   clone folder, GitHub client, the already fetched GET /repos/{repo} response, and the repository ("owner/name";
- *   defaults to the config target, set for each repository of a group, which also reads fewer API commits).
+ *   defaults to the config target, set for each repository of a group, which also reads fewer API commits), and the
+ *   identities shared by a group.
  * @returns {object} The context (see docs/analyzers.md for the full list of members).
  */
-export function createRepoContext({ config, dir, gh, repoInfo, repo = config.target.repo }) {
+export function createRepoContext({ config, dir, gh, repoInfo, repo = config.target.repo, ids = createIdentities() }) {
   const { limits, settings } = config;
-  const ids = createIdentities();
 
   const sample = config.target.kind === 'group' ? IDENTITY_SAMPLE.member : IDENTITY_SAMPLE.repo;
   const apiCommits = once(() => gh.rest(`/repos/${repo}/commits?per_page=100`, { all: true, maxItems: Math.min(limits.commits, sample) }));
   const files = once(() => listFiles(dir));
   const ownFiles = once(() => files().filter((p) => !isIgnoredPath(p)));
 
-  const commits = once(async () => {
+  const history = once(() => readCommits(dir, limits.commits));
+  const teach = once(async () => {
     ids.learn(await apiCommits());
-    return readCommits(dir, limits.commits).map((c) => ({ ...c, login: ids.resolve(c.name, c.email) }));
+    ids.learnGit(history());
+    await lookUpAuthors(gh, repo, ids, history());
+  });
+  ids.teachers.push(teach);
+
+  const commits = once(async () => {
+    await Promise.allSettled(ids.teachers.map((t) => t())); // a repository that cannot be read must not stop the others
+    await teach();
+    return history().map((c) => ({ ...c, login: ids.resolve(c.name, c.email) }));
   });
 
   const histories = once(async () => fileHistories(await commits()));
@@ -74,7 +107,7 @@ export function createRepoContext({ config, dir, gh, repoInfo, repo = config.tar
   return {
     kind: 'repo', repo, dir, gh, settings, limits, repoInfo, period: createPeriod(settings),
     files, ownFiles, commits, histories, pulls, issues, hidden,
-    people: ids.people,
+    people: ids.people, seen: ids.fromApiUser,
     readText: (rel) => readText(dir, rel),
     fileSize: (rel) => fileSize(dir, rel),
   };

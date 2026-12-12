@@ -16,13 +16,14 @@
   <header class="topbar">
     <div class="brand">
       <img class="logo" src="logo.svg" alt="">
-      <h1>Set up your dashboard</h1>
+      <h1 data-t="Set up your dashboard">Set up your dashboard</h1>
     </div>
-    <a class="back" id="back" href="#links" hidden>← Change the links</a>
+    <a class="back" id="back" href="#links" hidden><span class="arrow">←</span> <span data-t="Change the links">Change the links</span></a>
     <div class="topbar-right">
-      <button id="themeBtn" class="icon-btn" title="Toggle theme">◐</button>
+      <select id="language" class="icon-select" data-t-title="Language"></select>
+      <button id="themeBtn" class="icon-btn" data-t-title="Toggle theme">◐</button>
     </div>
   </header>
-  <main id="main"><div class="loading">Loading…</div></main>
+  <main id="main"><div class="loading">…</div></main>
 </body>
 </html>

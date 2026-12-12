@@ -7,6 +7,7 @@
  * What was read recently, by this browser or by the build, costs nothing (memory.js).
  */
 
+import { language, t } from '../core/i18n.js';
 import { detectProject } from '../shared/detect.js';
 import { manifestPaths } from '../shared/frameworks.js';
 import { isIgnoredPath } from '../shared/languages.js';
@@ -35,8 +36,8 @@ const unavailable = (message) => Object.assign(new Error(message), { unavailable
  * @returns {string} Text, with the local time at which requests work again when it is known.
  */
 export function limitMessage(reset) {
-  const at = Number(reset) ? new Date(Number(reset) * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
-  return `GitHub answers 60 requests per hour to a connection, and yours has used them. ${at ? `Try again at ${at}.` : 'Try again in a few minutes.'}`;
+  const at = Number(reset) ? new Date(Number(reset) * 1000).toLocaleTimeString(language().locale, { hour: '2-digit', minute: '2-digit' }) : null;
+  return `${t('GitHub answers 60 requests per hour to a connection, and yours has used them.')} ${at ? t('Try again at {time}.', { time: at }) : t('Try again in a few minutes.')}`;
 }
 
 /**
@@ -46,11 +47,11 @@ export function limitMessage(reset) {
  */
 async function api(path) {
   const res = await fetch(API + path, { headers: { Accept: 'application/vnd.github+json' } }).catch(() => {
-    throw unavailable('GitHub cannot be reached. Check your connection.');
+    throw unavailable(t('GitHub cannot be reached. Check your connection.'));
   });
-  if (res.status === 404) throw new Error('Not found on GitHub. Is it public and spelled right?');
+  if (res.status === 404) throw new Error(t('Not found on GitHub. Is it public and spelled right?'));
   if (res.status === 403 || res.status === 429) throw unavailable(limitMessage(res.headers.get('x-ratelimit-reset')));
-  if (!res.ok) throw unavailable(`GitHub answered ${res.status}.`);
+  if (!res.ok) throw unavailable(t('GitHub answered {status}.', { status: res.status }));
   return res.json();
 }
 
@@ -80,7 +81,7 @@ export const detectRepo = (repo) => recall(factKey('detection', repo), FRESH.lon
   const paths = tree.filter((e) => e.type === 'blob').map((e) => e.path);
   const wanted = manifestPaths(paths, isIgnoredPath);
   const contents = await Promise.all(wanted.map((p) => raw(repo, p)));
-  return detectProject({ paths, manifests: Object.fromEntries(wanted.map((p, i) => [p, contents[i]])) });
+  return detectProject({ repo, paths, manifests: Object.fromEntries(wanted.map((p, i) => [p, contents[i]])) });
 });
 
 /**
@@ -107,7 +108,7 @@ export const probeUser = (login) => recall(factKey('account', login), FRESH.long
  */
 export async function probeRepos(repos) {
   if (repos.length > MAX_PROBED) {
-    throw new Error(`This page reads up to ${MAX_PROBED} repositories (GitHub's anonymous limit). For more, use an organization link or write the config by hand (see the docs).`);
+    throw new Error(t('Up to {max} repositories fit here. Remove {extra}, or follow a whole organization with its link.', { max: MAX_PROBED, extra: repos.length - MAX_PROBED }));
   }
   return Promise.all(repos.map(probeRepo));
 }

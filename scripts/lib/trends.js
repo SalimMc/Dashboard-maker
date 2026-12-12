@@ -16,12 +16,13 @@ export const MAX_PERIODS = 260;
  * @param {number} from - Unix seconds of the first event.
  * @param {number} to - Unix seconds of the last measure (usually now).
  * @param {import('../../site/js/shared/period.js').Period} [period] - Week or month (ctx.period).
+ * @param {number} [max] - Longest grid returned.
  * @returns {{start: string, end: number}[]} First day as YYYY-MM-DD and end (unix seconds) of each period, oldest first.
  */
-export function periodGrid(from, to, period = DEFAULT_PERIOD) {
+export function periodGrid(from, to, period = DEFAULT_PERIOD, max = MAX_PERIODS) {
   const out = [];
   for (let p = period.start(from); p <= period.start(to); p = period.next(p)) out.push({ start: isoDay(p), end: period.next(p) });
-  return out.slice(-MAX_PERIODS);
+  return out.slice(-max);
 }
 
 /**

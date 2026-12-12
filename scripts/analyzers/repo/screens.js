@@ -14,7 +14,7 @@
 
 import { historyOf } from '../../lib/history.js';
 import { isTestPath } from '../../../site/js/shared/languages.js';
-import { countLines } from './code.js';
+import { countLines } from '../../lib/sources.js';
 
 /** UI suffixes, longest first so that "ViewController" wins over "View". `ext` lists the allowed extensions. */
 const UI_SUFFIXES = [
@@ -79,6 +79,18 @@ export function findScreenUnits(paths) {
     unit.tests = tests.filter((t) => t.slice(t.lastIndexOf('/') + 1).startsWith(unit.key)).slice(0, 10);
   }
   return [...units.values()].sort((a, b) => a.feature.localeCompare(b.feature) || a.key.localeCompare(b.key));
+}
+
+/**
+ * Screens of a repository or of a group with the date of their first file, for the weeks of the Activity section.
+ * @param {object} ctx - Repository or group context.
+ * @returns {Promise<{key: string, feature: string, created: number, repo?: string}[]>} Screens whose creation is known.
+ */
+export async function datedScreens(ctx) {
+  if (ctx.parts) return (await Promise.all(ctx.parts.map(async (p) => (await datedScreens(p.ctx)).map((s) => ({ ...s, repo: p.repo }))))).flat();
+  const histories = await ctx.histories();
+  return findScreenUnits(ctx.ownFiles()).filter((u) => u.screen && histories.has(u.screen))
+    .map((u) => ({ key: u.key, feature: u.feature, created: histories.get(u.screen).created }));
 }
 
 /**

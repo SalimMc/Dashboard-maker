@@ -26,7 +26,8 @@
 ## Privacy
 
 The dashboard only shows data GitHub already publishes for public repositories and profiles. Git commit
-emails are used to match authors to GitHub accounts but are **never written** to `data.json`.
+emails are used to match authors to GitHub accounts but are **never written** to `data.json`. The display choices of a visitor
+(language, theme, folded parts) stay in their browser.
 
 ## Reporting a problem
 

@@ -3,11 +3,12 @@
  *   1. the links (links-page.js): one repository, profile or organization, or several repositories. Analyze checks
  *      that they go together and reads them from the public API (read-target.js);
  *   2. the config (#config, config-page.js): repositories, sections and display, then "Save on GitHub".
- * Reconfiguring (the dashboard's Reconfigure link) fills page 1 from the current config and goes straight to page 2.
+ * Reconfiguring (the Settings page of the dashboard) fills page 1 from the current config and goes straight to page 2.
  * Everything happens in the browser: nothing is sent anywhere except the read-only GitHub requests.
  */
 
 import { $, esc } from '../core/format.js';
+import { loadLanguage, t, translatePage, wireLanguage } from '../core/i18n.js';
 import { LOGO, showPicture } from '../core/identity.js';
 import { initTheme } from '../core/theme.js';
 import { parseTargets } from '../shared/targets.js';
@@ -19,6 +20,9 @@ import { MAX_PROBED } from './probe.js';
 import { readTarget, setScope, takeTop } from './read-target.js';
 import { createState, resetTarget } from './state.js';
 
+/** Dictionary files this page needs (site/js/i18n/). */
+const TEXTS = ['common', 'catalog', 'setup'];
+
 let state;
 let links = [''];
 
@@ -28,8 +32,8 @@ let links = [''];
  * @returns {void}
  */
 function drawLinks(problem = '') {
-  const errors = state.errors.length ? `<div class="card error links-errors"><h3>Your configuration has problems</h3><ul>${state.errors.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
-    <p class="muted">Fix the file on GitHub, or make a new configuration below.</p></div>` : '';
+  const errors = state.errors.length ? `<div class="card error links-errors"><h3>${esc(t('Your configuration has problems'))}</h3><ul>${state.errors.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
+    <p class="muted">${esc(t('Fix the file on GitHub, or make a new configuration below.'))}</p></div>` : '';
   $('#main').innerHTML = errors + linksPage(links, { max: MAX_PROBED, problem });
   $('#back').hidden = true;
   showPicture(LOGO);
@@ -52,6 +56,8 @@ function drawConfig() {
  * @returns {void}
  */
 function showPage() {
+  translatePage();
+  document.title = t('Set up your dashboard');
   if (location.hash === '#config' && state.scope) drawConfig();
   else drawLinks();
   scrollTo(0, 0);
@@ -84,7 +90,7 @@ async function analyze() {
     drawLinks(problem);
     return;
   }
-  Object.assign($('#linksForm [type=submit]'), { disabled: true, textContent: 'Reading GitHub…' });
+  Object.assign($('#linksForm [type=submit]'), { disabled: true, textContent: t('Reading GitHub…') });
   resetTarget(state);
   try {
     await readTarget(state, parseTargets(filled.join(' ')));
@@ -130,15 +136,17 @@ function wireLinks() {
 }
 
 initTheme($('#themeBtn'));
-fetch('data.json', { cache: 'no-store' })
+loadLanguage(TEXTS)
+  .then(() => fetch('data.json', { cache: 'no-store' }))
   .then((r) => (r.ok ? r.json() : {}))
   .catch(() => ({}))
   .then((data) => {
     openMemory(window.localStorage, data);
     state = createState(data, Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
     links = linksOf(state.saved);
+    wireLanguage($('#language'), TEXTS, showPage); // what was typed and ticked is in `links` and `state`
     wireLinks();
-    drawLinks();
+    showPage();
     window.addEventListener('hashchange', showPage);
     if (state.saved) analyze(); // reconfiguring: show the current choices at once
   });

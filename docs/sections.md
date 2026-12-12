@@ -9,8 +9,9 @@ Common rules:
 - **Merge commits** are left out of per-person counts: they carry no work of their own.
 - **Commits are dated when they were written** (author date), not when they reached the default branch.
 - **Bots** are hidden from rankings when `settings.hideBots` is on.
-- **People** are GitHub logins when GitHub links the commit email to an account, otherwise the git name
-  (see `scripts/lib/identities.js`).
+- **People** are GitHub logins when GitHub links the commit email to an account, otherwise the git name.
+  What one commit teaches (an email, a name) serves for the others, in every repository of the group
+  ([decision 21](decisions.md)).
 - **Charts count per week or per month** (`settings.period`), in UTC. A week starts on `settings.weekStart` (Monday by
   default). "Per week" below means the chosen period.
 
@@ -19,11 +20,11 @@ Common rules:
 | Section | Shows | Sources |
 |---|---|---|
 | **Overview** | description, topics, license, stars, totals, languages by bytes, detected type with its reasons, frameworks and traits | `GET /repos`, `/languages`, git log |
-| **Contributors** | per person: commits, lines added/deleted, PRs opened and merged, issues opened, first and last commit; weekly commits of the 8 most active people | git log, pull requests, issues |
-| **Activity** | commits and lines per week, weekday × hour heatmap in `settings.timezone`, active days, busiest day, 15 latest commits | git log |
-| **Pull requests** | open / draft / merged / closed counts, median time to merge, opened and merged per week, open PRs, top mergers | `GET /pulls` |
-| **Issues** | open / completed / not planned, median time to close, opened and closed per week, labels, open issues | `GET /issues` |
-| **Code** | source files and lines, share of test code, lines per language and per folder, biggest files, **hotspots** | clone, git log |
+| **Contributors** | per person: commits, lines added/deleted, PRs opened and merged, issues opened, first and last commit; one card per person (commits, merged and open PRs, issues solved, lines), comparison between people, and commits, merged PRs or lines per week of the 8 most active ones | git log, pull requests, issues |
+| **Activity** | one page per week, with arrows to go back: commits, lines, PRs merged and opened, issues closed, new screens, who worked and where; **Copy as Markdown**; then, since the beginning: commits and lines per week, weekday × hour heatmap in `settings.timezone`, active days, busiest day, 15 latest commits | git log, pull requests, issues |
+| **Pull requests** | open / draft / merged / closed counts, median time to merge, opened and merged per week, open PRs, top mergers; then the **board**, see below | `GET /pulls`, GraphQL |
+| **Issues** | open / completed / not planned, median time to close, opened and closed per week, labels, open issues; per person: issues assigned now and closed this week | `GET /issues` |
+| **Code** | source files and lines, share of test code, lines per language and per folder (per repository in a group), biggest files, **hotspots** | clone, git log |
 | **Screens** | screen + ViewModel units grouped by feature, with creator, size, commits and tests | clone, git log |
 | **Routes & API** | pages and API routes from file-based routing, endpoints declared in code | clone |
 | **Data model** | database technologies, entities with fields, Firestore collections, migrations over time | clone, git log |
@@ -32,9 +33,18 @@ Common rules:
 
 ### Hotspots
 
-A file's heat is the sum over the commits touching it of `0.5 ^ (age in days / 30)`: a commit today counts
-1, a commit 30 days ago 0.5, 60 days ago 0.25. The score is the heat as a percentage of the hottest file.
-Hot files change often *and* recently: they deserve the most care.
+Score out of 100 = 45% recent activity + 30% files using it + 25% size, each criterion being the rank of the file among the
+production files ([decision 18](decisions.md), `scripts/lib/hotspots.js`). The activity of a file is the sum over its commits
+of `log2(1 + lines changed) × 0.5 ^ (age in days / 30)`. Each row also gives the authors, by lines added: "bus factor 1"
+means that one person wrote almost all of it. Tests are hidden by default and scored on the scale of the production files.
+
+### Pull request board
+
+One card per open pull request, in the column of its review state: **Draft**, **Needs review** (nobody decided, or somebody
+was asked again), **Changes requested**, **Approved** (with the ones approved and merged this week). A card shows its
+repository, its checks, its reviewers and an estimated review effort: easy, medium or hard
+([decision 19](decisions.md), `scripts/lib/review-effort.js`). A pull request is stale after 3 days without activity. Reviews
+need a token: without one, every open pull request is in "Needs review".
 
 ### Folders
 
@@ -70,7 +80,7 @@ A group dashboard (several repositories, or every repository of a person or orga
 
 | Section | Shows | Sources |
 |---|---|---|
-| **Projects** | totals; one row per repository with its detected type, language, commits, people, open PRs and issues, lines and last commit; commits per week stacked by repository; repositories that could not be analyzed and why | each member |
+| **Projects** | totals; one row per repository with its detected type, language, commits, people, open PRs and issues, lines and last commit; commits, merged PRs or lines added and deleted per week, stacked by repository; repositories that could not be analyzed and why | each member |
 | **Contributors, Activity, Pull requests, Issues, Code, Trends** | the repository sections above, computed on all members together | every member merged |
 | **By repository** | one page per repository, with its own sub-pages: Overview, Contributors, Activity, Pull requests, Issues, Code, and Screens, Routes & API, Data model, Game content or Notebooks when it has some | that member only |
 
@@ -79,8 +89,7 @@ ones recommended for its type. Switching to another repository keeps the same su
 repository, the sub-pages that would repeat the group-wide tabs are left out.
 
 How members are merged (`scripts/lib/group-context.js`): file paths start with their repository
-(`owner/name/src/a.kt`), so hotspots, biggest files and folders compare repositories (the Code folders chart
-usually shows one bar per repository); a person is the same GitHub login in every repository; stars, forks and
+(`owner/name/src/a.kt`), so hotspots and biggest files compare repositories, and the Code section shows lines per repository instead of per folder; a person is the same GitHub login in every repository; stars, forks and
 watchers are summed. Each member reads at most 500 commits from the API to link authors to accounts (3000 for
 a single repository) to keep big groups within the API quota. Star dates are not read for groups: the Trends
 stars chart comes from the daily snapshots.
@@ -92,6 +101,7 @@ stars chart comes from the daily snapshots.
 | **KPIs** | today's value of each metric, with its change over about 30 days | daily snapshots |
 | **Rebuilt series** (repository, group) | lines of production code and tests per week, open pull requests and issues, contributors so far, stars (up to 1000) | commits, pull requests, issues, star dates |
 | **Rebuilt series** (profile) | repositories created so far, own and forks | `/users/{login}/repos` |
+| **Daily charts** (repository, group) | lines added and deleted, size of the code, commits, PRs opened and merged, PRs open at the same time; weekday × hour heatmap. The last 366 days at most | commits, pull requests |
 | **Snapshot charts** | one chart per metric that changed (watchers, followers…) | `history.json` ([workflows.md](workflows.md#history)) |
 
 Rebuilt series are complete from the first build. Lines are rebuilt **backwards** from today's count, minus the

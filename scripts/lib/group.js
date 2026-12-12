@@ -8,6 +8,7 @@
 
 import { prepareRepo } from './repo-target.js';
 import { createGroupContext } from './group-context.js';
+import { createIdentities } from './identities.js';
 import { runSections } from '../analyzers/index.js';
 import { defaultSections, repoSectionsFor, sectionInfo } from '../../site/js/shared/sections.js';
 import { reposPath } from '../../site/js/shared/github-facts.js';
@@ -50,9 +51,10 @@ export async function listGroupRepos(config, gh) {
 export async function prepareGroup(config, gh, workDir, log) {
   const { infos, skipped } = await listGroupRepos(config, gh);
   const parts = [];
+  const ids = createIdentities();
   for (const info of infos) {
     try {
-      parts.push(await prepareRepo(config, gh, workDir, log, info.full_name, info));
+      parts.push(await prepareRepo(config, gh, workDir, log, info.full_name, info, ids));
     } catch (err) {
       skipped.push({ repo: info.full_name, reason: err.message });
       log(`  skipped ${info.full_name}: ${err.message}`);

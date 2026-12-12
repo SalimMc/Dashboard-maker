@@ -4,10 +4,16 @@
  * Output:
  *   { counts: { open, draft, merged, closedUnmerged }, medianHoursToMerge: number | null,
  *     weeks: [YYYY-MM-DD], opened: [number], merged: [number],
- *     open: [{ n, title, login, created, draft, url }] (newest first),
- *     topMergers: [{ login, merged }] (5 people with the most merged pull requests) }
+ *     open: [{ n, title, login, created, draft, repo? }] (newest first),
+ *     topMergers: [{ login, merged }] (5 people with the most merged pull requests),
+ *     board: { since: unix (start of the current period), staleDays, reviewsKnown,
+ *       cards: [{ n, title, login, created, merged?, repo?, column: 'draft'|'review'|'changes'|'approved', updated, checks: 'ok'|'bad'|'pending'|null,
+ *         reviewers: [{ login, state }], labels: [{ name, color }], add?, del?, files?, effort?: { level, lines, folders, sensitive } }],
+ *       reviewed: [{ login, pulls, add, del }], merged: [same] (since `since`) } (scripts/lib/pull-board.js) }
  */
 
+import { compactPull } from '../../lib/items.js';
+import { buildBoard } from '../../lib/pull-board.js';
 import { median, periodSeries, unix } from '../../lib/time.js';
 
 /**
@@ -43,8 +49,9 @@ export async function analyze(ctx) {
     weeks: opened.map((p) => p.start),
     opened: opened.map((p) => p.v),
     merged: mergedSeries.map((p) => p.v),
-    open: open.slice(0, 50).map((p) => ({ n: p.number, title: p.title, login: p.login, created: p.created_at, draft: Boolean(p.draft), url: p.html_url })),
+    open: open.slice(0, 50).map((p) => ({ ...compactPull(p), draft: Boolean(p.draft) })),
     topMergers: [...byMerger].filter(([login]) => login).map(([login, n]) => ({ login, merged: n }))
       .sort((a, b) => b.merged - a.merged).slice(0, 5),
+    board: await buildBoard(ctx, Math.floor(Date.now() / 1000)),
   };
 }

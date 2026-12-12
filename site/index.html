@@ -8,6 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/boards.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <!-- ES modules: serve over HTTP (npm run serve locally), never open the file directly. -->
   <script type="module" src="js/dashboard/main.js"></script>
@@ -26,10 +27,12 @@
     <nav class="tabs" id="tabs"></nav>
     <div class="topbar-right">
       <span id="updated" class="muted small"></span>
-      <a class="muted small" href="setup.html" title="Change this dashboard: repositories, sections, settings">Reconfigure</a>
-      <button id="themeBtn" class="icon-btn" title="Toggle theme">◐</button>
+      <select id="language" class="icon-select" data-t-title="Language"></select>
+      <a class="icon-btn" id="settingsBtn" href="#settings" data-t-title="Settings">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-2.88 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0-1.2-2.87H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
+      <button id="themeBtn" class="icon-btn" data-t-title="Toggle theme">◐</button>
     </div>
   </header>
-  <main id="main"><div class="loading">Loading data…</div></main>
+  <main id="main"><div class="loading">…</div></main>
 </body>
 </html>

@@ -4,6 +4,7 @@
 
 import { doughnut } from '../core/charts.js';
 import { fmtBytes, fmtNum } from '../core/format.js';
+import { count, t } from '../core/i18n.js';
 import { barList, card, chartBox } from '../core/ui.js';
 
 /**
@@ -14,8 +15,8 @@ import { barList, card, chartBox } from '../core/ui.js';
  */
 export function render(el, data) {
   el.innerHTML = `<div class="grid2">
-    ${card('Code by language', chartBox('langs-bytes'), `bytes in the ${data.detailedRepos} most recently pushed repositories`)}
-    ${card('Main language of each repository', barList(data.byRepos.slice(0, 12).map((l) => ({ name: l.language, value: l.repos, text: `${fmtNum(l.repos)} repos · ★ ${fmtNum(l.stars)}` }))))}
+    ${card(t('Code by language'), chartBox('langs-bytes'), t('bytes in the {n} most recently pushed repositories', { n: data.detailedRepos }))}
+    ${card(t('Main language of each repository'), barList(data.byRepos.slice(0, 12).map((l) => ({ name: l.language, value: l.repos, text: `${count(l.repos, 'repository', 'repositories')} · ★ ${fmtNum(l.stars)}` }))))}
   </div>`;
   const top = data.byBytes.slice(0, 8);
   doughnut('langs-bytes', top.map((l) => `${l.language} (${fmtBytes(l.bytes)})`), top.map((l) => l.bytes));

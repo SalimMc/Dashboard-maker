@@ -6,7 +6,8 @@
  * #code--owner--name) or the whole tab (#by-repository).
  */
 
-import { esc } from '../core/format.js';
+import { baseName, esc } from '../core/format.js';
+import { t } from '../core/i18n.js';
 import { sectionInfo } from '../shared/sections.js';
 
 /** Hash and id of the "By repository" tab. */
@@ -43,12 +44,12 @@ export const sameSection = (sections, repo, id) => sections.find((s) => s.repo =
 /**
  * Links of the top bar.
  * @param {object[]} sections - data.sections.
- * @param {string} tab - Open tab.
+ * @param {string} [tab] - Open tab; none on the Settings page.
  * @returns {string} HTML.
  */
 export function tabLinks(sections, tab) {
-  const tabs = sections.filter((s) => !s.repo).map((s) => [keyOf(s), s.title]);
-  if (sections.some((s) => s.repo)) tabs.push([BY_REPO, 'By repository']);
+  const tabs = sections.filter((s) => !s.repo).map((s) => [keyOf(s), t(s.title)]);
+  if (sections.some((s) => s.repo)) tabs.push([BY_REPO, t('By repository')]);
   return tabs.map(([key, title]) => `<a href="#${esc(key)}"${key === tab ? ' class="on"' : ''}>${esc(title)}</a>`).join('');
 }
 
@@ -61,8 +62,8 @@ export function tabLinks(sections, tab) {
 export function repoNav(sections, current) {
   const repos = [...new Set(sections.filter((s) => s.repo).map((s) => s.repo))];
   const sameOwner = new Set(repos.map((r) => r.split('/')[0])).size === 1;
-  const pills = repos.map((r) => `<a class="pick-pill${r === current.repo ? ' on' : ''}" href="#${esc(keyOf(sameSection(sections, r, current.id)))}">${esc(sameOwner ? r.split('/')[1] : r)}</a>`);
+  const pills = repos.map((r) => `<a class="pick-pill${r === current.repo ? ' on' : ''}" href="#${esc(keyOf(sameSection(sections, r, current.id)))}">${esc(sameOwner ? baseName(r) : r)}</a>`);
   const pages = sections.filter((s) => s.repo === current.repo)
-    .map((s) => `<a href="#${esc(keyOf(s))}"${s === current ? ' class="on"' : ''}>${esc(sectionInfo(s.id)?.title || s.title)}</a>`);
-  return `<nav class="pick-pills" aria-label="Repository">${pills.join('')}</nav><nav class="tabs" aria-label="Pages of ${esc(current.repo)}">${pages.join('')}</nav>`;
+    .map((s) => `<a href="#${esc(keyOf(s))}"${s === current ? ' class="on"' : ''}>${esc(t(sectionInfo(s.id)?.title || s.title))}</a>`);
+  return `<nav class="pick-pills" aria-label="${esc(t('Repository'))}">${pills.join('')}</nav><nav class="tabs" aria-label="${esc(current.repo)}">${pages.join('')}</nav>`;
 }

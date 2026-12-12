@@ -41,7 +41,7 @@ In a **group** dashboard, `target` is the group (`{ "kind": "group", "org": … 
 unique `key`. The site uses `key || id` for the URL hash, `id` to pick the renderer, gathers the entries with a `repo`
 in the "By repository" tab, and renders them as if the dashboard were about `repo`. An `overview` entry also carries the
 `detection` of its repository. File paths in group-wide sections start with their repository
-(`owner/name/path`), and recent commits carry `repo`.
+(`owner/name/path`), and recent commits, pull requests and issues carry `repo`.
 
 ### `detection`
 
@@ -83,7 +83,8 @@ Each analyzer documents its output at the top of its file, under "Output":
 
 Conventions: timestamps are unix seconds unless the field holds an ISO string from the API (`created`,
 `pushed`…); series over time are parallel arrays: `weeks[i]` is the first day of the period of `values[i]`, a week
-or a month depending on `settings.period` (the key keeps its first name).
+or a month depending on `settings.period` (the key keeps its first name). Pull requests and issues are written in the compact
+form of `scripts/lib/items.js`; the site rebuilds their links.
 
 ## History file
 

@@ -1,11 +1,12 @@
 /**
- * @file Dates, hours and chart periods written the way the settings ask (site/js/shared/settings.js).
+ * @file Dates, hours and chart periods written the way the settings ask (site/js/shared/settings.js), in the language
+ * of the page (i18n.js).
  * The page calls setDateStyle() once, then every renderer uses the same functions without passing settings around.
  */
 
+import { isRtl, language, t } from './i18n.js';
 import { DEFAULT_SETTINGS, WEEKDAYS } from '../shared/settings.js';
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAY_MS = 86400000;
 let style = DEFAULT_SETTINGS;
 
@@ -32,26 +33,36 @@ function weekNumber(start) {
 }
 
 /**
+ * Writes the fields of a UTC date in the language of the page.
+ * @param {Date} d - Date.
+ * @param {Intl.DateTimeFormatOptions} fields - Fields wanted.
+ * @returns {string} For example "Dec" or "Mon".
+ */
+const inWords = (d, fields) => new Intl.DateTimeFormat(language().locale, { timeZone: 'UTC', ...fields }).format(d);
+
+/**
  * Writes a day of the calendar (UTC fields).
  * @param {Date} d - Day.
  * @param {boolean} withYear - Whether to add the year.
  * @returns {string} "7 Dec 2026", "Dec 7, 2026" or "07/12/2026"; week numbers are for periods only.
  */
 function writeDay(d, withYear) {
-  const [day, month, year] = [d.getUTCDate(), d.getUTCMonth(), d.getUTCFullYear()];
-  if (style.dateFormat === 'numeric') return `${pad(day)}/${pad(month + 1)}${withYear ? `/${year}` : ''}`;
-  if (style.dateFormat === 'month-day') return `${MONTHS[month]} ${day}${withYear ? `, ${year}` : ''}`;
-  return `${day} ${MONTHS[month]}${withYear ? ` ${year}` : ''}`;
+  const [day, year] = [d.getUTCDate(), d.getUTCFullYear()];
+  if (style.dateFormat === 'numeric') return `${pad(day)}/${pad(d.getUTCMonth() + 1)}${withYear ? `/${year}` : ''}`;
+  const month = inWords(d, { month: 'short' });
+  if (style.dateFormat === 'month-day') return `${month} ${day}${withYear ? `, ${year}` : ''}`;
+  if (language().id !== 'en') return inWords(d, { day: 'numeric', month: 'short', ...(withYear && { year: 'numeric' }) });
+  return `${day} ${month}${withYear ? ` ${year}` : ''}`;
 }
 
 /**
  * Formats a date ("7 Nov 2026"); accepts unix seconds or an ISO string; "—" when missing.
- * @param {number | string | null} t - Date.
+ * @param {number | string | null} time - Date.
  * @returns {string} Formatted date.
  */
-export function fmtDate(t) {
-  if (t == null) return '—';
-  const d = typeof t === 'number' ? new Date(t * 1000) : new Date(t);
+export function fmtDate(time) {
+  if (time == null) return '—';
+  const d = typeof time === 'number' ? new Date(time * 1000) : new Date(time);
   return writeDay(new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), true); // the visitor's day
 }
 
@@ -65,26 +76,45 @@ export function periodLabels(starts, unit = style.period) {
   const withYear = starts.length > 0 && starts[0].slice(0, 4) !== starts[starts.length - 1].slice(0, 4);
   return starts.map((iso) => {
     const d = new Date(`${iso}T00:00:00Z`);
-    if (unit === 'month') return `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+    if (unit === 'month') return inWords(d, { month: 'short', year: 'numeric' });
     if (unit === 'week' && style.dateFormat === 'week-number') {
       const { week, year } = weekNumber(d);
-      return `W${week}${withYear ? ` ${year}` : ''}`;
+      return `${t('W{n}', { n: week })}${withYear ? ` ${year}` : ''}`;
     }
     return writeDay(d, withYear);
   });
 }
 
 /**
- * "per week" or "per month", for chart titles.
+ * A period in words, with its days of the week: "Mon 7 Dec → Sun 13 Dec", or "Dec 2026" for a month.
+ * @param {{start: string, end: number}} p - First day (YYYY-MM-DD) and end (unix seconds, excluded).
  * @returns {string} The words.
  */
-export const perPeriod = () => `per ${style.period}`;
+export function fmtSpan({ start, end }) {
+  if (style.period === 'month') return periodLabels([start])[0];
+  const day = (d) => `${inWords(d, { weekday: 'short' })} ${writeDay(d, false)}`;
+  return `${day(new Date(`${start}T00:00:00Z`))} ${isRtl() ? '←' : '→'} ${day(new Date(end * 1000 - DAY_MS))}`;
+}
+
+/**
+ * A title about each period: perPeriod('Commits') is "Commits per week" or "Commits per month".
+ * @param {string} what - What is counted, in English: dictionaries translate the whole title.
+ * @returns {string} The title.
+ */
+export const perPeriod = (what) => t(`${what} per ${style.period}`);
+
+/**
+ * A title about the current period: thisPeriod('Merged') is "Merged this week" or "Merged this month".
+ * @param {string} what - What happened, in English.
+ * @returns {string} The title.
+ */
+export const thisPeriod = (what) => t(`${what} this ${style.period}`);
 
 /**
  * Name of the period, for labels.
  * @returns {string} "Weeks" or "Months".
  */
-export const periodsName = () => (style.period === 'month' ? 'Months' : 'Weeks');
+export const periodsName = () => (style.period === 'month' ? t('Months') : t('Weeks'));
 
 /**
  * An hour of the day.
@@ -108,10 +138,17 @@ export function fmtDateTime(iso) {
 }
 
 /**
+ * Short name of a day of the week.
+ * @param {number} index - Index in WEEKDAYS (Monday = 0).
+ * @returns {string} For example "Mon".
+ */
+export const weekdayName = (index) => inWords(new Date(Date.UTC(2024, 0, 1 + index)), { weekday: 'short' }); // 1 January 2024 was a Monday
+
+/**
  * Days of the week in display order.
  * @returns {{index: number, name: string}[]} Index in WEEKDAYS (Monday = 0) and short name, first day of the week first.
  */
 export function weekdayOrder() {
   const first = WEEKDAYS.indexOf(style.weekStart);
-  return WEEKDAYS.map((_, i) => (first + i) % 7).map((index) => ({ index, name: WEEKDAYS[index][0].toUpperCase() + WEEKDAYS[index].slice(1, 3) }));
+  return WEEKDAYS.map((_, i) => (first + i) % 7).map((index) => ({ index, name: weekdayName(index) }));
 }

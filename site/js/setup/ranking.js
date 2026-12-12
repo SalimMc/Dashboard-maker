@@ -3,12 +3,14 @@
  * Pure functions; the data comes from probe.js.
  */
 
+import { later } from '../core/i18n.js';
+
 /** Repositories taken at first when the person starts picking. */
 export const DEFAULT_PICKS = 5;
 
 /** Periods over which the most active repositories can be measured (0: since the beginning). */
 export const ACTIVITY_SPANS = [
-  { days: 30, label: 'the last month' }, { days: 90, label: 'the last 3 months' }, { days: 365, label: 'the last year' }, { days: 0, label: 'all time' },
+  { days: 30, label: later('the last month') }, { days: 90, label: later('the last 3 months') }, { days: 365, label: later('the last year') }, { days: 0, label: later('all time') },
 ];
 
 /** Period measured at first. */

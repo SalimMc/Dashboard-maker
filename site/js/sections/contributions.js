@@ -3,6 +3,7 @@
  */
 
 import { calendar } from '../core/charts.js';
+import { count, t } from '../core/i18n.js';
 import { card, kpis } from '../core/ui.js';
 
 /**
@@ -13,9 +14,9 @@ import { card, kpis } from '../core/ui.js';
  */
 export function render(el, data) {
   const k = data.kinds;
-  const note = data.source === 'graphql' ? 'last 12 months, public contributions' : 'last 90 days of public events (no token available)';
+  const note = data.source === 'graphql' ? t('last 12 months, public contributions') : t('last 90 days of public events (no token available)');
   el.innerHTML = `
-    ${kpis([['Contributions', data.total], ['Longest streak', `${data.longestStreak} days`], ['Current streak', `${data.currentStreak} days`],
-    ...(k ? [['Commits', k.commits], ['Pull requests', k.pullRequests], ['Issues', k.issues], ['Reviews', k.reviews]] : [])])}
-    ${card('Contribution calendar', calendar(data.days), note)}`;
+    ${kpis([[t('Contributions'), data.total], [t('Longest streak'), count(data.longestStreak, 'day')], [t('Current streak'), count(data.currentStreak, 'day')],
+    ...(k ? [[t('Commits'), k.commits], [t('Pull requests'), k.pullRequests], [t('Issues'), k.issues], [t('Reviews'), k.reviews]] : [])])}
+    ${card(t('Contribution calendar'), calendar(data.days), note)}`;
 }

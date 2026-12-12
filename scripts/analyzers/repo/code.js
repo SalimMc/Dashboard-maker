@@ -6,48 +6,18 @@
  *     languages: [{ language, files, lines }] (by lines),
  *     folderBase: string (see focusFolder()), folders: [{ folder, files, lines }] (production subfolders of folderBase, by lines),
  *     biggest: [{ path, lines }] (15),
- *     hotspots: [{ path, commits, last: unix, lines, score }] (15, see hotspotScores()) }
+ *     repos: [{ repo, files, lines }] (groups only, tests excluded, by lines),
+ *     hotspots: [{ path, test, score, commits, last: unix, activity, lines, uses: number | null, authors, owners: [{ login, share }] }]
+ *       (the first 15 and the first 15 without tests, see scripts/lib/hotspots.js) }
  * Only source files (known language, see shared/languages.js) under 1 MB are counted.
  */
 
-import { isIgnoredPath, isTestPath, languageOf } from '../../../site/js/shared/languages.js';
+import { isTestPath, languageOf } from '../../../site/js/shared/languages.js';
+import { fileActivity, rankHotspots } from '../../lib/hotspots.js';
+import { readSources } from '../../lib/sources.js';
 
-const HALF_LIFE_DAYS = 30;
-
-/**
- * Number of lines of a text.
- * @param {string} text - File content.
- * @returns {number} Lines, counting a last line without newline.
- */
-export function countLines(text) {
-  if (!text) return 0;
-  let n = 0;
-  for (let i = 0; i < text.length; i++) if (text.charCodeAt(i) === 10) n++;
-  return text.endsWith('\n') ? n : n + 1;
-}
-
-/**
- * Ranks files by recent activity: each commit touching a file is worth 1, halved every HALF_LIFE_DAYS days.
- * @param {object[]} commits - Commits with `files` and `time`.
- * @param {Set<string>} existing - Paths that still exist (deleted files are skipped).
- * @param {number} now - Reference time, unix seconds.
- * @returns {Map<string, {commits: number, last: number, heat: number}>} Activity per path.
- */
-export function hotspotScores(commits, existing, now) {
-  const out = new Map();
-  for (const c of commits) {
-    if (c.merge) continue;
-    const weight = 0.5 ** ((now - c.time) / 86400 / HALF_LIFE_DAYS);
-    for (const f of c.files) {
-      if (!existing.has(f.path)) continue;
-      const e = out.get(f.path) || out.set(f.path, { commits: 0, last: 0, heat: 0 }).get(f.path);
-      e.commits++;
-      e.last = Math.max(e.last, c.time);
-      e.heat += weight;
-    }
-  }
-  return out;
-}
+/** Files listed in each ranking. */
+const LISTED = 15;
 
 /**
  * Finds the folder where the code really branches out: starting at the root, goes down while a single
@@ -87,51 +57,16 @@ function addTo(map, key, field, lines) {
   e.lines += lines;
 }
 
-const lineCache = new WeakMap();
-
-/**
- * Lines of every source file of the repository (known language, notebooks excluded, readable as text).
- * Cached per context, as the Code, Trends and Projects sections need it; a group context reuses the counts of
- * its members (scripts/lib/group-context.js), with prefixed paths, so no file is read twice.
- * @param {object} ctx - Repository or group context.
- * @returns {Map<string, number>} Path -> lines.
- */
-export function sourceLines(ctx) {
-  if (lineCache.has(ctx)) return lineCache.get(ctx);
-  const lines = new Map();
-  if (ctx.parts) {
-    for (const part of ctx.parts) for (const [p, n] of sourceLines(part.ctx)) lines.set(`${part.repo}/${p}`, n);
-  } else {
-    for (const p of ctx.ownFiles()) {
-      if (!isSourcePath(p)) continue;
-      const text = ctx.readText(p);
-      if (text != null) lines.set(p, countLines(text));
-    }
-  }
-  lineCache.set(ctx, lines);
-  return lines;
-}
-
-/**
- * Whether a path is counted as source code by the Code and Trends sections.
- * @param {string} path - Repository-relative path.
- * @returns {boolean} True for the project's own files in a known language other than notebooks
- *   (dependencies and build output excluded).
- */
-export function isSourcePath(path) {
-  const language = languageOf(path);
-  return Boolean(language) && language !== 'Jupyter Notebook' && !isIgnoredPath(path);
-}
-
 /**
  * Builds the code section.
  * @param {object} ctx - Repository context.
  * @returns {Promise<object>} The section data described above.
  */
 export async function analyze(ctx) {
-  const lines = sourceLines(ctx);
+  const { lines, uses } = readSources(ctx);
   const languages = new Map();
   const folders = new Map();
+  const repos = new Map();
   let testFiles = 0;
   let testLines = 0;
   const production = new Map();
@@ -146,11 +81,12 @@ export async function analyze(ctx) {
   for (const [p, n] of production) {
     const rest = p.slice(folderBase.length);
     addTo(folders, rest.includes('/') ? rest.slice(0, rest.indexOf('/')) : '(files here)', 'folder', n);
+    if (ctx.parts) addTo(repos, p.split('/').slice(0, 2).join('/'), 'repo', n);
   }
   const commits = await ctx.commits();
   const now = commits.length ? commits[0].time : Math.floor(Date.now() / 1000);
-  const activity = hotspotScores(commits, new Set(lines.keys()), now);
-  const maxHeat = [...activity.values()].reduce((m, a) => Math.max(m, a.heat), 1e-9);
+  const ranked = rankHotspots({ activity: fileActivity(commits, new Set(lines.keys()), now), lines, uses, isTest: isTestPath });
+  const shown = new Set([...ranked.slice(0, LISTED), ...ranked.filter((h) => !h.test).slice(0, LISTED)]);
   const byLines = (a, b) => b.lines - a.lines;
   return {
     files: lines.size,
@@ -159,9 +95,9 @@ export async function analyze(ctx) {
     testLines,
     languages: [...languages.values()].sort(byLines),
     folderBase,
-    folders: [...folders.values()].sort(byLines).slice(0, 15),
-    biggest: [...lines].map(([path, n]) => ({ path, lines: n })).sort(byLines).slice(0, 15),
-    hotspots: [...activity].map(([path, a]) => ({ path, commits: a.commits, last: a.last, lines: lines.get(path), score: Math.round((a.heat / maxHeat) * 100) }))
-      .sort((a, b) => b.score - a.score || b.commits - a.commits).slice(0, 15),
+    folders: [...folders.values()].sort(byLines).slice(0, LISTED),
+    repos: ctx.parts ? [...repos.values()].sort(byLines) : undefined,
+    biggest: [...lines].map(([path, n]) => ({ path, lines: n })).sort(byLines).slice(0, LISTED),
+    hotspots: ranked.filter((h) => shown.has(h)),
   };
 }

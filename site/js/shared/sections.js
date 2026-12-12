@@ -8,6 +8,8 @@
  * Shared between the browser and Node: standard JavaScript only.
  */
 
+import { inFamily } from './project-types.js';
+
 /**
  * @typedef {object} SectionInfo
  * @property {string} id - Stable identifier, written in dashboard.config.json.
@@ -33,10 +35,10 @@ export const SECTIONS = [
   { id: 'pull-requests', target: 'repo', group: 'merged', title: 'Pull requests', description: 'Open pull requests, merges per week and time to merge.', recommended: always },
   { id: 'issues', target: 'repo', group: 'merged', title: 'Issues', description: 'Open issues, issues opened and closed per week, labels and time to close.', recommended: always },
   { id: 'code', target: 'repo', group: 'merged', title: 'Code', description: 'Lines per language and folder, biggest files and hotspots (files changed often and recently).', recommended: always },
-  { id: 'screens', target: 'repo', group: 'per-repo', title: 'Screens', description: 'UI screens paired with their ViewModels (Android, iOS, Flutter, MVVM projects).', recommended: (d) => ['android', 'ios'].includes(d.type) || d.traits.mvvm },
+  { id: 'screens', target: 'repo', group: 'per-repo', title: 'Screens', description: 'UI screens paired with their ViewModels (Android, iOS, Flutter, MVVM projects).', recommended: (d) => inFamily(d, 'mobile') || d.traits.mvvm },
   { id: 'routes', target: 'repo', group: 'per-repo', title: 'Routes & API', description: 'Pages of the site and API endpoints, from file-based routing and route declarations.', recommended: hasRoutes },
   { id: 'data-model', target: 'repo', group: 'per-repo', title: 'Data model', description: 'Database tables, models, collections and migrations.', recommended: (d) => d.traits.database.length > 0 },
-  { id: 'game', target: 'repo', group: 'per-repo', title: 'Game content', description: 'Engine, scenes, scripts and assets (images, sounds, models…).', recommended: (d) => d.type === 'game' },
+  { id: 'game', target: 'repo', group: 'per-repo', title: 'Game content', description: 'Engine, scenes, scripts and assets (images, sounds, models…).', recommended: (d) => inFamily(d, 'game') },
   { id: 'notebooks', target: 'repo', group: 'per-repo', title: 'Notebooks', description: 'Jupyter notebooks with their cells, and the data files of the repository.', recommended: (d) => d.type === 'data-science' || d.traits.notebooks > 0 },
   { id: 'profile', target: 'user', title: 'Profile', description: 'Who the person or organization is, followers and totals.', recommended: always },
   { id: 'repositories', target: 'user', title: 'Repositories', description: 'Most starred and most recently pushed repositories.', recommended: always },

@@ -12,7 +12,10 @@
  *       that already charts it, so the site draws no snapshot chart for it while that series exists),
  *     snapshots: [{ day, <key>: number, … }] (previous snapshots + today's, sorted by day),
  *     weeks: ["YYYY-MM-DD", …] (first day of each period, shared by every series),
- *     series: [{ id, title, note, stacked: boolean, lines: [{ label, data: number[] }] }] }
+ *     series: [{ id, title, note, stacked: boolean, lines: [{ label, data: number[] }] }],
+ *     daily: { days: ["YYYY-MM-DD"], cut, add, del, size, commits, opened, merged, open } (repositories and groups: one number
+ *       per day, see scripts/lib/daily.js),
+ *     heatmap: number[7][24] (repositories and groups: commits per weekday × hour, Monday first) }
  * The build writes `snapshots` back to history.json (scripts/build.js).
  */
 
@@ -31,11 +34,12 @@ export async function analyze(ctx) {
   const kind = ctx.kind === 'user' ? user : repo;
   const now = Math.floor(Date.now() / 1000);
   const day = isoDay(now);
-  const [values, rebuilt] = await Promise.all([kind.snapshot(ctx), kind.series(ctx, now)]);
+  const [values, rebuilt, details] = await Promise.all([kind.snapshot(ctx), kind.series(ctx, now), kind.details?.(ctx, now)]);
   return {
     day,
     metrics: kind.METRICS,
     snapshots: mergeSnapshot(ctx.history || [], { day, ...values }),
     ...rebuilt,
+    ...details,
   };
 }

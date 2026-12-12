@@ -3,6 +3,7 @@
  * ones a person works on the most. Each function changes the state in place; probe.js makes the requests.
  */
 
+import { later, t } from '../core/i18n.js';
 import { projectType } from '../shared/project-types.js';
 import { savedFor } from './current.js';
 import { probeCommits, probeOrgRepos, probeRepo, probeRepos, probeUser } from './probe.js';
@@ -10,7 +11,7 @@ import { initialPicks, rankRepos, topRepos } from './ranking.js';
 import { initialScope, maxRepos } from './state.js';
 
 /** Shown when the commit search does not answer. */
-const SEARCH_BUSY = 'GitHub’s commit search did not answer, so the repositories are in order of last push. Wait a minute, then choose the period again.';
+const SEARCH_BUSY = later('GitHub’s commit search did not answer, so the repositories are in order of last push. Wait a minute, then choose the period again.');
 
 /**
  * Orders the repositories of an account, by the commits of the person over the chosen period.
@@ -20,7 +21,7 @@ const SEARCH_BUSY = 'GitHub’s commit search did not answer, so the repositorie
 async function rankByActivity(state) {
   const { login, type } = state.account;
   const found = type === 'User' ? await probeCommits(login, state.top.days) : { commits: [], scale: 1 };
-  if (!found) state.notice = SEARCH_BUSY;
+  if (!found) state.notice = t(SEARCH_BUSY);
   state.repos = rankRepos(state.own, found?.commits || [], found?.scale);
   state.estimated = Boolean(found && found.scale > 1);
 }

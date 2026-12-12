@@ -4,11 +4,11 @@ Build a dashboard for **any public GitHub repository, profile or group of reposi
 organization), hosted for free on GitHub Pages and
 refreshed automatically by GitHub Actions. No server, no database, no secret.
 
-The dashboard adapts to the project: it detects what kind of project the repository is (Android app,
-web front end or back end, full-stack app, game, data science, iOS, library…) and adds the sections that make
+The dashboard adapts to the project: it detects what kind of project the repository is (about 70 types: Android app,
+web front end or back end, game, data science, course notes, command-line tool…) and adds the sections that make
 sense for it, such as **Screens** for an MVVM mobile app, **Routes & API** for a website, **Data model** when
 there is a database, or **Game content** for a game. A profile gets its own dashboard: repositories,
-languages and contribution calendar.
+languages and contribution calendar. Each visitor reads it in English, French, Spanish, Czech or Arabic, in a light or dark theme.
 
 ## Create your dashboard
 

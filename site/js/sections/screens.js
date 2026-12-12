@@ -4,7 +4,8 @@
  */
 
 import { fmtDate } from '../core/dates.js';
-import { esc, fmtNum } from '../core/format.js';
+import { esc } from '../core/format.js';
+import { count, t } from '../core/i18n.js';
 import { card, kpis, person, pill } from '../core/ui.js';
 import { fileLink } from '../core/links.js';
 
@@ -16,10 +17,10 @@ import { fileLink } from '../core/links.js';
  * @returns {string} HTML.
  */
 function fileBlock(kind, f, page) {
-  if (!f) return `<div class="file missing">No ${esc(kind)}</div>`;
-  return `<div class="file"><span class="muted small">${esc(kind)} · ${fmtNum(f.lines)} lines</span>${fileLink(page, f.path)}
-    ${f.created ? `<div class="small">${person(f.creator, page.people)}</div><div class="muted small">created ${fmtDate(f.created)} · ${fmtNum(f.commits)} commits</div>`
-    : '<div class="muted small">older than the analyzed history (see limits.commits)</div>'}</div>`;
+  if (!f) return `<div class="file missing">${esc(t('No {kind}', { kind: t(kind) }))}</div>`;
+  return `<div class="file"><span class="muted small">${esc(t(kind))} · ${esc(count(f.lines, 'line'))}</span>${fileLink(page, f.path)}
+    ${f.created ? `<div class="small">${person(f.creator, page.people)}</div><div class="muted small">${esc(t('Created {date}', { date: fmtDate(f.created) }))} · ${esc(count(f.commits, 'commit'))}</div>`
+    : `<div class="muted small">${esc(t('older than the analyzed history (see limits.commits)'))}</div>`}</div>`;
 }
 
 /**
@@ -31,9 +32,9 @@ function fileBlock(kind, f, page) {
 function unitCards(units, page) {
   const features = [...new Set(units.map((u) => u.feature))];
   return features.map((feature) => `<h3 class="feature-title">${esc(feature)}</h3><div class="units">${units.filter((u) => u.feature === feature).map((u) => `
-    <div class="card unit"><h4>${esc(u.key)} ${u.tests.length ? pill(`${u.tests.length} tests`, 'ok') : pill('no tests', 'warn')}</h4>
-      <div class="files">${fileBlock(u.screen?.path ? u.kind : 'screen', u.screen, page)}${fileBlock('ViewModel', u.viewModel, page)}</div></div>`).join('')}</div>`).join('')
-    || '<div class="empty">No screen matches.</div>';
+    <div class="card unit"><h4>${esc(u.key)} ${u.tests.length ? pill(count(u.tests.length, 'test'), 'ok') : pill(t('no tests'), 'warn')}</h4>
+      <div class="files">${fileBlock(u.screen?.path ? u.kind : 'Screen', u.screen, page)}${fileBlock('ViewModel', u.viewModel, page)}</div></div>`).join('')}</div>`).join('')
+    || `<div class="empty">${esc(t('No screen matches.'))}</div>`;
 }
 
 /**
@@ -46,8 +47,8 @@ function unitCards(units, page) {
 export function render(el, data, page) {
   const c = data.counts;
   el.innerHTML = `
-    ${kpis([['Screens', c.units], ['With a ViewModel', c.paired], ['Screen only', c.screenOnly], ['ViewModel only', c.viewModelOnly], ['Features', data.features.length]])}
-    ${card('Find a screen', '<input type="search" id="screens-filter" placeholder="Name or feature…" style="width:100%">', 'a unit is a screen and its ViewModel sharing the same name')}
+    ${kpis([[t('Screens'), c.units], [t('With a ViewModel'), c.paired], [t('Screen only'), c.screenOnly], [t('ViewModel only'), c.viewModelOnly], [t('Features'), data.features.length]])}
+    ${card(t('Find a screen'), `<input type="search" id="screens-filter" placeholder="${esc(t('Name or feature…'))}" style="width:100%">`, t('a unit is a screen and its ViewModel sharing the same name'))}
     <div id="screens-list" class="stack"></div>`;
   const list = el.querySelector('#screens-list');
   const draw = (q = '') => {

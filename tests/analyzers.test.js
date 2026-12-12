@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { weekdayHourMatrix } from '../scripts/analyzers/repo/activity.js';
-import { countLines, focusFolder, hotspotScores } from '../scripts/analyzers/repo/code.js';
+import { focusFolder } from '../scripts/analyzers/repo/code.js';
 import { totalsByPerson } from '../scripts/analyzers/repo/contributors.js';
 import { readersFor } from '../scripts/analyzers/repo/data-model.js';
 import { assetCategories, engineOf } from '../scripts/analyzers/repo/game.js';
@@ -17,11 +17,14 @@ import { daysFromEvents, streaks } from '../scripts/analyzers/user/contributions
 import { languagesByRepos } from '../scripts/analyzers/user/languages.js';
 import { repoTotals } from '../scripts/analyzers/user/profile.js';
 import { createdPerYear } from '../scripts/analyzers/user/repositories.js';
+import { countLines } from '../scripts/lib/sources.js';
 
 test('totalsByPerson skips merges and counts PRs and issues', () => {
   const commits = [{ login: 'a', merge: false, add: 5, del: 1, time: 20 }, { login: 'a', merge: true, add: 0, del: 0, time: 30 }, { login: 'a', merge: false, add: 1, del: 0, time: 10 }];
-  const rows = totalsByPerson(commits, [{ login: 'a', merged_at: 'x' }, { login: 'b' }, { login: null }], [{ login: 'b' }]);
-  assert.deepEqual(rows.get('a'), { login: 'a', commits: 2, add: 6, del: 1, first: 10, last: 20, prsOpened: 1, prsMerged: 1, issuesOpened: 0 });
+  const rows = totalsByPerson(commits, [{ login: 'a', merged_at: 'x' }, { login: 'b' }, { login: null }], [{ login: 'b', state: 'closed', assignees: [{ login: 'a' }] }]);
+  assert.deepEqual(rows.get('a'), {
+    login: 'a', commits: 2, merges: 1, add: 6, del: 1, first: 10, last: 20, prsOpened: 1, prsMerged: 1, prsOpen: 0, issuesOpened: 0, issuesSolved: 1,
+  });
   assert.equal(rows.get('b').issuesOpened, 1);
 });
 
@@ -37,18 +40,10 @@ test('hoursToMerge and labelCounts', () => {
   assert.deepEqual(labels, [{ name: 'bug', color: 'f00', open: 1, total: 2 }, { name: 'ui', color: '0f0', open: 0, total: 1 }]);
 });
 
-test('countLines, hotspots and the focus folder', () => {
+test('countLines and the focus folder', () => {
   assert.equal(countLines(''), 0);
   assert.equal(countLines('a\nb'), 2);
   assert.equal(countLines('a\nb\n'), 2);
-  const now = 100 * 86400;
-  const scores = hotspotScores([
-    { time: now, merge: false, files: [{ path: 'hot.kt' }, { path: 'gone.kt' }] },
-    { time: now - 30 * 86400, merge: false, files: [{ path: 'old.kt' }] },
-  ], new Set(['hot.kt', 'old.kt']), now);
-  assert.equal(scores.get('hot.kt').heat, 1);
-  assert.equal(scores.get('old.kt').heat, 0.5);
-  assert.ok(!scores.has('gone.kt'));
   const lines = new Map([['app/src/main/java/com/x/ui/A.kt', 90], ['app/src/main/java/com/x/data/B.kt', 90], ['build.gradle', 5]]);
   assert.equal(focusFolder(lines), 'app/src/main/java/com/x/');
   assert.equal(focusFolder(new Map([['a/x.js', 50], ['b/y.js', 50]])), '');

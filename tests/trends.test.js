@@ -12,7 +12,7 @@ import { MAX_SNAPSHOTS, mergeSnapshot, parseHistory, readHistoryFile, sameTarget
 import { cumulativePerPeriod, distinctPerPeriod, linesPerPeriod, MAX_PERIODS, openPerPeriod, periodGrid } from '../scripts/lib/trends.js';
 import { unix } from '../scripts/lib/time.js';
 import { changeText, referenceSnapshot } from '../site/js/sections/trends.js';
-import { isSourcePath } from '../scripts/analyzers/repo/code.js';
+import { isSourcePath } from '../scripts/lib/sources.js';
 
 const repo = { kind: 'repo', repo: 'o/app' };
 const file = (snapshots, target = repo) => JSON.stringify({ version: 1, target, snapshots });

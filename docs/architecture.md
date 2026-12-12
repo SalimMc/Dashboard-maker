@@ -62,7 +62,8 @@ The site is static HTML, CSS and native ES modules, plus Chart.js from a CDN. It
 
 - `index.html` + `js/dashboard/main.js`: loads `data.json`; if not configured, redirects to the setup
   page; otherwise shows the section named in the URL hash. Only the open section is in the page. `tabs.js` decides
-  the tabs: one per group-wide section, then "By repository", which gathers the sections carrying a `repo`.
+  the tabs: one per group-wide section, then "By repository", which gathers the sections carrying a `repo`. `#settings`
+  (`settings.js`) links to the setup page and holds the display choices of the visitor.
 - `setup.html` + `js/setup/main.js`: the setup, in two pages of one document: the links, then `#config`. It reads
   the target with the public GitHub API from the visitor's browser, runs the **same** detection code as the build, and
   generates the config. `state.js` holds the choices and turns them into a config without touching the DOM;
@@ -92,20 +93,25 @@ the build always detect the same type.
 │   │   │                    file histories, time helpers, output, snapshots (history.json), known (facts
 │   │   │                    for the setup page),
 │   │   │                    trends (series rebuilt from past events), repo-target (clone + detect
-│   │   │                    one repository), group and group-context (group targets)
+│   │   │                    one repository), group and group-context (group targets),
+│   │   │                    sources, references and hotspots (risky files), reviews, review-effort and
+│   │   │                    pull-board (pull requests), period-details (Activity), daily (Trends), items
 │   │   ├── routes/          readers of file-based routes and endpoint declarations
 │   │   └── schema/          readers of SQL / Prisma schemas and ORM models
 │   └── analyzers/           one module per section: repo/*.js and user/*.js, registry in index.js;
 │                            trends.js serves every kind (repo/trends.js, user/trends.js); group/ for groups
 ├── site/                    published as is
 │   ├── index.html, setup.html, logo.svg
-│   ├── css/                 base.css (shared), dashboard.css, setup.css
+│   ├── css/                 base.css (shared), dashboard.css, boards.css, setup.css
 │   └── js/
-│       ├── shared/          code shared with the build (see above)
+│       ├── shared/          code shared with the build (see above); rules-apps and rules-content: detection rules
 │       ├── core/            browser helpers: format, ui (HTML pieces), charts, dates (formats of the settings),
-│       │                    identity (name and picture), links (files, commits), theme
-│       ├── sections/        one renderer per section, registry in index.js
-│       ├── dashboard/       dashboard page entry, tabs
+│       │                    identity (name and picture), links (files, commits, items), theme, i18n (languages),
+│       │                    metric-chart, fold, choices, preferences (of the visitor)
+│       ├── i18n/            one folder per language: common, catalog, dashboard, sections, setup
+│       ├── sections/        one renderer per section, registry in index.js; parts of the big ones next to them
+│       │                    (activity-period, activity-markdown, pull-board, code-hotspots, trends-daily)
+│       ├── dashboard/       dashboard page entry, tabs, settings page
 │       └── setup/           setup: entry, state and read-target (choices), probe (GitHub reads), memory (what was
 │                            already read), ranking
 │                            (picking repositories), current (reconfiguring), links-page and config-page
@@ -119,6 +125,6 @@ the build always detect the same type.
 |---|---|---|
 | `site/js/shared/` | other shared modules | DOM, Node built-ins, anything else |
 | `site/js/core/` | `shared/` | `sections/`, pages |
-| `site/js/sections/` | `core/`, `shared/` | pages, other sections (shared helpers such as `fileLink` live in `core/`) |
+| `site/js/sections/` | `core/`, `shared/` | pages, other sections except their own parts (shared helpers such as `fileLink` live in `core/`) |
 | `scripts/lib/` | `site/js/shared/`, Node built-ins | `scripts/analyzers/` (except `dashboard.js`, the orchestrator) |
 | `scripts/analyzers/` | `scripts/lib/`, `site/js/shared/` | other analyzers (except exported pure helpers) |
