@@ -70,7 +70,8 @@ analyzer listed with `group: 'merged'` in the catalog must work on it: use only 
 or `ctx.dir`. Per-repository sections (`group: 'per-repo'`) always receive a repository context.
 
 User context (`createUserContext`): `login`, `user` (`GET /users/{login}`), `gh`, `settings`, `limits`,
-`repos()` (owned repositories, most recently pushed first), `history` (as above).
+`repos()` (owned repositories, most recently pushed first), `history` (as above), and on the Profile tab of a group
+`group`, its group context.
 
 ## The renderer
 

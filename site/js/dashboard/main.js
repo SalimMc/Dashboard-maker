@@ -14,7 +14,7 @@
 import { RENDERERS } from '../sections/index.js';
 import { drawIn } from '../core/charts.js';
 import { fmtDateTime, setDateStyle } from '../core/dates.js';
-import { $, ago, esc } from '../core/format.js';
+import { $, $$, ago, esc } from '../core/format.js';
 import { loadLanguage, t, translatePage } from '../core/i18n.js';
 import { defaultTitle, labelOf, pictureOf, showPicture } from '../core/identity.js';
 import { wireLanguage } from '../core/language-menu.js';
@@ -24,10 +24,17 @@ import { errorCard } from '../core/ui.js';
 import { targetUrl } from '../shared/targets.js';
 import { updateFor, watchData } from './live.js';
 import { renderSettings, SETTINGS } from './settings.js';
-import { repoNav, resolveHash, tabLinks } from './tabs.js';
+import { onPage, repoNav, resolveHash, tabLinks } from './tabs.js';
 
 /** Dictionary files this page needs (site/js/i18n/). */
 const TEXTS = ['common', 'catalog', 'dashboard', 'sections'];
+
+/**
+ * Repositories of a group, for the filters.
+ * @param {object} data - data.json content.
+ * @returns {string[]} "owner/name", in alphabetical order.
+ */
+const reposOf = (data) => [...new Set([...(data.target.repos || []), ...data.sections.filter((s) => s.repo).map((s) => s.repo)])].sort();
 
 /**
  * Page context of a section: those of one repository see it as the target.
@@ -35,7 +42,7 @@ const TEXTS = ['common', 'catalog', 'dashboard', 'sections'];
  * @param {object} page - Page context of the dashboard.
  * @returns {object} Page context for the renderer.
  */
-const pageFor = (section, page) => (section.repo ? { ...page, target: { kind: 'repo', repo: section.repo }, detection: section.detection || null } : page);
+const pageFor = (section, page) => (section.repo ? { ...page, target: { kind: 'repo', repo: section.repo }, repos: [], detection: section.detection || null } : page);
 
 /**
  * Renders one section into an element, catching renderer errors so one bad section never blanks the page.
@@ -50,7 +57,6 @@ function renderSection(el, section, page) {
     return;
   }
   try {
-    drawIn(el);
     RENDERERS[section.id].render(el, section.data, pageFor(section, page));
   } catch (err) {
     console.error(err);
@@ -78,8 +84,10 @@ function show(data, page) {
     $('#main').innerHTML = `<p class="loading">${esc(t('No section is selected. Open the settings to pick some.'))}</p>`;
     return;
   }
-  $('#main').innerHTML = `${section.repo ? `<div class="repo-nav">${repoNav(data.sections, section)}</div>` : ''}<section class="stack" id="section"></section>`;
-  renderSection($('#section'), section, page);
+  const shown = onPage(data.sections, section);
+  $('#main').innerHTML = `${section.repo ? `<div class="repo-nav">${repoNav(data.sections, section)}</div>` : ''}<div class="stack">${shown.map((s, i) => `${i ? `<h2 class="part">${esc(t(s.title))}</h2>` : ''}<section class="stack"></section>`).join('')}</div>`;
+  drawIn($('#main'));
+  $$('section', $('#main')).forEach((el, i) => renderSection(el, shown[i], page));
 }
 
 /**
@@ -124,7 +132,7 @@ function draw(data) {
     $('#main').innerHTML = errorCard(t('The dashboard could not be built'), data.fatal);
     return;
   }
-  show(data, { title, target: data.target, host: data.host, settings: data.settings, detection: data.detection, people: data.people || {} });
+  show(data, { title, target: data.target, repos: reposOf(data), host: data.host, settings: data.settings, detection: data.detection, people: data.people || {} });
 }
 
 /**

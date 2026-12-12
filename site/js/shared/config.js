@@ -7,7 +7,7 @@
  */
 
 import { PROJECT_TYPE_IDS } from './project-types.js';
-import { fitsTarget, isPerRepo, sectionInfo, SECTIONS } from './sections.js';
+import { fitsTarget, isPerRepo, PROFILE_SECTIONS, sectionInfo, SECTIONS } from './sections.js';
 import { DEFAULT_SETTINGS, readSettings } from './settings.js';
 import { isRepoFullName, LOGIN_RE, normalizeGroup, parseTarget } from './targets.js';
 
@@ -95,6 +95,22 @@ function readRepoSections(raw, kind, errors) {
 const perRepoIds = () => SECTIONS.filter(isPerRepo).map((x) => x.id);
 
 /**
+ * Reads the sections of the Profile page of a group made from an account.
+ * @param {unknown} raw - The `profileSections` value of the file.
+ * @param {string | undefined} kind - Target kind (the key is only allowed for groups).
+ * @param {string[]} errors - Receives a message when it is invalid.
+ * @returns {string[] | null} Section ids, or null when absent (all of them are used).
+ */
+function readProfileSections(raw, kind, errors) {
+  if (raw == null) return null;
+  if (kind !== 'group' || !Array.isArray(raw) || raw.some((id) => !PROFILE_SECTIONS.includes(id))) {
+    errors.push(`"profileSections" must be a list with any of ${PROFILE_SECTIONS.join(', ')}, and is only used by group targets.`);
+    return null;
+  }
+  return [...new Set(raw)];
+}
+
+/**
  * Merges numeric overrides into defaults, rejecting anything that is not a positive integer.
  * @param {Record<string, number>} defaults - Default values.
  * @param {unknown} raw - Overrides from the file.
@@ -127,24 +143,27 @@ export function normalizeConfig(raw) {
   if (raw.projectType != null && !PROJECT_TYPE_IDS.includes(raw.projectType)) errors.push(`Unknown "projectType" "${raw.projectType}".`);
   const sections = readSections(raw.sections, target?.kind, errors);
   const repoSections = readRepoSections(raw.repoSections, target?.kind, errors);
+  const profileSections = readProfileSections(raw.profileSections, target?.kind, errors);
   const settings = readSettings(raw.settings, errors);
   const limits = readLimits(DEFAULT_LIMITS, raw.limits, 'limits', errors);
   if (errors.length) return { ok: false, errors, config: null };
-  return { ok: true, errors, config: { version: CONFIG_VERSION, target, projectType: raw.projectType ?? null, sections, repoSections, settings, limits } };
+  return { ok: true, errors, config: { version: CONFIG_VERSION, target, projectType: raw.projectType ?? null, sections, repoSections, profileSections, settings, limits } };
 }
 
 /**
  * Creates the config object written by the setup page, with a stable key order and no default noise.
  * @param {{target: object, projectType?: string | null, sections?: string[], repoSections?: Record<string, string[]>,
- *   settings?: object, limits?: object}} choices - What the person picked (`repoSections` for groups only); `limits`
+ *   profileSections?: string[], settings?: object, limits?: object}} choices - What the person picked (`repoSections` and `profileSections` for groups only, when they
+ *   are not the recommended ones); `limits`
  *   of the current config are kept when reconfiguring (the setup page has no field for them).
  * @returns {object} A config object that normalizeConfig() accepts.
  */
-export function buildConfig({ target, projectType = null, sections, repoSections, settings = {}, limits = {} }) {
+export function buildConfig({ target, projectType = null, sections, repoSections, profileSections, settings = {}, limits = {} }) {
   const config = { version: CONFIG_VERSION, target };
   if (projectType) config.projectType = projectType;
   if (sections) config.sections = [...sections];
   if (repoSections && Object.keys(repoSections).length) config.repoSections = repoSections;
+  if (profileSections) config.profileSections = [...profileSections];
   const kept = Object.fromEntries(Object.entries(settings).filter(([k, v]) => v != null && v !== '' && v !== DEFAULT_SETTINGS[k]));
   if (Object.keys(kept).length) config.settings = kept;
   const changed = Object.fromEntries(Object.entries(limits).filter(([k, v]) => v !== DEFAULT_LIMITS[k]));

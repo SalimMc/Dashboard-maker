@@ -85,6 +85,15 @@ test('reconfiguring shows the saved choices again', () => {
   assert.equal(state.settings.clock, '12h');
 });
 
+test('the dashboard of a person offers their profile, not the list of contributors', () => {
+  const ids = (type) => generalSections(stateWith({ scope: 'pick', account: { login: 'me', type } })).map((s) => s.id);
+  assert.ok(!ids('User').includes('contributors'));
+  assert.ok(ids('Organization').includes('contributors'));
+  const pick = (profile) => chosenConfig(stateWith({ scope: 'pick', account: { login: 'me', type: 'User' }, profile })).profileSections;
+  assert.equal(pick(null), undefined);
+  assert.deepEqual(pick(['work']), ['work']);
+});
+
 test('the section table offers special sections only where they were found', () => {
   const html = sectionTable(sectionRows(stateWith({ ticked: new Set(['o/a', 'o/b', 'o/c']) })));
   assert.match(html, /data-repo="o\/a" value="screens"[^>]*checked/);

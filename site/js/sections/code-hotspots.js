@@ -7,6 +7,7 @@ import { count, t } from '../core/i18n.js';
 import { fileLink, fileLocation } from '../core/links.js';
 import { avatar, controlCard, nameOf, pill, repoTag } from '../core/ui.js';
 
+/** Files shown before the visitor asks for all of them. */
 const LISTED = 15;
 
 /** Share of the lines from which a file depends on one person. */
@@ -51,22 +52,32 @@ function row(h, i, page, solo) {
  */
 export const hotspotCard = () => controlCard(t('Hotspots'), `<label class="check"><input type="checkbox" id="hot-tests"> ${esc(t('Include tests'))}</label>`,
   `<p class="muted small">${esc(t('Score out of 100 = 45% recent activity (each change counts for its size, and half as much every 30 days) + 30% files that use it + 25% size in lines. Each criterion is the rank of the file among the others. The files at the top are central, changing now and big: a bug there spreads, so they deserve the most care in review.'))}</p>
-  <div class="table-box"><table class="table hotspots"><tbody id="hot-rows"></tbody></table></div>`);
+  <div class="table-box"><table class="table hotspots"><tbody id="hot-rows"></tbody></table></div>
+  <button type="button" class="btn" id="hot-all" hidden></button>`);
 
 /**
- * Fills the card and wires its checkbox.
+ * Fills the card and wires its checkbox and its button.
  * @param {HTMLElement} el - Section element.
- * @param {object} data - Section data.
+ * @param {object[]} hotspots - Files, highest score first.
  * @param {object} page - Page context.
  * @returns {void}
  */
-export function wireHotspots(el, data, page) {
-  const solo = data.hotspots.every((h) => h.authors <= 1);
+export function wireHotspots(el, hotspots, page) {
+  const solo = hotspots.every((h) => h.authors <= 1);
   const tests = el.querySelector('#hot-tests');
+  const more = el.querySelector('#hot-all');
+  let all = false;
   const draw = () => {
-    const shown = data.hotspots.filter((h) => tests.checked || !h.test).slice(0, LISTED);
+    const files = hotspots.filter((h) => tests.checked || !h.test);
+    const shown = all ? files : files.slice(0, LISTED);
+    more.hidden = files.length <= LISTED;
+    more.textContent = all ? t('Show less') : t('Show all {n} files', { n: fmtNum(files.length) });
     el.querySelector('#hot-rows').innerHTML = shown.map((h, i) => row(h, i, page, solo)).join('') || `<tr><td class="empty">${esc(t('Nothing yet.'))}</td></tr>`;
   };
   tests.addEventListener('change', draw);
+  more.addEventListener('click', () => {
+    all = !all;
+    draw();
+  });
   draw();
 }

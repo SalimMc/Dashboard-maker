@@ -69,6 +69,10 @@ GitHub facts that the build has read and the setup page would otherwise ask for,
 Every person seen in commits, pull requests and issues, keyed by identifier. `url` is null for git authors
 GitHub could not link to an account; their identifier is then their git name.
 
+### `sections[].tab`
+
+`'profile'` on the sections about the account of a group: the site shows all of them on one page.
+
 ### `sections[].data`
 
 Each analyzer documents its output at the top of its file, under "Output":
@@ -77,7 +81,7 @@ Each analyzer documents its output at the top of its file, under "Output":
 |---|---|
 | overview, contributors, activity, pull-requests, issues, code | `scripts/analyzers/repo/<id>.js` |
 | screens, routes, data-model, game, notebooks | `scripts/analyzers/repo/<id>.js` |
-| profile, repositories, languages, contributions | `scripts/analyzers/user/<id>.js` |
+| profile, work, repositories, languages, contributions | `scripts/analyzers/user/<id>.js` |
 | trends (every kind) | `scripts/analyzers/trends.js`, with `repo/trends.js` (repositories and groups) and `user/trends.js` |
 | projects (groups) | `scripts/analyzers/group/projects.js` |
 

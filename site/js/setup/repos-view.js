@@ -13,7 +13,7 @@ import { ACTIVITY_SPANS } from './ranking.js';
 const SCOPES = [
   ['pick', later('Repositories I pick'), later('the ones ticked below, and only them')],
   ['group', later('All its repositories'), later('new ones join by themselves; untick those to leave out')],
-  ['profile', later('The profile itself'), later('repositories, languages and contributions, without reading the code')],
+  ['profile', later('The profile only'), later('repositories, languages and contributions, without reading the code')],
 ];
 
 /**

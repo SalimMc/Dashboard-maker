@@ -12,7 +12,15 @@ import { PROJECT_TYPES, projectType } from '../shared/project-types.js';
 import { displayCard, wireDisplay } from './display-card.js';
 import { detectRepo, MAX_PROBED } from './probe.js';
 import { reposCard, scopeCard, sectionTable } from './repos-view.js';
-import { chosenConfig, chosenSettings, chosenTarget, generalSections, maxRepos, sectionRows } from './state.js';
+import { chosenConfig, chosenSettings, chosenTarget, generalSections, maxRepos, profileSections, sectionRows } from './state.js';
+
+/**
+ * Section to tick.
+ * @param {object} s - Section of the catalog with `on`.
+ * @param {string} name - Name of the checkbox.
+ * @returns {string} HTML.
+ */
+const cell = (s, name) => `<label class="cell"><input type="checkbox" name="${name}" value="${esc(s.id)}"${s.on ? ' checked' : ''}><span><b>${esc(t(s.title))}</b><span class="muted small">${esc(t(s.description))}</span></span></label>`;
 
 /**
  * Cards of the general sections.
@@ -20,15 +28,25 @@ import { chosenConfig, chosenSettings, chosenTarget, generalSections, maxRepos, 
  * @returns {string} HTML.
  */
 function sectionsView(state) {
-  const cell = (s) => `<label class="cell"><input type="checkbox" name="section" value="${esc(s.id)}"${s.on ? ' checked' : ''}><span><b>${esc(t(s.title))}</b><span class="muted small">${esc(t(s.description))}</span></span></label>`;
   const sections = generalSections(state);
   const others = sections.filter((s) => !s.isRecommended);
   const d = state.detection;
   const type = d ? `<label class="type-pick">${esc(t('Project type'))} <select id="projectType">${PROJECT_TYPES.map((p) => `<option value="${p.id}"${p.id === d.type ? ' selected' : ''}>${esc(t(p.label))}</option>`).join('')}</select></label>` : '';
   const [title, note] = state.repos.length && state.scope !== 'profile' ? [t('General view'), t('Tabs that add up all the selected repositories.')] : [t('Tabs'), t('What the dashboard shows.')];
   return `<div class="card-head"><div><h3>${esc(title)}</h3><p class="muted small">${esc(note)}</p></div>${type}</div>
-    <div class="cells">${sections.filter((s) => s.isRecommended).map(cell).join('')}</div>
-    ${others.length ? `<details><summary>${esc(t('Other tabs, probably empty for this project'))}</summary><div class="cells">${others.map(cell).join('')}</div></details>` : ''}`;
+    <div class="cells">${sections.filter((s) => s.isRecommended).map((s) => cell(s, 'section')).join('')}</div>
+    ${others.length ? `<details><summary>${esc(t('Other tabs, probably empty for this project'))}</summary><div class="cells">${others.map((s) => cell(s, 'section')).join('')}</div></details>` : ''}`;
+}
+
+/**
+ * Card of the Profile page of a group made from an account.
+ * @param {object} state - Page state.
+ * @returns {string} HTML; empty for the other dashboards.
+ */
+function profileCard(state) {
+  const sections = profileSections(state);
+  return sections.length ? `<section class="card"><div class="card-head"><div><h3>${esc(t('Profile'))}</h3><p class="muted small">${esc(t('One tab about {name}, next to the repositories.', { name: state.account.login }))}</p></div></div>
+    <div class="cells">${sections.map((s) => cell(s, 'profileSection')).join('')}</div></section>` : '';
 }
 
 /**
@@ -40,8 +58,9 @@ function drawSave(state) {
   const config = chosenConfig(state);
   const text = config ? `${JSON.stringify(config, null, 2)}\n` : '';
   const repos = state.repos.length ? Math.min(state.ticked.size, maxRepos(state)) : 0;
+  const tabs = generalSections(state).filter((s) => s.on).length + (profileSections(state).some((s) => s.on) ? 1 : 0);
   $('#summary').innerHTML = config
-    ? `<b>${esc(state.scope === 'profile' || !repos ? defaultTitle(config.target) : count(repos, 'repository', 'repositories'))}</b><span class="muted"> · ${esc(`${count(config.sections.length, 'tab')}. ${state.host.repo
+    ? `<b>${esc(state.scope === 'profile' || !repos ? defaultTitle(config.target) : count(repos, 'repository', 'repositories'))}</b><span class="muted"> · ${esc(`${count(tabs, 'tab')}. ${state.host.repo
       ? t('GitHub opens with the file ready: click “Commit changes”, and the dashboard is rebuilt in 2 to 5 minutes.') : t('Local preview: the dashboard repository is unknown, copy the file below.')}`)}</span>`
     : `<b>${esc(t('Tick at least one repository.'))}</b>`;
   $('#output').value = text;
@@ -113,6 +132,9 @@ function change(state, field, { onScope, onTop }) {
     const on = generalSections(state).filter((s) => (s.id === value ? checked : s.on));
     state.sections = on.map((s) => s.id);
     drawSave(state);
+  } else if (name === 'profileSection') {
+    state.profile = profileSections(state).filter((s) => (s.id === value ? checked : s.on)).map((s) => s.id);
+    drawSave(state);
   } else if (name === 'repoSection') {
     const now = sectionRows(state).find((r) => r.repo === field.dataset.repo).chosen;
     state.chosen.set(field.dataset.repo, checked ? [...now, value] : now.filter((x) => x !== value));
@@ -153,7 +175,7 @@ export function drawConfigPage(main, state, actions) {
   const several = state.repos.length > 0 && state.scope !== 'profile';
   main.innerHTML = `<div class="stack" id="config"><div class="config-title"><img src="${esc(pictureOf(target, settings))}" alt=""><h2>${esc(t('Config of the dashboard of {name}', { name: defaultTitle(target) }))}</h2></div>
     ${state.account ? scopeCard(state.scope) : ''}
-    ${several ? '<section class="card" id="repos"></section>' : ''}<section class="card" id="sections">${sectionsView(state)}</section>
+    ${several ? '<section class="card" id="repos"></section>' : ''}${profileCard(state)}<section class="card" id="sections">${sectionsView(state)}</section>
     ${several ? `<section class="card"><div class="card-head"><div><h3>${esc(t('Each repository on its own'))}</h3><p class="muted small">${esc(t('Pages of the "By repository" tab. Only what was found in the code of a repository is offered.'))}</p></div></div><div id="table"></div></section>` : ''}
     ${displayCard(state.settings, { title: defaultTitle(target, settings), bots: state.scope !== 'profile' })}
     <div class="card save-bar"><span id="summary"></span><a class="btn primary" id="save" target="_blank" rel="noopener">${esc(t('Save on GitHub'))}</a></div>

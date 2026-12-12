@@ -16,7 +16,9 @@ How the look of the site is organized, and how to change it without breaking a t
 | `site/js/core/ui.js` | HTML building blocks: `card`, `kpis`, `table`, `pill`, `person`, `barList`, `chartBox`… |
 | `site/js/core/i18n.js` | languages: `t()` for a text, `count()` for a number with its word; dictionaries in `site/js/i18n/` |
 | `site/js/core/metric-chart.js` | a chart per week with a switch: commits, merged PRs, lines changed |
-| `site/js/core/fold.js` | parts that fold, remembered in the browser |
+| `site/js/core/period-chart.js` | a line chart with a switch: per week, per day |
+| `site/js/core/filters.js` | selectors that filter a list, by repository for example |
+| `site/js/core/fold.js` | parts that fold, remembered in the browser; long lists cut after 12 items |
 | `site/js/core/choices.js`, `preferences.js` | choices drawn as segments; display preferences of the visitor |
 | `site/js/core/links.js` | links to files, commits, pull requests and issues on GitHub, for repository and group dashboards (`fileLink`, `commitUrl`, `itemLink`) |
 | `site/js/core/charts.js` | every chart: Chart.js defaults (grid, ticks, legend), `lineChart`, `barChart`, `doughnut`, `heatmap`, `calendar` |

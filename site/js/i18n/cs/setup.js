@@ -59,7 +59,8 @@ export default {
   'the ones ticked below, and only them': 'zaškrtnuté níže a jen ty',
   'All its repositories': 'Všechny jeho repozitáře',
   'new ones join by themselves; untick those to leave out': 'nové se přidávají samy; odškrtni ty, které vynechat',
-  'The profile itself': 'Samotný profil',
+  'The profile only': 'Jen profil',
+  'One tab about {name}, next to the repositories.': 'Jedna karta o {name}, vedle repozitářů.',
   'repositories, languages and contributions, without reading the code': 'repozitáře, jazyky a příspěvky, bez čtení kódu',
   'What to show': 'Co zobrazit',
   'about {n}': 'asi {n}',
@@ -101,4 +102,5 @@ export default {
   'Languages used across the repositories.': 'Jazyky použité v repozitářích.',
   'Contribution calendar of the last year and totals per kind.': 'Kalendář příspěvků za poslední rok a součty podle druhu.',
   'How stars, open issues, code size, contributors (or followers) evolve, rebuilt from history and saved at every build.': 'Jak se vyvíjejí hvězdy, otevřené issues, velikost kódu a přispěvatelé (nebo sledující), zrekonstruováno z historie a ukládáno při každém sestavení.',
+  'Commits, lines, pull requests, issues, languages and rhythm of this person in the repositories of the dashboard.': 'Commity, řádky, pull requesty, issues, jazyky a rytmus této osoby v repozitářích dashboardu.',
 };

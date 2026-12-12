@@ -94,9 +94,11 @@ the build always detect the same type.
 │   │   │                    file histories, time helpers, output, snapshots (history.json), known (facts
 │   │   │                    for the setup page),
 │   │   │                    trends (series rebuilt from past events), repo-target (clone + detect
-│   │   │                    one repository), group and group-context (group targets),
+│   │   │                    one repository), group, group-context and group-profile (group
+│   │   │                    targets), period-values (numbers of the charts per week),
 │   │   │                    sources, references and hotspots (risky files), reviews, review-effort and
-│   │   │                    pull-board (pull requests), period-details (Activity), daily (Trends), items
+│   │   │                    pull-board (pull requests), period-details (Activity), daily (series per
+│   │   │                    day), items
 │   │   ├── routes/          readers of file-based routes and endpoint declarations
 │   │   └── schema/          readers of SQL / Prisma schemas and ORM models
 │   └── analyzers/           one module per section: repo/*.js and user/*.js, registry in index.js;
@@ -109,7 +111,7 @@ the build always detect the same type.
 │       ├── shared/          code shared with the build (see above); rules-apps and rules-content: detection rules
 │       ├── core/            browser helpers: format, ui (HTML pieces), charts, dates (formats of the settings),
 │       │                    identity (name and picture), links (files, commits, items), theme, i18n (languages), language-menu,
-│       │                    metric-chart, fold, choices, preferences (of the visitor)
+│       │                    metric-chart, period-chart, filters, fold, choices, preferences (of the visitor)
 │       ├── i18n/            one folder per language: common, catalog, dashboard, sections, setup
 │       ├── sections/        one renderer per section, registry in index.js; parts of the big ones next to them
 │       │                    (activity-period, activity-markdown, pull-board, code-hotspots, trends-daily)
@@ -128,5 +130,5 @@ the build always detect the same type.
 | `site/js/shared/` | other shared modules | DOM, Node built-ins, anything else |
 | `site/js/core/` | `shared/` | `sections/`, pages |
 | `site/js/sections/` | `core/`, `shared/` | pages, other sections except their own parts (shared helpers such as `fileLink` live in `core/`) |
-| `scripts/lib/` | `site/js/shared/`, Node built-ins | `scripts/analyzers/` (except `dashboard.js`, the orchestrator) |
+| `scripts/lib/` | `site/js/shared/`, Node built-ins | `scripts/analyzers/` (except the orchestrators: `dashboard.js`, `group.js`, `group-profile.js`) |
 | `scripts/analyzers/` | `scripts/lib/`, `site/js/shared/` | other analyzers (except exported pure helpers) |

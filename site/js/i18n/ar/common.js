@@ -38,4 +38,10 @@ export default {
   'Commits per month': 'الإيداعات حسب الشهر',
   'Toggle theme': 'تبديل المظهر',
   '{language} project': 'مشروع {language}',
+  '{n} more': '{n} إضافية',
+  'All repositories': 'كل المستودعات',
+  'Work in the repositories': 'العمل في المستودعات',
+  'Per week': 'حسب الأسبوع',
+  'Per month': 'حسب الشهر',
+  'Per day': 'حسب اليوم',
 };

@@ -1,6 +1,6 @@
 /**
- * @file Day by day series of the "Trends" section: lines, size of the code, commits and pull requests. They cover the
- * life of the project, or its last MAX_DAYS days. Pure functions built on the series of trends.js, with days as periods.
+ * @file Day by day series: lines, size of the code, commits and pull requests of the "Trends" section, and dated events
+ * of other sections (dailyCounts()). They cover the life of the project, or its last MAX_DAYS days. Pure functions built on the series of trends.js, with days as periods.
  */
 
 import { linesPerPeriod, openPerPeriod, periodGrid } from './trends.js';
@@ -32,6 +32,30 @@ export function sumPerDay(days, items) {
 }
 
 /**
+ * Days from the first event to now, MAX_DAYS at most.
+ * @param {number[]} times - Dates of the events, unix seconds.
+ * @param {number} now - Unix seconds.
+ * @returns {{days: {start: string, end: number}[], cut: boolean}} Grid, and whether older events are left out.
+ */
+function dayGrid(times, now) {
+  const first = times.reduce((a, b) => Math.min(a, b), now);
+  const oldest = now - (MAX_DAYS - 1) * DAY;
+  return { days: periodGrid(Math.max(first, oldest), now, DAYS, MAX_DAYS), cut: first < oldest };
+}
+
+/**
+ * Counts events per day.
+ * @param {Record<string, number[]>} events - Name of the series -> dates, unix seconds.
+ * @param {number} now - Unix seconds.
+ * @returns {Record<string, (string | number)[]>} `days` (YYYY-MM-DD) and one count per day for each series.
+ */
+export function dailyCounts(events, now) {
+  const { days } = dayGrid(Object.values(events).flat(), now);
+  const series = Object.entries(events).map(([name, times]) => [name, sumPerDay(days, times.map((t) => ({ t })))]);
+  return { days: days.map((d) => d.start), ...Object.fromEntries(series) };
+}
+
+/**
  * Builds the daily series.
  * @param {{commits: object[], pulls: object[], lines: number, isSource: (path: string) => boolean}} input - Commits without
  *   merges (newest first), pull requests, lines of code today and which files they count.
@@ -41,12 +65,10 @@ export function sumPerDay(days, items) {
  */
 export function dailySeries({ commits, pulls, lines, isSource }, now) {
   const times = [...commits.map((c) => c.time), ...pulls.map((p) => unix(p.created_at))];
-  const first = times.reduce((a, b) => Math.min(a, b), now);
-  const oldest = now - (MAX_DAYS - 1) * DAY;
-  const days = periodGrid(Math.max(first, oldest), now, DAYS, MAX_DAYS);
+  const { days, cut } = dayGrid(times, now);
   const dated = (list, field) => list.filter((p) => p[field]).map((p) => ({ t: unix(p[field]) }));
   return {
-    days: days.map((d) => d.start), cut: first < oldest,
+    days: days.map((d) => d.start), cut,
     add: sumPerDay(days, commits.map((c) => ({ t: c.time, v: c.add }))),
     del: sumPerDay(days, commits.map((c) => ({ t: c.time, v: c.del }))),
     size: linesPerPeriod(commits, days, lines, isSource),

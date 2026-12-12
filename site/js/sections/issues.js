@@ -3,12 +3,14 @@
  * person has to do and did during the period.
  */
 
-import { lineChart } from '../core/charts.js';
-import { fmtDate, periodLabels, perPeriod, thisPeriod } from '../core/dates.js';
-import { ago, esc, fmtNum } from '../core/format.js';
+import { fmtDate, thisPeriod } from '../core/dates.js';
+import { repoFilter } from '../core/filters.js';
+import { foldRest } from '../core/fold.js';
+import { $, ago, esc, fmtNum } from '../core/format.js';
 import { count, t } from '../core/i18n.js';
 import { itemLink } from '../core/links.js';
-import { barList, card, chartBox, kpis, label, person, repoTag } from '../core/ui.js';
+import { drawPeriods, periodCard } from '../core/period-chart.js';
+import { barList, card, kpis, label, person, repoTag } from '../core/ui.js';
 
 /**
  * Titled list of issues, scrolling when it is long.
@@ -25,14 +27,18 @@ const issueBox = (title, tone, issues, page) => (issues.length ? `<div class="is
  * Columns of the issues per person.
  * @param {object} data - Section data.
  * @param {object} page - Page context.
+ * @param {string} repo - Repository whose issues are shown; empty for all.
  * @returns {string} HTML.
  */
-function perPerson(data, page) {
-  const columns = data.people.map((p) => `<section class="card person-issues"><h3>${person(p.login, page.people)}</h3>
+function columnsOf(data, page, repo) {
+  const of = (issues) => (repo ? issues.filter((i) => i.repo === repo) : issues);
+  const people = data.people.map((p) => ({ login: p.login, assigned: of(p.assigned), solved: of(p.solved) })).filter((p) => p.assigned.length || p.solved.length);
+  const unassigned = of(data.unassigned);
+  const columns = people.map((p) => `<section class="card person-issues"><h3>${person(p.login, page.people)}</h3>
     ${issueBox(t('Assigned now'), 'info', p.assigned, page)}${issueBox(thisPeriod('Closed'), 'ok', p.solved, page)}</section>`);
-  if (data.unassigned.length) columns.push(`<section class="card person-issues"><h3>${esc(t('Nobody'))}</h3>${issueBox(t('Not assigned'), '', data.unassigned, page)}</section>`);
-  return `<div class="part"><h2>${esc(t('Issues per person'))}</h2><span class="muted small">${esc(t('assigned now · closed since {date}', { date: fmtDate(data.since) }))}</span></div>
-    ${columns.length ? `<div class="people-board">${columns.join('')}</div>` : `<div class="card"><p class="empty">${esc(t('No issue is assigned, and none was closed in this period.'))}</p></div>`}`;
+  if (unassigned.length) columns.push(`<section class="card person-issues"><h3>${esc(t('Nobody'))}</h3>${issueBox(t('Not assigned'), '', unassigned, page)}</section>`);
+  return columns.length ? foldRest(columns, (part) => `<div class="people-board">${part.join('')}</div>`)
+    : `<div class="card"><p class="empty">${esc(t('No issue is assigned, and none was closed in this period.'))}</p></div>`;
 }
 
 /**
@@ -49,11 +55,16 @@ export function render(el, data, page) {
   const labels = data.labels.map((l) => ({ name: l.name, value: l.total, text: t('{open} open / {total}', { open: fmtNum(l.open), total: fmtNum(l.total) }) }));
   el.innerHTML = `
     ${kpis([[t('Open'), counts.open], [t('Completed'), counts.completed], [t('Not planned'), counts.notPlanned], [t('Median time to close'), data.medianDaysToClose == null ? '—' : count(data.medianDaysToClose, 'day')]])}
-    ${card(perPeriod('Opened and closed'), chartBox('issues-weekly'))}
+    ${periodCard('issues-opened', t('Opened and closed'))}
     <div class="grid2">
       ${card(t('Open issues'), `<ul class="list scroll">${open || `<li class="empty">${esc(t('No open issue.'))}</li>`}</ul>`, fmtNum(counts.open))}
       ${card(t('Labels'), barList(labels))}
     </div>
-    ${perPerson(data, page)}`;
-  lineChart('issues-weekly', periodLabels(data.weeks), [{ label: t('Opened'), data: data.opened }, { label: t('Closed'), data: data.closed }]);
+    <div class="part"><h2>${esc(t('Issues per person'))}</h2>${repoFilter('issue-repo', page)}<span class="muted small">${esc(t('assigned now · closed since {date}', { date: fmtDate(data.since) }))}</span></div>
+    <div id="issue-people"></div>`;
+  drawPeriods(el, 'issues-opened', data, [{ label: t('Opened'), field: 'opened' }, { label: t('Closed'), field: 'closed' }]);
+  const people = $('#issue-people', el);
+  const draw = (repo) => { people.innerHTML = columnsOf(data, page, repo); };
+  $('#issue-repo', el)?.addEventListener('change', ({ target }) => draw(target.value));
+  draw('');
 }

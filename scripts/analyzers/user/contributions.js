@@ -32,6 +32,22 @@ export function streaks(days) {
 }
 
 /**
+ * Every day between the first and the last ones, with its count.
+ * @param {Map<string, number>} counts - YYYY-MM-DD -> count.
+ * @returns {[string, number][]} Days in order, 0 when nothing happened.
+ */
+export function daysBetween(counts) {
+  if (!counts.size) return [];
+  const sorted = [...counts.keys()].sort();
+  const days = [];
+  for (let t = Date.parse(sorted[0]); t <= Date.parse(sorted[sorted.length - 1]); t += 86400000) {
+    const day = new Date(t).toISOString().slice(0, 10);
+    days.push([day, counts.get(day) || 0]);
+  }
+  return days;
+}
+
+/**
  * Daily counts from public events (fallback without token).
  * @param {object[]} events - Items of GET /users/{login}/events/public.
  * @returns {[string, number][]} Every day from the oldest event to the newest, in order (0 when nothing happened).
@@ -42,14 +58,7 @@ export function daysFromEvents(events) {
     const day = e.created_at.slice(0, 10);
     counts.set(day, (counts.get(day) || 0) + (e.type === 'PushEvent' ? e.payload?.size || 1 : 1));
   }
-  if (!counts.size) return [];
-  const sorted = [...counts.keys()].sort();
-  const days = [];
-  for (let t = Date.parse(sorted[0]); t <= Date.parse(sorted[sorted.length - 1]); t += 86400000) {
-    const day = new Date(t).toISOString().slice(0, 10);
-    days.push([day, counts.get(day) || 0]);
-  }
-  return days;
+  return daysBetween(counts);
 }
 
 /**

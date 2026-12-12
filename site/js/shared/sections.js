@@ -13,7 +13,8 @@ import { inFamily } from './project-types.js';
 /**
  * @typedef {object} SectionInfo
  * @property {string} id - Stable identifier, written in dashboard.config.json.
- * @property {'repo'|'user'|'group'|'any'} target - Kind of target the section works on ('any': all of them).
+ * @property {'repo'|'user'|'group'|'any'|'person'} target - Kind of target the section works on ('any': all of them;
+ *   'person': only the Profile page of a group made from a person).
  * @property {'merged'|'per-repo'} [group] - How a repository section joins a group dashboard. 'merged': once on all the
  *   repositories together, and on the page of each repository; 'per-repo': only on the page of each repository.
  *   Without it, the section is not used in groups.
@@ -44,8 +45,19 @@ export const SECTIONS = [
   { id: 'repositories', target: 'user', title: 'Repositories', description: 'Most starred and most recently pushed repositories.', recommended: always },
   { id: 'languages', target: 'user', title: 'Languages', description: 'Languages used across the repositories.', recommended: always },
   { id: 'contributions', target: 'user', title: 'Contributions', description: 'Contribution calendar of the last year and totals per kind.', recommended: always },
+  { id: 'work', target: 'person', title: 'Work in the repositories', description: 'Commits, lines, pull requests, issues, languages and rhythm of this person in the repositories of the dashboard.', recommended: always },
   { id: 'trends', target: 'any', title: 'Trends', description: 'How stars, open issues, code size, contributors (or followers) evolve, rebuilt from history and saved at every build.', recommended: always },
 ];
+
+/** Profile sections, in their order on the Profile page of a group made from an account (`profileSections` of the config). */
+export const PROFILE_SECTIONS = ['profile', 'work', 'contributions', 'languages', 'repositories'];
+
+/**
+ * Sections of the Profile page of an account.
+ * @param {string} type - "User" or "Organization".
+ * @returns {string[]} Section ids, in display order.
+ */
+export const profileSectionsFor = (type) => PROFILE_SECTIONS.filter((id) => type === 'User' || sectionInfo(id).target !== 'person');
 
 /** Every section id, for validation. */
 export const SECTION_IDS = SECTIONS.map((s) => s.id);

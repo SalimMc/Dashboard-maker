@@ -59,7 +59,8 @@ export default {
   'the ones ticked below, and only them': 'المحددة أدناه، وهي فقط',
   'All its repositories': 'كل مستودعاته',
   'new ones join by themselves; untick those to leave out': 'تُضاف الجديدة تلقائيًا؛ يمكن إلغاء تحديد ما يجب استبعاده',
-  'The profile itself': 'الملف الشخصي نفسه',
+  'The profile only': 'الملف الشخصي فقط',
+  'One tab about {name}, next to the repositories.': 'تبويب عن {name}، إلى جانب المستودعات.',
   'repositories, languages and contributions, without reading the code': 'المستودعات واللغات والمساهمات، دون قراءة الكود',
   'What to show': 'ما يجب عرضه',
   'about {n}': 'حوالي {n}',
@@ -101,4 +102,5 @@ export default {
   'Languages used across the repositories.': 'اللغات المستخدمة في المستودعات.',
   'Contribution calendar of the last year and totals per kind.': 'تقويم مساهمات السنة الأخيرة والمجاميع حسب النوع.',
   'How stars, open issues, code size, contributors (or followers) evolve, rebuilt from history and saved at every build.': 'تطور النجوم والمشكلات المفتوحة وحجم الكود والمساهمين (أو المتابِعين)، مستخرج من السجل ومحفوظ عند كل بناء.',
+  'Commits, lines, pull requests, issues, languages and rhythm of this person in the repositories of the dashboard.': 'إيداعات هذا الشخص وأسطره وطلبات السحب والمشكلات واللغات والإيقاع في مستودعات لوحة المتابعة.',
 };

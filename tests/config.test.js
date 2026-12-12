@@ -12,7 +12,7 @@ test('a minimal config gets every default', () => {
   const { ok, config } = normalizeConfig({ target: { kind: 'repo', repo: 'o/r' } });
   assert.ok(ok);
   assert.deepEqual(config, {
-    version: 1, target: { kind: 'repo', repo: 'o/r' }, projectType: null, sections: null, repoSections: null,
+    version: 1, target: { kind: 'repo', repo: 'o/r' }, projectType: null, sections: null, repoSections: null, profileSections: null,
     settings: { ...DEFAULT_SETTINGS }, limits: { ...DEFAULT_LIMITS },
   });
 });

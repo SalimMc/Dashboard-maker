@@ -10,7 +10,8 @@
  */
 
 import { isSolved } from '../../lib/items.js';
-import { periodSeries, unix } from '../../lib/time.js';
+import { periodValues } from '../../lib/period-values.js';
+import { periodSeries } from '../../lib/time.js';
 
 const TOP = 8;
 
@@ -66,15 +67,8 @@ export async function analyze(ctx) {
   const own = commits.filter((c) => !c.merge);
   const range = own.length ? { from: own[own.length - 1].time, to: own[0].time } : {};
   const top = people.slice(0, TOP).filter((p) => p.commits > 0);
-  const values = (items) => periodSeries(items, range, ctx.period).map((p) => p.v);
-  const series = top.map(({ login }) => {
-    const theirs = own.filter((c) => c.login === login);
-    return {
-      login, commits: values(theirs.map((c) => ({ t: c.time }))),
-      merged: values(pulls.filter((p) => p.login === login && p.merged_at).map((p) => ({ t: unix(p.merged_at) }))),
-      added: values(theirs.map((c) => ({ t: c.time, v: c.add }))), deleted: values(theirs.map((c) => ({ t: c.time, v: c.del }))),
-    };
-  });
+  const by = (login) => (x) => x.login === login;
+  const series = top.map(({ login }) => ({ login, ...periodValues({ commits: own.filter(by(login)), pulls: pulls.filter(by(login)) }, range, ctx.period) }));
   const weeks = periodSeries([], range, ctx.period).map((p) => p.start);
   return { people, weekly: { weeks, series } };
 }

@@ -1,6 +1,7 @@
 /**
  * @file Group targets: lists the member repositories, prepares each one and runs the sections.
  *
+ * The profile sections of the account the group was made from come first; the site shows them on one "Profile" page.
  * Group-wide sections run once on the merged context (scripts/lib/group-context.js). The sections of each member
  * (activity, code, screens…) run on its own context and are shown on the "By repository" page: their entry in
  * data.json carries `repo` and a unique `key` (docs/data-format.md).
@@ -8,6 +9,7 @@
 
 import { prepareRepo } from './repo-target.js';
 import { createGroupContext } from './group-context.js';
+import { runProfile } from './group-profile.js';
 import { createIdentities } from './identities.js';
 import { runSections } from '../analyzers/index.js';
 import { defaultSections, repoSectionsFor, sectionInfo } from '../../site/js/shared/sections.js';
@@ -76,7 +78,7 @@ export function memberSections(config, part) {
 }
 
 /**
- * Runs the group-wide sections, then those of each member. With a single member, the sections that the group
+ * Runs the profile sections, the group-wide sections, then those of each member. With a single member, the sections that the group
  * already shows are not repeated for it.
  * @param {object} config - Normalized config.
  * @param {object} ctx - Group context.
@@ -84,9 +86,10 @@ export function memberSections(config, part) {
  * @returns {Promise<object[]>} Section entries for data.json.
  */
 export async function runGroupSections(config, ctx, log) {
-  const ids = config.sections || defaultSections('group', null);
+  const { sections: profile, person } = await runProfile(config, ctx, log);
+  const ids = (config.sections || defaultSections('group', null)).filter((id) => !person || id !== 'contributors'); // their own work is on the Profile page
   log(`Sections: ${ids.join(', ')}`);
-  const out = await runSections(ids, ctx, null, log);
+  const out = [...profile, ...await runSections(ids, ctx, null, log)];
   const alone = ctx.parts.length === 1;
   for (const part of ctx.parts) {
     const own = memberSections(config, part).filter((id) => !alone || sectionInfo(id).group === 'per-repo');

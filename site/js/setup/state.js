@@ -4,7 +4,7 @@
  */
 
 import { buildConfig, DEFAULT_LIMITS } from '../shared/config.js';
-import { repoSectionsFor, SECTION_IDS, sectionsFor } from '../shared/sections.js';
+import { profileSectionsFor, repoSectionsFor, SECTION_IDS, sectionInfo, sectionsFor } from '../shared/sections.js';
 import { DEFAULT_SETTINGS } from '../shared/settings.js';
 import { mergeRepoSections, savedFor } from './current.js';
 import { MAX_PROBED } from './probe.js';
@@ -33,13 +33,13 @@ export function createState(data, timezone) {
  *   `target` (parsed links), `account` (accountFacts(), for a profile), `own` (its repositories, once read), `scope` ('pick', 'group' or 'profile' for an
  *   account, 'list' for repository links, 'repo' for one), `repos` (rows to tick), `ticked` (Set of names),
  *   `top` (most active repositories to take), `estimated`, `notice`, `detections` (Map: repository -> {detection},
- *   {error} or {loading}), `chosen` (Map: repository -> section ids), `sections` (general ones, null: recommended)
- *   and `detection` (single repository).
+ *   {error} or {loading}), `chosen` (Map: repository -> section ids), `sections` (general ones, null: recommended),
+ *   `profile` (those of the Profile page, null: all) and `detection` (single repository).
  */
 export function resetTarget(state) {
   return Object.assign(state, {
     target: null, account: null, own: null, scope: null, repos: [], ticked: new Set(), top: { count: DEFAULT_PICKS, days: DEFAULT_SPAN },
-    estimated: false, notice: '', detections: new Map(), chosen: new Map(), sections: null, detection: null,
+    estimated: false, notice: '', detections: new Map(), chosen: new Map(), sections: null, profile: null, detection: null,
   });
 }
 
@@ -108,7 +108,20 @@ export function currentConfig(state) {
 export function generalSections(state) {
   const kind = { repo: 'repo', profile: 'user' }[state.scope] || 'group';
   const ids = state.sections ?? currentConfig(state)?.sections;
-  return sectionsFor(kind, state.detection).map((s) => ({ ...s, on: ids ? ids.includes(s.id) : s.isRecommended }));
+  const person = state.account?.type === 'User'; // their own work replaces the list of contributors
+  return sectionsFor(kind, state.detection).filter((s) => !person || s.id !== 'contributors').map((s) => ({ ...s, on: ids ? ids.includes(s.id) : s.isRecommended }));
+}
+
+/**
+ * Sections of the Profile page, with their state.
+ * @param {object} state - Page state.
+ * @returns {object[]} Sections of the catalog with `on`; none when the dashboard is not a group made from an account.
+ */
+export function profileSections(state) {
+  if (!state.account || state.scope === 'profile') return [];
+  const offered = profileSectionsFor(state.account.type);
+  const ids = state.profile ?? currentConfig(state)?.profileSections ?? offered;
+  return offered.map((id) => ({ ...sectionInfo(id), on: ids.includes(id) }));
 }
 
 const recommendedFor = (detection) => repoSectionsFor(detection).filter((s) => s.isRecommended).map((s) => s.id);
@@ -140,9 +153,11 @@ export function chosenConfig(state) {
   const inOrder = (ids) => SECTION_IDS.filter((id) => ids.includes(id));
   const shown = sectionRows(state).filter((r) => r.status === 'ready').map((r) => ({ repo: r.repo, picked: inOrder(r.chosen), recommended: r.recommended }));
   const { type, detectedType } = state.detection || {};
+  const profile = profileSections(state);
   return buildConfig({
     target, projectType: type !== detectedType ? type : null, sections: generalSections(state).filter((s) => s.on).map((s) => s.id),
     repoSections: target.kind === 'group' ? mergeRepoSections(currentConfig(state)?.repoSections, shown, target) : {},
+    profileSections: profile.every((s) => s.on) ? undefined : profile.filter((s) => s.on).map((s) => s.id),
     settings: chosenSettings(state), limits: state.saved?.limits,
   });
 }

@@ -43,11 +43,12 @@ export function createIdentities() {
   /**
    * Records (or completes) a person.
    * @param {string} login - Identifier (GitHub login, or git name for unlinked authors).
-   * @param {{name?: string, avatar?: string | null, linked?: boolean}} [info] - Extra information.
+   * @param {{name?: string, avatar?: string | null, linked?: boolean, bot?: boolean}} [info] - Extra information.
    * @returns {string} The login.
    */
-  function person(login, { name, avatar = null, linked = false } = {}) {
+  function person(login, { name, avatar = null, linked = false, bot = false } = {}) {
     const p = people[login] || (people[login] = { login, name: name || login, avatar: null, url: null, bot: isBot(login) });
+    if (bot || name?.endsWith('[bot]')) p.bot = true; // the account of an app can have another name, such as Copilot
     if (avatar && !p.avatar) p.avatar = avatar;
     if (linked && !p.url) p.url = `https://github.com/${login}`;
     if (name && p.name === login) p.name = name;
@@ -66,7 +67,7 @@ export function createIdentities() {
       if (!user?.login || !gitAuthor) continue;
       byEmail.set(gitAuthor.email.toLowerCase(), user.login);
       if (!byName.has(nameKey(gitAuthor.name))) byName.set(nameKey(gitAuthor.name), user.login);
-      person(user.login, { name: gitAuthor.name, avatar: user.avatar_url, linked: true });
+      person(user.login, { name: gitAuthor.name, avatar: user.avatar_url, linked: true, bot: user.type === 'Bot' });
     }
   }
 
@@ -110,11 +111,11 @@ export function createIdentities() {
 
   /**
    * Records a GitHub user seen in an API object (PR author, issue author…).
-   * @param {{login: string, avatar_url?: string} | null} user - API user object.
+   * @param {{login: string, avatar_url?: string, type?: string} | null} user - API user object.
    * @returns {string | null} The login, or null for deleted accounts.
    */
   function fromApiUser(user) {
-    return user?.login ? person(user.login, { avatar: user.avatar_url, linked: true }) : null;
+    return user?.login ? person(user.login, { avatar: user.avatar_url, linked: true, bot: user.type === 'Bot' }) : null;
   }
 
   return { learn, learnGit, loginOf, resolve, fromApiUser, people, person, teachers: [] };

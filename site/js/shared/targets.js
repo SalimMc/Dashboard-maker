@@ -88,6 +88,14 @@ export function normalizeGroup(raw) {
 export const isGroupCandidate = (repo) => !repo.fork && !repo.archived && repo.size > 0;
 
 /**
+ * Account a dashboard is about.
+ * @param {object} target - Target.
+ * @param {{account?: string | null}} [settings] - Settings (`account`: the profile a list of repositories was picked from).
+ * @returns {string | null} Login, or null when the dashboard is not about an account.
+ */
+export const accountOf = (target, settings) => target.login || target.org || (target.kind === 'group' && settings?.account) || null;
+
+/**
  * Short human label of a target, used in titles.
  * @param {{kind: string, repo?: string, login?: string, org?: string, repos?: string[]}} target - A valid target.
  * @returns {string} "owner/name" (also for a group of one), "@login", "@org repositories" or "N repositories".

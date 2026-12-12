@@ -4,6 +4,7 @@
  * interface already translated (i18n.js).
  */
 
+import { foldRest } from './fold.js';
 import { $$, baseName, esc, fmtNum } from './format.js';
 import { t } from './i18n.js';
 
@@ -150,15 +151,15 @@ export function onSwitch(el, name, onChoice) {
 }
 
 /**
- * Horizontal bars, each a share of the biggest value.
+ * Horizontal bars, each a share of the biggest value; a long list is folded.
  * @param {{name: string, value: number, text?: string}[]} rows - Bars, in display order.
  * @returns {string} HTML.
  */
 export function barList(rows) {
   if (!rows.length) return `<div class="empty">${esc(t('Nothing yet.'))}</div>`;
   const max = Math.max(...rows.map((r) => r.value), 1);
-  return `<div class="bar-list">${rows.map((r) => `<div class="row"><span class="mono" dir="auto">${esc(r.name)}</span>
-    <div class="track"><div class="fill" style="width:${(r.value / max) * 100}%"></div></div><span class="muted small">${esc(r.text ?? fmtNum(r.value))}</span></div>`).join('')}</div>`;
+  return foldRest(rows, (part) => `<div class="bar-list">${part.map((r) => `<div class="row"><span class="mono" dir="auto">${esc(r.name)}</span>
+    <div class="track"><div class="fill" style="width:${(r.value / max) * 100}%"></div></div><span class="muted small">${esc(r.text ?? fmtNum(r.value))}</span></div>`).join('')}</div>`);
 }
 
 /**

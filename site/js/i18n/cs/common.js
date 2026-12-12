@@ -38,4 +38,10 @@ export default {
   'Commits per month': 'Commity po měsících',
   'Toggle theme': 'Přepnout motiv',
   '{language} project': 'Projekt {language}',
+  '{n} more': 'Dalších {n}',
+  'All repositories': 'Všechny repozitáře',
+  'Work in the repositories': 'Práce v repozitářích',
+  'Per week': 'Po týdnech',
+  'Per month': 'Po měsících',
+  'Per day': 'Po dnech',
 };

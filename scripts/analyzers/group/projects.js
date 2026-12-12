@@ -11,8 +11,9 @@
  *       commits, pull requests merged, lines added and deleted) }
  */
 
+import { periodValues } from '../../lib/period-values.js';
 import { sourceLines } from '../../lib/sources.js';
-import { periodSeries, unix } from '../../lib/time.js';
+import { periodSeries } from '../../lib/time.js';
 
 /**
  * Summary of one member.
@@ -45,16 +46,9 @@ export async function analyze(ctx) {
   for (const part of ctx.parts) rows.push(await memberSummary(ctx, part));
   const all = await ctx.commits();
   const range = all.length ? { from: all[all.length - 1].time, to: all[0].time } : {};
-  const perRepo = await Promise.all(ctx.parts.map(async (p) => {
-    const commits = await p.ctx.commits();
-    const own = commits.filter((c) => !c.merge);
-    const merged = (await p.ctx.pulls()).filter((x) => x.merged_at).map((x) => ({ t: unix(x.merged_at) }));
-    const values = (items) => periodSeries(items, range, ctx.period).map((x) => x.v);
-    return {
-      repo: p.repo, commits: values(commits.map((c) => ({ t: c.time }))), merged: values(merged),
-      added: values(own.map((c) => ({ t: c.time, v: c.add }))), deleted: values(own.map((c) => ({ t: c.time, v: c.del }))),
-    };
-  }));
+  const perRepo = await Promise.all(ctx.parts.map(async (p) => ({
+    repo: p.repo, ...periodValues({ commits: await p.ctx.commits(), pulls: await p.ctx.pulls() }, range, ctx.period),
+  })));
   const sum = (key) => rows.reduce((n, r) => n + r[key], 0);
   return {
     repos: rows.sort((a, b) => b.commits - a.commits).map(({ logins, ...row }) => row),

@@ -6,6 +6,7 @@
 import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fmtDateTime, fmtHour, periodLabels, perPeriod, setDateStyle, weekdayOrder } from '../site/js/core/dates.js';
+import { foldRest, LISTED } from '../site/js/core/fold.js';
 import { defaultTitle, LOGO, pictureOf } from '../site/js/core/identity.js';
 import { untilNextCheck, updateFor } from '../site/js/dashboard/live.js';
 import { BY_REPO, repoNav, resolveHash, sameSection, tabLinks } from '../site/js/dashboard/tabs.js';
@@ -98,6 +99,12 @@ test('the sections of each repository are gathered in one tab', () => {
   const nav = repoNav(sections, aActivity);
   assert.match(nav, /pick-pill on" href="#activity--o--a"/);
   assert.match(nav, /href="#overview--o--b"/);
+});
+
+test('a long list shows its first items and folds the others', () => {
+  const html = (n) => foldRest(Array.from({ length: n }, (_, i) => i), (part, from) => `[${from}:${part.length}]`);
+  assert.equal(html(LISTED), `[0:${LISTED}]`);
+  assert.match(html(LISTED + 3), /^\[0:12\]<details class="rest"><summary>3 more<\/summary>\[12:3\]<\/details>$/);
 });
 
 test('an open page checks every hour at five past, and only changes with new data', () => {

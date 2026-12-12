@@ -114,13 +114,13 @@ export function createRepoContext({ config, dir, gh, repoInfo, repo = config.tar
 }
 
 /**
- * Creates the context of a user (profile) target.
+ * Creates the context of a user (profile) target, or of the account a group was made from.
  * @param {{config: object, gh: object, user: object}} options - Normalized config, GitHub client and the
  *   already fetched GET /users/{login} response.
  * @returns {object} The context.
  */
 export function createUserContext({ config, gh, user }) {
-  const login = config.target.login;
+  const { login } = user;
   const repos = once(async () => {
     const all = await gh.rest(`/users/${login}/repos?type=owner&sort=pushed&per_page=100`, { all: true, maxItems: config.limits.repos });
     return all.map((r) => ({

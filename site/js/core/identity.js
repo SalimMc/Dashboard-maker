@@ -5,20 +5,12 @@
  */
 
 import { PROJECT_TYPES } from '../shared/project-types.js';
-import { targetLabel } from '../shared/targets.js';
+import { accountOf, targetLabel } from '../shared/targets.js';
 import { $ } from './format.js';
 import { count, t } from './i18n.js';
 
 /** Generic logo, next to the pages. */
 export const LOGO = 'logo.svg';
-
-/**
- * Account a dashboard is about.
- * @param {object} target - Target.
- * @param {{account?: string | null}} [settings] - Settings (`account`: the profile a list of repositories was picked from).
- * @returns {string | null} Login, or null when the dashboard is not about an account.
- */
-export const accountOf = (target, settings) => target.login || target.org || (target.kind === 'group' && settings?.account) || null;
 
 /**
  * Picture of a dashboard.

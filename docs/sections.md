@@ -14,6 +14,8 @@ Common rules:
   ([decision 21](decisions.md)).
 - **Charts count per week or per month** (`settings.period`), in UTC. A week starts on `settings.weekStart` (Monday by
   default). "Per week" below means the chosen period.
+- **Long lists are folded** after 12 items (`foldRest()` in `site/js/core/fold.js`).
+- **In a group, lists can be filtered by repository**: Activity, Pull requests (board), Issues (per person) and Code.
 
 ## Repository sections
 
@@ -22,9 +24,9 @@ Common rules:
 | **Overview** | description, topics, license, stars, totals, languages by bytes, detected type with its reasons, frameworks and traits | `GET /repos`, `/languages`, git log |
 | **Contributors** | per person: commits, lines added/deleted, PRs opened and merged, issues opened, first and last commit; one card per person (commits, merged and open PRs, issues solved, lines), comparison between people, and commits, merged PRs or lines per week of the 8 most active ones | git log, pull requests, issues |
 | **Activity** | one page per week, with arrows to go back: commits, lines, PRs merged and opened, issues closed, new screens, who worked and where; **Copy as Markdown**; then, since the beginning: commits and lines per week, weekday × hour heatmap in `settings.timezone`, active days, busiest day, 15 latest commits | git log, pull requests, issues |
-| **Pull requests** | open / draft / merged / closed counts, median time to merge, opened and merged per week, open PRs, top mergers; then the **board**, see below | `GET /pulls`, GraphQL |
-| **Issues** | open / completed / not planned, median time to close, opened and closed per week, labels, open issues; per person: issues assigned now and closed this week | `GET /issues` |
-| **Code** | source files and lines, share of test code, lines per language and per folder (per repository in a group), biggest files, **hotspots** | clone, git log |
+| **Pull requests** | open / draft / merged / closed counts, median time to merge, opened and merged per week or per day, open PRs, top mergers; then the **board**, see below | `GET /pulls`, GraphQL |
+| **Issues** | open / completed / not planned, median time to close, opened and closed per week or per day, labels, open issues; per person: issues assigned now and closed this week | `GET /issues` |
+| **Code** | source files and lines, share of test code, lines per language and per folder (per repository in a group, where a filter shows everything for one repository), biggest files, **hotspots** | clone, git log |
 | **Screens** | screen + ViewModel units grouped by feature, with creator, size, commits and tests | clone, git log |
 | **Routes & API** | pages and API routes from file-based routing, endpoints declared in code | clone |
 | **Data model** | database technologies, entities with fields, Firestore collections, migrations over time | clone, git log |
@@ -37,6 +39,7 @@ Score out of 100 = 45% recent activity + 30% files using it + 25% size, each cri
 production files ([decision 18](decisions.md), `scripts/lib/hotspots.js`). The activity of a file is the sum over its commits
 of `log2(1 + lines changed) × 0.5 ^ (age in days / 30)`. Each row also gives the authors, by lines added: "bus factor 1"
 means that one person wrote almost all of it. Tests are hidden by default and scored on the scale of the production files.
+The first 15 files are shown, the others (2000 at most) on request.
 
 ### Pull request board
 
@@ -80,9 +83,16 @@ A group dashboard (several repositories, or every repository of a person or orga
 
 | Section | Shows | Sources |
 |---|---|---|
+| **Profile** | first tab of a group made from an account: the [profile sections](#profile-sections) of the person or organization, and for a person their **work in the repositories**, see below | the account, every member |
 | **Projects** | totals; one row per repository with its detected type, language, commits, people, open PRs and issues, lines and last commit; commits, merged PRs or lines added and deleted per week, stacked by repository; repositories that could not be analyzed and why | each member |
 | **Contributors, Activity, Pull requests, Issues, Code, Trends** | the repository sections above, computed on all members together | every member merged |
 | **By repository** | one page per repository, with its own sub-pages: Overview, Contributors, Activity, Pull requests, Issues, Code, and Screens, Routes & API, Data model, Game content or Notebooks when it has some | that member only |
+
+**The dashboard of a person is about them**: on the Profile tab, *Work in the repositories* shows their commits (and share of
+the commits of everybody), lines, PRs merged, issues solved, median time to merge, active days, longest streak, activity per
+week and repository, languages written, weekday × hour heatmap, latest commits and pull requests
+(`scripts/analyzers/user/work.js`). It replaces the group-wide Contributors tab. The other tabs and the page of each
+repository still show the whole team. The dashboard of an organization keeps its Contributors tab.
 
 Which sub-pages a repository has is set by `repoSections` ([configuration.md](configuration.md#keys)), by default the
 ones recommended for its type. Switching to another repository keeps the same sub-page open. When a group has a single

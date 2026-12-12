@@ -10,7 +10,7 @@ import { periodGrid } from './trends.js';
 /** Most recent merged pull requests and solved issues listed one by one; older periods only have their numbers. */
 export const MAX_LISTED = 1500;
 
-const TOP_PEOPLE = 10;
+const TOP_PEOPLE = 50;
 
 /**
  * Adds an amount to a counter.

@@ -45,6 +45,7 @@ npm test
 | `tests/picking.test.js`, `tests/reconfigure.test.js` | order of the repositories to pick; current config kept when reconfiguring |
 | `tests/group.test.js` | group targets, merged context, pages of each member |
 | `tests/facts.test.js` | facts the build gives to the setup page, memory of the page, request limit |
+| `tests/profile.test.js` | Profile tab of a group, work of a person |
 | `tests/insights.test.js` | uses of a file, hotspots, review effort |
 | `tests/board.test.js` | pull request board; one test asks the real GitHub API when `GITHUB_TOKEN` is set |
 | `tests/periods.test.js` | weeks of the Activity section, its Markdown copy, daily series, people merged |

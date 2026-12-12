@@ -38,4 +38,10 @@ export default {
   'Commits per month': 'Commits por mes',
   'Toggle theme': 'Cambiar de tema',
   '{language} project': 'Proyecto {language}',
+  '{n} more': '{n} más',
+  'All repositories': 'Todos los repositorios',
+  'Work in the repositories': 'Trabajo en los repositorios',
+  'Per week': 'Por semana',
+  'Per month': 'Por mes',
+  'Per day': 'Por día',
 };

@@ -1,7 +1,8 @@
 /**
  * @file Navigation of the dashboard: which tabs exist and which one a URL hash opens. Pure functions.
  *
- * Group-wide sections are tabs. The sections of one repository (entries with a `repo`) are gathered in the last
+ * Group-wide sections are tabs. The sections about the account of a group (entries with `tab: 'profile'`) are one page,
+ * "Profile". The sections of one repository (entries with a `repo`) are gathered in the last
  * tab, "By repository": pick a repository, then one of its sub-pages. A hash names a section (#code,
  * #code--owner--name) or the whole tab (#by-repository).
  */
@@ -12,6 +13,14 @@ import { sectionInfo } from '../shared/sections.js';
 
 /** Hash and id of the "By repository" tab. */
 export const BY_REPO = 'by-repository';
+
+/**
+ * Sections shown together on the page of a section.
+ * @param {object[]} sections - data.sections.
+ * @param {object} section - Open section.
+ * @returns {object[]} Those of the same `tab`, or the section alone.
+ */
+export const onPage = (sections, section) => (section.tab ? sections.filter((s) => s.tab === section.tab) : [section]);
 
 /**
  * Unique key of a section entry, used for its element and the URL hash.
@@ -27,9 +36,9 @@ export const keyOf = (section) => section.key || section.id;
  * @returns {{tab: string, section: object | undefined}} Open tab and its section; the first tab by default.
  */
 export function resolveHash(sections, hash) {
-  const section = hash === BY_REPO ? sections.find((s) => s.repo) : sections.find((s) => keyOf(s) === hash);
+  const section = hash === BY_REPO ? sections.find((s) => s.repo) : sections.find((s) => keyOf(s) === hash || s.tab === hash);
   const current = section || sections.find((s) => !s.repo) || sections[0];
-  return { tab: current?.repo ? BY_REPO : current && keyOf(current), section: current };
+  return { tab: current?.repo ? BY_REPO : current && (current.tab || keyOf(current)), section: current };
 }
 
 /**
@@ -48,7 +57,7 @@ export const sameSection = (sections, repo, id) => sections.find((s) => s.repo =
  * @returns {string} HTML.
  */
 export function tabLinks(sections, tab) {
-  const tabs = sections.filter((s) => !s.repo).map((s) => [keyOf(s), t(s.title)]);
+  const tabs = sections.filter((s) => !s.repo && onPage(sections, s)[0] === s).map((s) => (s.tab ? [s.tab, t('Profile')] : [keyOf(s), t(s.title)]));
   if (sections.some((s) => s.repo)) tabs.push([BY_REPO, t('By repository')]);
   return tabs.map(([key, title]) => `<a href="#${esc(key)}"${key === tab ? ' class="on"' : ''}>${esc(title)}</a>`).join('');
 }

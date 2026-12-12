@@ -5,12 +5,14 @@
  *   { counts: { open, closed, completed, notPlanned }, medianDaysToClose: number | null,
  *     weeks: [YYYY-MM-DD], opened: [number], closed: [number],
  *     labels: [{ name, color, open, total }] (10 most used),
+ *     daily: { days: [YYYY-MM-DD], opened, closed } (one number per day, the last year at most),
  *     open: [{ n, title, login, assignees: [login], labels: [{ name, color }], created, repo? }] (newest first, 50 max),
  *     since: unix (start of the current period),
  *     people: [{ login, assigned: [compactIssue], solved: [compactIssue] }] (most issues first; `solved` since `since`),
  *     unassigned: [compactIssue] (open issues nobody works on, oldest first, 50 max) }
  */
 
+import { dailyCounts } from '../../lib/daily.js';
 import { compactIssue, isSolved } from '../../lib/items.js';
 import { median, periodSeries, unix } from '../../lib/time.js';
 
@@ -61,12 +63,13 @@ export async function analyze(ctx) {
   const issues = await ctx.issues();
   const open = issues.filter((i) => i.state === 'open');
   const closed = issues.filter((i) => i.state === 'closed');
+  const now = Math.floor(Date.now() / 1000);
   const created = issues.map((i) => unix(i.created_at));
-  const range = created.length ? { from: Math.min(...created), to: Math.floor(Date.now() / 1000) } : {};
+  const range = created.length ? { from: Math.min(...created), to: now } : {};
   const opened = periodSeries(created.map((t) => ({ t })), range, ctx.period);
   const closedSeries = periodSeries(closed.map((i) => ({ t: unix(i.closed_at) })), range, ctx.period);
   const days = median(closed.map((i) => (unix(i.closed_at) - unix(i.created_at)) / 86400));
-  const since = ctx.period.start(Math.floor(Date.now() / 1000));
+  const since = ctx.period.start(now);
   return {
     counts: {
       open: open.length,
@@ -78,6 +81,7 @@ export async function analyze(ctx) {
     weeks: opened.map((p) => p.start),
     opened: opened.map((p) => p.v),
     closed: closedSeries.map((p) => p.v),
+    daily: dailyCounts({ opened: created, closed: closed.map((i) => unix(i.closed_at)) }, now),
     labels: labelCounts(issues).slice(0, 10),
     open: open.slice(0, LISTED).map((i) => ({
       n: i.number, title: i.title, login: i.login, created: i.created_at, repo: i.repo,

@@ -59,7 +59,8 @@ export default {
   'the ones ticked below, and only them': 'ceux cochés ci-dessous, et seulement eux',
   'All its repositories': 'Tous ses dépôts',
   'new ones join by themselves; untick those to leave out': 'les nouveaux s’ajoutent tout seuls ; décoche ceux à laisser de côté',
-  'The profile itself': 'Le profil lui-même',
+  'The profile only': 'Le profil seulement',
+  'One tab about {name}, next to the repositories.': 'Un onglet sur {name}, à côté des dépôts.',
   'repositories, languages and contributions, without reading the code': 'dépôts, langages et contributions, sans lire le code',
   'What to show': 'Quoi montrer',
   'about {n}': 'environ {n}',
@@ -101,4 +102,5 @@ export default {
   'Languages used across the repositories.': 'Langages utilisés dans les dépôts.',
   'Contribution calendar of the last year and totals per kind.': 'Calendrier des contributions de la dernière année et totaux par type.',
   'How stars, open issues, code size, contributors (or followers) evolve, rebuilt from history and saved at every build.': 'Évolution des étoiles, des issues ouvertes, de la taille du code et des contributeurs (ou abonnés), reconstruite depuis l’historique et gardée à chaque build.',
+  'Commits, lines, pull requests, issues, languages and rhythm of this person in the repositories of the dashboard.': 'Commits, lignes, pull requests, issues, langages et rythme de cette personne dans les dépôts du dashboard.',
 };

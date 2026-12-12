@@ -3,13 +3,12 @@
  * that can be folded, then the board (pull-board.js).
  */
 
-import { lineChart } from '../core/charts.js';
-import { periodLabels, perPeriod } from '../core/dates.js';
 import { ago, esc, fmtNum } from '../core/format.js';
 import { fold, wireFolds } from '../core/fold.js';
 import { count, t } from '../core/i18n.js';
 import { itemLink } from '../core/links.js';
-import { barList, card, chartBox, kpis, nameOf, person, pill, repoTag } from '../core/ui.js';
+import { drawPeriods, periodCard } from '../core/period-chart.js';
+import { barList, card, kpis, nameOf, person, pill, repoTag } from '../core/ui.js';
 import { boardHtml, wireBoard } from './pull-board.js';
 
 /**
@@ -34,13 +33,13 @@ export function render(el, data, page) {
   const open = data.open.map((p) => `<li>${itemLink(page, p)}${repoTag(p.repo)}${p.draft ? pill(t('draft')) : ''}${person(p.login, page.people)}<span class="muted small">${esc(ago(p.created))}</span></li>`).join('');
   el.innerHTML = `
     ${kpis([[t('Open'), counts.open, count(counts.draft, 'draft')], [t('Merged'), counts.merged], [t('Closed without merge'), counts.closedUnmerged], [t('Median time to merge'), fmtHours(data.medianHoursToMerge)]])}
-    ${fold('pulls-overview', t('Overview'), `${card(perPeriod('Opened and merged'), chartBox('prs-weekly'))}
+    ${fold('pulls-overview', t('Overview'), `${periodCard('pulls-opened', t('Opened and merged'))}
       <div class="grid2">
         ${card(t('Open pull requests'), `<ul class="list scroll">${open || `<li class="empty">${esc(t('No open pull request.'))}</li>`}</ul>`, fmtNum(counts.open))}
         ${card(t('Most merged'), barList(data.topMergers.map((m) => ({ name: nameOf(m.login, page.people), value: m.merged }))))}
       </div>`)}
     ${boardHtml(data.board, page)}`;
-  lineChart('prs-weekly', periodLabels(data.weeks), [{ label: t('Opened'), data: data.opened }, { label: t('Merged'), data: data.merged }]);
+  drawPeriods(el, 'pulls-opened', data, [{ label: t('Opened'), field: 'opened' }, { label: t('Merged'), field: 'merged' }]);
   wireFolds(el);
   wireBoard(el, data.board, page);
 }

@@ -5,7 +5,8 @@
 
 import { fmtDate, thisPeriod } from '../core/dates.js';
 import { $, $$, ago, esc, fmtNum } from '../core/format.js';
-import { fold } from '../core/fold.js';
+import { filterSelect, repoFilter } from '../core/filters.js';
+import { fold, foldRest } from '../core/fold.js';
 import { count, later, t } from '../core/i18n.js';
 import { itemLink } from '../core/links.js';
 import { avatar, label, lineChange, nameOf, person, pill, repoTag } from '../core/ui.js';
@@ -68,18 +69,17 @@ const isStale = (c, days) => !c.merged && Date.now() - Date.parse(c.updated) > d
  * @returns {string} HTML.
  */
 const peopleList = (title, rows, tone, page) => `<div><h3>${esc(title)} ${pill(fmtNum(rows.reduce((n, r) => n + r.pulls, 0)), tone)}</h3>
-  <ul class="list">${rows.map((r) => `<li>${person(r.login, page.people)}<span class="muted small grow">${esc(count(r.pulls, 'pull request'))}</span>${lineChange(r.add, r.del)}</li>`).join('') || `<li class="empty">${esc(t('Nobody yet.'))}</li>`}</ul></div>`;
+  ${rows.length ? foldRest(rows, (part) => `<ul class="list">${part.map((r) => `<li>${person(r.login, page.people)}<span class="muted small grow">${esc(count(r.pulls, 'pull request'))}</span>${lineChange(r.add, r.del)}</li>`).join('')}</ul>`) : `<p class="empty">${esc(t('Nobody yet.'))}</p>`}</div>`;
 
 /**
- * Options of a filter by person.
+ * Filter by person.
  * @param {string} id - Id of the selector.
  * @param {string} all - Text of the first option.
  * @param {string[]} logins - People.
  * @param {object} page - Page context.
  * @returns {string} HTML.
  */
-const peopleFilter = (id, all, logins, page) => `<select id="${id}" aria-label="${esc(all)}"><option value="">${esc(all)}</option>${[...new Set(logins)].filter(Boolean).sort()
-  .map((login) => `<option value="${esc(login)}">${esc(nameOf(login, page.people))}</option>`).join('')}</select>`;
+const peopleFilter = (id, all, logins, page) => filterSelect(id, all, [...new Set(logins)].filter(Boolean).sort().map((login) => [login, nameOf(login, page.people)]));
 
 /**
  * The board; wire it with wireBoard().
@@ -92,7 +92,8 @@ export function boardHtml(board, page) {
   return `${fold('pulls-done', thisPeriod('Reviewed and merged'), `<div class="grid2">${peopleList(thisPeriod('Reviewed'), board.reviewed, 'info', page)}
       ${peopleList(thisPeriod('Merged'), board.merged, 'ok', page)}</div>`, { note: since, card: true })}
     ${board.reviewsKnown ? '' : `<p class="muted small">${esc(t('Reviews and checks could not be read during this build: every open pull request is shown as waiting for a review.'))}</p>`}
-    <div class="toolbar">${peopleFilter('pull-author', t('All authors'), board.cards.map((c) => c.login), page)}
+    <div class="toolbar">${repoFilter('pull-repo', page)}
+      ${peopleFilter('pull-author', t('All authors'), board.cards.map((c) => c.login), page)}
       ${peopleFilter('pull-reviewer', t('All reviewers'), board.cards.flatMap((c) => c.reviewers.map((r) => r.login)), page)}
       <label class="check"><input type="checkbox" id="pull-stale"> ${esc(t('Stale only ({days} without activity)', { days: `> ${count(board.staleDays, 'day')}` }))}</label></div>
     <div class="kanban" id="pull-board"></div>`;
@@ -108,10 +109,11 @@ export function boardHtml(board, page) {
 export function wireBoard(el, board, page) {
   const columns = [['draft', t('Draft')], ['review', t('Needs review')], ['changes', t('Changes requested')],
     ['approved', t('Approved'), t('open, or merged since {date}', { date: fmtDate(board.since) })]];
+  const repo = $('#pull-repo', el); // only in a group
   const inputs = ['#pull-author', '#pull-reviewer', '#pull-stale'].map((id) => $(id, el));
   const draw = () => {
     const [author, reviewer, stale] = [inputs[0].value, inputs[1].value, inputs[2].checked];
-    const cards = board.cards.filter((c) => (!author || c.login === author) && (!reviewer || c.reviewers.some((r) => r.login === reviewer)) && (!stale || isStale(c, board.staleDays)));
+    const cards = board.cards.filter((c) => (!repo?.value || c.repo === repo.value) && (!author || c.login === author) && (!reviewer || c.reviewers.some((r) => r.login === reviewer)) && (!stale || isStale(c, board.staleDays)));
     $('#pull-board', el).innerHTML = columns.map(([id, title, note]) => {
       const own = cards.filter((c) => c.column === id);
       return `<section class="column"><div class="card-head"><h3>${esc(title)}</h3><span class="muted small">${fmtNum(own.length)}</span>${note ? `<span class="muted small note">${esc(note)}</span>` : ''}</div>

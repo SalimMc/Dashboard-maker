@@ -2,7 +2,8 @@
  * @file Parts of a page that can be folded. What each visitor folds is remembered in their browser.
  */
 
-import { $$, esc } from './format.js';
+import { $$, esc, fmtNum } from './format.js';
+import { t } from './i18n.js';
 
 const KEY = 'dashboard-folded';
 
@@ -29,6 +30,20 @@ function folded() {
  */
 export const fold = (name, title, body, { note = '', card = false } = {}) => `<details class="fold${card ? ' card' : ''}" data-fold="${esc(name)}"${folded().includes(name) ? '' : ' open'}>
   <summary><h3>${esc(title)}</h3>${note ? `<span class="muted small">${esc(note)}</span>` : ''}</summary><div class="stack">${body}</div></details>`;
+
+/** Items of a list shown at once: the others are folded. */
+export const LISTED = 12;
+
+/**
+ * The first items of a list, then the others under "8 more".
+ * @param {any[]} items - Items.
+ * @param {(part: any[], from: number) => string} html - HTML of consecutive items, the first one having the index `from`.
+ * @returns {string} HTML.
+ */
+export function foldRest(items, html) {
+  const rest = items.slice(LISTED);
+  return html(items.slice(0, LISTED), 0) + (rest.length ? `<details class="rest"><summary>${esc(t('{n} more', { n: fmtNum(rest.length) }))}</summary>${html(rest, LISTED)}</details>` : '');
+}
 
 /**
  * Remembers the parts that are folded and opened.

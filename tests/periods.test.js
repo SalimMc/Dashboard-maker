@@ -4,7 +4,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { dailySeries, MAX_DAYS, sumPerDay } from '../scripts/lib/daily.js';
+import { dailyCounts, dailySeries, MAX_DAYS, sumPerDay } from '../scripts/lib/daily.js';
 import { createIdentities } from '../scripts/lib/identities.js';
 import { compactIssue, isSolved } from '../scripts/lib/items.js';
 import { periodDetails } from '../scripts/lib/period-details.js';
@@ -51,6 +51,11 @@ test('daily series: one value per day, the last year at most', () => {
   assert.deepEqual(sumPerDay([], [{ t: 1 }]), []);
 });
 
+test('daily counts share one grid', () => {
+  const counts = dailyCounts({ opened: [at('2026-12-09T10:00:00Z')], closed: [at('2026-12-10T10:00:00Z')] }, NOW);
+  assert.deepEqual(counts, { days: ['2026-12-09', '2026-12-10', '2026-12-11'], opened: [1, 0, 0], closed: [0, 1, 0] });
+});
+
 test('Markdown: GitHub texts cannot break the table nor notify anybody', () => {
   assert.equal(mdText('a|b *c* [d]\n<e>'), 'a\\|b \\*c\\* \\[d\\] \\<e\\>');
   assert.doesNotMatch(mdText('hi @octocat'), /@octocat/);
@@ -72,6 +77,13 @@ test('identities: what one commit teaches serves for the others', () => {
   assert.equal(ids.resolve('sam', 'new@mail.com'), 'sam-gh');
   assert.equal(ids.resolve('Unknown', 'x@y.com'), 'Unknown');
   assert.deepEqual(Object.keys(ids.people), ['sam-gh', 'Unknown']);
+});
+
+test('identities: an app is a bot even when its account has another name', () => {
+  const ids = createIdentities();
+  ids.learn([{ author: { login: 'Copilot', avatar_url: 'x' }, commit: { author: { name: 'copilot-swe-agent[bot]', email: 'c@x.com' } } }]);
+  ids.resolve('copilot-swe-agent[bot]', 'c@x.com');
+  assert.ok(ids.people.Copilot.bot);
 });
 
 test('identities: the email of a machine is not a person', () => {

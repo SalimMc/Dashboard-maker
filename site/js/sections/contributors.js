@@ -5,13 +5,13 @@
 
 import { barChart, seriesColor } from '../core/charts.js';
 import { fmtDate } from '../core/dates.js';
+import { foldRest, LISTED } from '../core/fold.js';
 import { css, esc, fmtNum } from '../core/format.js';
 import { count, t } from '../core/i18n.js';
 import { drawMetrics, metricCard } from '../core/metric-chart.js';
 import { avatar, card, chartBox, controlCard, lineChange, nameOf, onSwitch, person, switcher, table } from '../core/ui.js';
 
-/** People with a card, and people in the comparisons: everyone is in the table. */
-const CARDS = 12;
+/** People in the comparisons: everyone has a card and is in the table. */
 const COMPARED = 10;
 
 /**
@@ -66,15 +66,15 @@ export function render(el, data, page) {
   ]);
   const metrics = [['commits', t('Commits')], ['prsMerged', t('PRs merged')], ['prsOpen', t('PRs open')], ['issuesSolved', t('Issues solved')]];
   el.innerHTML = `
-    <div class="person-cards">${data.people.slice(0, CARDS).map((p, i) => personCard(p, i, page.people)).join('')}</div>
+    <div>${foldRest(data.people, (part, from) => `<div class="person-cards">${part.map((p, i) => personCard(p, from + i, page.people)).join('')}</div>`)}</div>
     <div class="grid2">
       ${controlCard(t('Per contributor'), switcher('compare', metrics, 'commits'), chartBox('contributors-compare'))}
       ${card(t('Lines added / deleted'), chartBox('contributors-lines'), t('merge commits excluded'))}
     </div>
     ${metricCard('contributors-metrics')}
-    ${card(t('Everyone'), table([{ label: '#' }, { label: t('Person') }, { label: t('Commits'), num: true }, { label: t('Lines'), num: true },
+    <details class="fold card"${rows.length > LISTED ? '' : ' open'}><summary><h3>${esc(t('Everyone'))}</h3><span class="muted small">${esc(count(rows.length, 'person', 'people'))}</span></summary><div class="stack">${table([{ label: '#' }, { label: t('Person') }, { label: t('Commits'), num: true }, { label: t('Lines'), num: true },
     { label: t('PRs merged'), num: true }, { label: t('PRs opened'), num: true }, { label: t('Issues opened'), num: true }, { label: t('Issues solved'), num: true },
-    { label: t('First commit'), num: true }, { label: t('Last commit'), num: true }], rows), count(data.people.length, 'person', 'people'))}`;
+    { label: t('First commit'), num: true }, { label: t('Last commit'), num: true }], rows)}</div></details>`;
   drawComparisons(el, data.people, page.people);
   drawMetrics(el, 'contributors-metrics', data.weekly.weeks, data.weekly.series.map((s) => ({ ...s, label: nameOf(s.login, page.people) })), { lines: true });
 }
