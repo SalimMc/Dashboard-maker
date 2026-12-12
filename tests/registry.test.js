@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ANALYZERS } from '../scripts/analyzers/index.js';
 import { RENDERERS } from '../site/js/sections/index.js';
-import { defaultSections, SECTION_IDS, sectionsFor } from '../site/js/shared/sections.js';
+import { defaultSections, fitsTarget, SECTION_IDS, sectionInfo, sectionsFor } from '../site/js/shared/sections.js';
 import { PROJECT_TYPE_IDS, projectType } from '../site/js/shared/project-types.js';
 
 const noTraits = { database: [], mvvm: false, tests: false, ci: false, docker: false, notebooks: 0 };
@@ -37,10 +37,12 @@ test('project-specific sections follow the type and traits', () => {
   assert.ok(!defaultSections('repo', { type: 'library', traits: noTraits }).includes('screens'));
 });
 
-test('user targets get only user sections, all recommended', () => {
+test('user targets get user sections and the shared ones, all recommended', () => {
   const sections = sectionsFor('user', null);
-  assert.deepEqual(sections.map((s) => s.id), ['profile', 'repositories', 'languages', 'contributions']);
+  assert.deepEqual(sections.map((s) => s.id), ['profile', 'repositories', 'languages', 'contributions', 'trends']);
   assert.ok(sections.every((s) => s.isRecommended));
+  assert.ok(fitsTarget(sectionInfo('trends'), 'repo') && fitsTarget(sectionInfo('trends'), 'user'));
+  assert.ok(!fitsTarget(sectionInfo('profile'), 'repo'));
 });
 
 test('unknown project types fall back to "library"', () => {

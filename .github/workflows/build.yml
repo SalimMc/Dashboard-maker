@@ -4,11 +4,13 @@
 #   jobs:
 #     dashboard:
 #       uses: SalimMc/Dashboard-maker/.github/workflows/build.yml@v1
-# The caller must grant `contents: read`, `pages: write` and `id-token: write`, and have
-# Settings -> Pages -> Source = "GitHub Actions".
+# The caller must grant `contents: write` (read the config, keep history.json on its `data` branch),
+# `pages: write` and `id-token: write`, and have Settings -> Pages -> Source = "GitHub Actions".
+# With `contents: read` only, everything works except the history (a warning explains it).
 #
 # Steps: check out the caller's repository (only dashboard.config.json is used), check out this engine at
-# `engine-ref`, run scripts/build.js, then upload and deploy the result. The analyzed repository is cloned
+# `engine-ref`, load history.json from the caller's `data` branch, run scripts/build.js, push the updated
+# history.json back to `data`, then upload and deploy the result. The analyzed repository is cloned
 # and read by the build but never executed (docs/security.md).
 name: Build dashboard (reusable)
 
@@ -51,12 +53,45 @@ jobs:
         with:
           node-version: 24
 
+      # The token is sent per command (http.extraheader), never stored in .git/config.
+      - name: Load the history (data branch)
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          git init -q history
+          cd history
+          git remote add origin "https://github.com/$REPO.git"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          if git -c http.extraheader="$auth" fetch -q --depth 1 origin data 2>/dev/null; then
+            git checkout -q -B data FETCH_HEAD
+          else
+            git checkout -q --orphan data
+            echo "No data branch yet: this build starts the history."
+          fi
+
       - name: Build the dashboard
         env:
           GITHUB_TOKEN: ${{ github.token }} # created by GitHub for this run, read-only on other repositories
           CONFIG_PATH: host/${{ inputs.config-path }}
           HOST_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
-        run: node engine/scripts/build.js --out public --work .work
+        run: node engine/scripts/build.js --out public --work .work --history history/history.json
+
+      # Never forced: if the branch moved meanwhile, the push is refused and the next build retries.
+      - name: Save the history (data branch)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd history
+          [ -f history.json ] || { echo "No Trends section: no history to save."; exit 0; }
+          git add history.json
+          git diff --cached --quiet && { echo "History unchanged."; exit 0; }
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Dashboard snapshot $(date -u +%F)"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          if ! git -c http.extraheader="$auth" push -q origin HEAD:data; then
+            echo "::warning title=Dashboard history::Could not push history.json to the data branch. Set 'contents: write' in the permissions of your dashboard workflow (https://github.com/SalimMc/Dashboard-maker/blob/main/docs/workflows.md#history)."
+          fi
 
       - uses: actions/configure-pages@v5
 

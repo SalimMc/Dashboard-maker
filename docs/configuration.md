@@ -65,7 +65,7 @@ automatic `GITHUB_TOKEN`, which cannot see private repositories of other account
 
 | Target | Section ids |
 |---|---|
-| `repo` | `overview`, `contributors`, `activity`, `pull-requests`, `issues`, `code`, `screens`, `routes`, `data-model`, `game`, `notebooks` |
-| `user` | `profile`, `repositories`, `languages`, `contributions` |
+| `repo` | `overview`, `contributors`, `activity`, `pull-requests`, `issues`, `code`, `screens`, `routes`, `data-model`, `game`, `notebooks`, `trends` |
+| `user` | `profile`, `repositories`, `languages`, `contributions`, `trends` |
 
 A section of the wrong target kind is an error. What each one shows: [sections.md](sections.md).

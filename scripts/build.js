@@ -6,7 +6,7 @@
  *      - missing or blank   -> data.json says "not configured": the site shows the setup page.
  *      - invalid            -> same, with the error messages, so the person can fix the file.
  *      - valid              -> build the dashboard data (scripts/lib/dashboard.js).
- *   3. Write data.json.
+ *   3. Write data.json, and with --history the updated history.json (snapshots of the Trends section).
  * Errors are reported as GitHub Actions annotations (::error::) and on the published page; the job still
  * succeeds so that the page explaining the problem gets deployed.
  *
@@ -16,6 +16,7 @@
 import { parseArgs } from './lib/args.js';
 import { buildDashboard } from './lib/dashboard.js';
 import { copySite, engineVersion, readConfigFile, writeData } from './lib/output.js';
+import { readHistoryFile, writeHistoryFile } from './lib/snapshots.js';
 import { normalizeConfig } from '../site/js/shared/config.js';
 
 /**
@@ -49,7 +50,13 @@ async function main() {
     writeData(opts.out, { configured: false, engine, host, errors });
     return;
   }
-  const data = await buildDashboard(config, { token: opts.token, workDir: opts.work, host, engine, log: console.log });
+  const history = readHistoryFile(opts.history, config.target);
+  const data = await buildDashboard(config, { token: opts.token, workDir: opts.work, host, engine, history, log: console.log });
+  const trends = data.sections?.find((s) => s.id === 'trends' && s.data);
+  if (opts.history && trends) {
+    writeHistoryFile(opts.history, config.target, trends.data.snapshots);
+    console.log(`History: ${trends.data.snapshots.length} snapshots (${history.length} before this build)`);
+  }
   if (data.fatal) annotate(data.fatal);
   for (const s of data.sections || []) if (s.error) annotate(`Section "${s.id}" failed: ${s.error}`);
   console.log(`Wrote ${writeData(opts.out, data)}`);

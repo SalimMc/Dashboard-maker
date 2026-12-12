@@ -23,7 +23,8 @@ repositories, or export a token with no scope (`export GITHUB_TOKEN=…`). The t
 environment only, never from the command line.
 
 To preview the setup page, build without a config (`rm dashboard.config.json && npm run build`).
-Options of `scripts/build.js`: see the header of `scripts/lib/args.js`.
+Options of `scripts/build.js`: see the header of `scripts/lib/args.js`. To try the Trends history locally,
+add `-- --history .cache/history.json`: each run adds or replaces today's snapshot in that file.
 
 ## Tests
 
@@ -38,6 +39,7 @@ npm test
 | `tests/targets.test.js`, `tests/config.test.js` | target parsing, config validation, setup output |
 | `tests/detect.test.js` | detection on one fictional repository per type |
 | `tests/registry.test.js` | catalog, analyzers and renderers stay in sync; recommendations |
+| `tests/trends.test.js` | history file, rebuilt weekly series, change shown under the Trends KPIs |
 | `tests/lib.test.js` | git log parser, GitHub client (fake fetch), identities, time, histories, options |
 | `tests/parsers.test.js` | routes, endpoints, SQL, Prisma, ORM models, Firestore |
 | `tests/analyzers.test.js` | pure helpers of every analyzer |
@@ -59,8 +61,11 @@ They are enforced by `tests/quality.test.js` where a machine can check them:
 6. **Shared code is environment-free**: `site/js/shared/` uses neither the DOM nor Node built-ins.
 7. **Safe by default**: escape GitHub data in HTML, never execute analyzed code ([security.md](security.md)).
 8. **English** for code, comments and documentation.
+9. **Consistent look**: design tokens and shared building blocks only ([styling.md](styling.md)).
+10. **Review before committing**: re-read the whole diff for duplication, modularity, file length,
+    documentation and tests, as listed in [AGENTS.md](../AGENTS.md#rules).
 
-## Style
+## Code style
 
 Two-space indentation, single quotes, semicolons, trailing commas in multi-line literals, `const` by default,
 arrow functions for short callbacks. Names say what things are (`weeklySeries`, not `ws`).

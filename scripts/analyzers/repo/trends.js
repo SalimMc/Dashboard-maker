@@ -1,0 +1,103 @@
+/**
+ * @file Repository part of the "Trends" section (scripts/analyzers/trends.js): today's snapshot and the series
+ * rebuilt from the commits, pull requests, issues and star dates.
+ */
+
+import { isSourcePath, sourceLines } from './code.js';
+import { cumulativePerWeek, distinctPerWeek, linesPerWeek, openPerWeek, weekGrid } from '../../lib/trends.js';
+import { unix } from '../../lib/time.js';
+import { isTestPath } from '../../../site/js/shared/languages.js';
+
+/** Star dates are read only below this many stars (one API call per 100). */
+export const MAX_STAR_DATES = 1000;
+
+/** Snapshot metrics, in display order; `series` names the rebuilt series that already charts the metric. */
+export const METRICS = [
+  { key: 'stars', label: 'Stars', series: 'stars' }, { key: 'forks', label: 'Forks' }, { key: 'watchers', label: 'Watchers' },
+  { key: 'openPulls', label: 'Open pull requests', series: 'open' }, { key: 'openIssues', label: 'Open issues', series: 'open' },
+  { key: 'contributors', label: 'Contributors', series: 'contributors' }, { key: 'lines', label: 'Lines of code', series: 'code' },
+  { key: 'testLines', label: 'Lines of tests', series: 'code' }, { key: 'files', label: 'Source files' },
+];
+
+/**
+ * Contributors to count: commit authors that are not hidden (bots when settings.hideBots).
+ * @param {object} ctx - Repository context.
+ * @param {object[]} commits - Commits with `login`.
+ * @returns {{t: number, key: string}[]} One event per commit.
+ */
+const authorEvents = (ctx, commits) => commits.filter((c) => !ctx.hidden(c.login)).map((c) => ({ t: c.time, key: c.login }));
+
+/** Production source files. */
+const isCode = (p) => isSourcePath(p) && !isTestPath(p);
+
+/** Test source files. */
+const isTest = (p) => isSourcePath(p) && isTestPath(p);
+
+/**
+ * Today's lines of production code and of tests.
+ * @param {object} ctx - Repository context.
+ * @returns {{code: number, tests: number}} Line totals.
+ */
+function lineTotals(ctx) {
+  let code = 0;
+  let tests = 0;
+  for (const [p, n] of sourceLines(ctx)) if (isTest(p)) tests += n; else code += n;
+  return { code, tests };
+}
+
+/**
+ * Today's values of the snapshot metrics.
+ * @param {object} ctx - Repository context.
+ * @returns {Promise<Record<string, number>>} Metric key -> value.
+ */
+export async function snapshot(ctx) {
+  const [commits, pulls, issues] = await Promise.all([ctx.commits(), ctx.pulls(), ctx.issues()]);
+  const { code, tests } = lineTotals(ctx);
+  const info = ctx.repoInfo;
+  return {
+    stars: info.stargazers_count, forks: info.forks_count, watchers: info.subscribers_count ?? 0,
+    openPulls: pulls.filter((p) => p.state === 'open').length, openIssues: issues.filter((i) => i.state === 'open').length,
+    contributors: new Set(authorEvents(ctx, commits).map((e) => e.key)).size, lines: code, testLines: tests, files: sourceLines(ctx).size,
+  };
+}
+
+/**
+ * Dates at which the repository was starred, when there are few enough stars to read them all.
+ * @param {object} ctx - Repository context.
+ * @returns {Promise<number[] | null>} Unix seconds, or null when unavailable.
+ */
+async function starDates(ctx) {
+  const count = ctx.repoInfo.stargazers_count;
+  if (!count || count > MAX_STAR_DATES) return null;
+  const stars = await ctx.gh.rest(`/repos/${ctx.repo}/stargazers?per_page=100`,
+    { all: true, maxItems: MAX_STAR_DATES, accept: 'application/vnd.github.star+json' });
+  return stars.map((s) => unix(s.starred_at)).filter(Boolean);
+}
+
+/**
+ * Weekly series rebuilt from past events, from the first commit (or the creation of the repository) to now.
+ * @param {object} ctx - Repository context.
+ * @param {number} now - Unix seconds.
+ * @returns {Promise<{weeks: string[], series: object[]}>} Week labels and series (see trends.js).
+ */
+export async function series(ctx, now) {
+  const [commits, pulls, issues, stars] = await Promise.all([ctx.commits(), ctx.pulls(), ctx.issues(), starDates(ctx)]);
+  const first = commits.length ? commits[commits.length - 1].time : unix(ctx.repoInfo.created_at);
+  const weeks = weekGrid(Math.min(first, unix(ctx.repoInfo.created_at)), now);
+  const { code, tests } = lineTotals(ctx);
+  const out = [
+    { id: 'code', title: 'Lines of code', note: 'rebuilt from the commits', stacked: true, lines: [
+      { label: 'Production', data: linesPerWeek(commits, weeks, code, isCode) },
+      { label: 'Tests', data: linesPerWeek(commits, weeks, tests, isTest) },
+    ] },
+    { id: 'open', title: 'Open pull requests and issues', note: 'at the end of each week', stacked: false, lines: [
+      { label: 'Pull requests', data: openPerWeek(pulls, weeks) },
+      { label: 'Issues', data: openPerWeek(issues, weeks) },
+    ] },
+    { id: 'contributors', title: 'Contributors', note: 'people who had committed so far', stacked: false, lines: [
+      { label: 'Contributors', data: distinctPerWeek(authorEvents(ctx, commits), weeks) },
+    ] },
+  ];
+  if (stars) out.push({ id: 'stars', title: 'Stars', note: 'from the star dates', stacked: false, lines: [{ label: 'Stars', data: cumulativePerWeek(stars, weeks) }] });
+  return { weeks: weeks.map((w) => w.week), series: out };
+}

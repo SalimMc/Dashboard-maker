@@ -16,6 +16,7 @@ This folder documents how it works and why it is built this way.
 | [workflows.md](workflows.md) | Contributors | The reusable workflows, their inputs and permissions |
 | [data-format.md](data-format.md) | Contributors | The `data.json` contract between the build and the site |
 | [analyzers.md](analyzers.md) | Contributors | How to add or change a section |
+| [styling.md](styling.md) | Contributors | Design tokens, building blocks and how to change the look |
 | [development.md](development.md) | Contributors | Local setup, tests, code rules |
 | [versioning.md](versioning.md) | Maintainers | Engine versions, the `v1` tag and releases |
 | [security.md](security.md) | Everyone | Threat model and the rules that keep it safe |

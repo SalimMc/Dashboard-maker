@@ -11,7 +11,7 @@
 /**
  * @typedef {object} SectionInfo
  * @property {string} id - Stable identifier, written in dashboard.config.json.
- * @property {'repo'|'user'} target - Kind of target the section works on.
+ * @property {'repo'|'user'|'any'} target - Kind of target the section works on ('any': both).
  * @property {string} title - Tab title.
  * @property {string} description - What the section shows, for the setup page.
  * @property {(detection: object) => boolean} recommended - Whether to tick it by default for this detection.
@@ -38,6 +38,7 @@ export const SECTIONS = [
   { id: 'repositories', target: 'user', title: 'Repositories', description: 'Most starred and most recently pushed repositories.', recommended: always },
   { id: 'languages', target: 'user', title: 'Languages', description: 'Languages used across the repositories.', recommended: always },
   { id: 'contributions', target: 'user', title: 'Contributions', description: 'Contribution calendar of the last year and totals per kind.', recommended: always },
+  { id: 'trends', target: 'any', title: 'Trends', description: 'How stars, open issues, code size, contributors (or followers) evolve, rebuilt from history and saved at every build.', recommended: always },
 ];
 
 /** Every section id, for validation. */
@@ -53,13 +54,23 @@ export function sectionInfo(id) {
 }
 
 /**
+ * Whether a section can be used for a kind of target.
+ * @param {SectionInfo} info - Section.
+ * @param {'repo'|'user'} kind - Target kind.
+ * @returns {boolean} True when the section is for that kind, or for both.
+ */
+export function fitsTarget(info, kind) {
+  return info.target === kind || info.target === 'any';
+}
+
+/**
  * Sections available for a target kind, each flagged as recommended or not for a detection.
  * @param {'repo'|'user'} kind - Target kind.
  * @param {object | null} detection - Result of detectProject(), or null for user targets.
  * @returns {(SectionInfo & {isRecommended: boolean})[]} Sections in display order.
  */
 export function sectionsFor(kind, detection) {
-  return SECTIONS.filter((s) => s.target === kind)
+  return SECTIONS.filter((s) => fitsTarget(s, kind))
     .map((s) => ({ ...s, isRecommended: kind === 'user' || !detection ? true : s.recommended(detection) }));
 }
 

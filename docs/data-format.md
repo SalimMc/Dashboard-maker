@@ -60,9 +60,25 @@ Each analyzer documents its output at the top of its file, under "Output":
 | overview, contributors, activity, pull-requests, issues, code | `scripts/analyzers/repo/<id>.js` |
 | screens, routes, data-model, game, notebooks | `scripts/analyzers/repo/<id>.js` |
 | profile, repositories, languages, contributions | `scripts/analyzers/user/<id>.js` |
+| trends (both kinds) | `scripts/analyzers/trends.js`, with `repo/trends.js` and `user/trends.js` |
 
 Conventions: timestamps are unix seconds unless the field holds an ISO string from the API (`created`,
 `pushed`…); weekly series are parallel arrays (`weeks[i]` is the Monday of `values[i]`).
+
+## History file
+
+`history.json`, on the `data` branch of the dashboard repository (see [workflows.md](workflows.md#history)),
+written by `scripts/lib/snapshots.js`:
+
+```json
+{ "version": 1, "target": { "kind": "repo", "repo": "owner/name" },
+  "snapshots": [{ "day": "2026-12-12", "stars": 4, "openIssues": 2, "lines": 18583 }] }
+```
+
+One snapshot per day, sorted, at most 1500. Metric keys are listed in `METRICS` of
+`scripts/analyzers/repo/trends.js` and `scripts/analyzers/user/trends.js`. New keys may be added in v1;
+missing keys in old snapshots are simply not drawn. A file whose `target` differs from the config is ignored
+(and replaced), so retargeting a dashboard starts a new history.
 
 ## Compatibility
 

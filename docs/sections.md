@@ -63,6 +63,20 @@ Prisma models, SQL `CREATE TABLE`, Django and SQLAlchemy models, Room and JPA `@
 models. Firestore collections are counted from `collection("name")` calls, including names passed through
 upper-case string constants (`collection(USERS)` with `const val USERS = "users"`).
 
+## Trends (repositories and profiles)
+
+| Part | Shows | Sources |
+|---|---|---|
+| **KPIs** | today's value of each metric, with its change over about 30 days | daily snapshots |
+| **Rebuilt series** (repository) | lines of production code and tests per week, open pull requests and issues, contributors so far, stars (up to 1000) | commits, pull requests, issues, star dates |
+| **Rebuilt series** (profile) | repositories created so far, own and forks | `/users/{login}/repos` |
+| **Snapshot charts** | one chart per metric that changed (watchers, followers…) | `history.json` ([workflows.md](workflows.md#history)) |
+
+Rebuilt series are complete from the first build. Lines are rebuilt **backwards** from today's count, minus the
+net changes of later commits, so levels stay right even when `limits.commits` cuts the history (weeks before
+the cut are flat). Open pull requests and issues only count the `limits.pulls` / `limits.issues` most recent
+ones. Snapshot metrics start at the first build that includes the section.
+
 ## Profile sections
 
 | Section | Shows | Sources |

@@ -10,7 +10,7 @@
  * Only source files (known language, see shared/languages.js) under 1 MB are counted.
  */
 
-import { isTestPath, languageOf } from '../../../site/js/shared/languages.js';
+import { isIgnoredPath, isTestPath, languageOf } from '../../../site/js/shared/languages.js';
 
 const HALF_LIFE_DAYS = 30;
 
@@ -87,18 +87,44 @@ function addTo(map, key, field, lines) {
   e.lines += lines;
 }
 
+const lineCache = new WeakMap();
+
+/**
+ * Lines of every source file of the repository (known language, notebooks excluded, readable as text).
+ * Cached per context, as the Code and Trends sections both need it.
+ * @param {object} ctx - Repository context.
+ * @returns {Map<string, number>} Path -> lines.
+ */
+export function sourceLines(ctx) {
+  if (lineCache.has(ctx)) return lineCache.get(ctx);
+  const lines = new Map();
+  for (const p of ctx.ownFiles()) {
+    if (!isSourcePath(p)) continue;
+    const text = ctx.readText(p);
+    if (text != null) lines.set(p, countLines(text));
+  }
+  lineCache.set(ctx, lines);
+  return lines;
+}
+
+/**
+ * Whether a path is counted as source code by the Code and Trends sections.
+ * @param {string} path - Repository-relative path.
+ * @returns {boolean} True for the project's own files in a known language other than notebooks
+ *   (dependencies and build output excluded).
+ */
+export function isSourcePath(path) {
+  const language = languageOf(path);
+  return Boolean(language) && language !== 'Jupyter Notebook' && !isIgnoredPath(path);
+}
+
 /**
  * Builds the code section.
  * @param {object} ctx - Repository context.
  * @returns {Promise<object>} The section data described above.
  */
 export async function analyze(ctx) {
-  const sources = ctx.ownFiles().filter((p) => languageOf(p) && languageOf(p) !== 'Jupyter Notebook');
-  const lines = new Map();
-  for (const p of sources) {
-    const text = ctx.readText(p);
-    if (text != null) lines.set(p, countLines(text));
-  }
+  const lines = sourceLines(ctx);
   const languages = new Map();
   const folders = new Map();
   let testFiles = 0;

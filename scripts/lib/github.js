@@ -68,15 +68,17 @@ export function createGitHub({ token, fetchImpl = globalThis.fetch, retryDelayMs
   /**
    * GET a REST endpoint. With `all`, follows the pages until `maxItems` items were read.
    * @param {string} pathOrUrl - Path such as "/repos/o/r/pulls?state=all&per_page=100", or a full URL.
-   * @param {{all?: boolean, maxItems?: number}} [options] - Pagination options.
+   * @param {{all?: boolean, maxItems?: number, accept?: string}} [options] - Pagination options, and a media type
+   *   replacing the default Accept header (for example "application/vnd.github.star+json" for star dates).
    * @returns {Promise<any>} The JSON body, or the concatenated items of every page.
    */
-  async function rest(pathOrUrl, { all = false, maxItems = Infinity } = {}) {
+  async function rest(pathOrUrl, { all = false, maxItems = Infinity, accept } = {}) {
     let url = pathOrUrl.startsWith('http') ? pathOrUrl : API + pathOrUrl;
-    if (!all) return (await request(url)).json();
+    const init = accept ? { headers: { Accept: accept } } : {};
+    if (!all) return (await request(url, init)).json();
     const items = [];
     while (url && items.length < maxItems) {
-      const res = await request(url);
+      const res = await request(url, init);
       items.push(...(await res.json()));
       url = nextLink(res.headers.get('link'));
     }

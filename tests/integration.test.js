@@ -50,6 +50,7 @@ const fakeGh = {
     if (p.includes('/pulls')) return [{ number: 1, title: 'Home', state: 'closed', user: { login: 'bob' }, created_at: '2026-01-06T10:00:00Z', merged_at: '2026-01-06T12:00:00Z' }];
     if (p.includes('/issues')) return [{ number: 2, title: 'Bug', state: 'open', user: { login: 'ann' }, created_at: '2026-01-07T10:00:00Z', labels: [], assignees: [] }, { number: 1, pull_request: {} }];
     if (p.includes('/languages')) return { Kotlin: 120 };
+    if (p.includes('/stargazers')) return [{ starred_at: '2026-01-06T10:00:00Z' }, { starred_at: '2026-01-14T10:00:00Z' }];
     throw new Error(`unexpected ${p}`);
   },
 };
@@ -57,11 +58,12 @@ const fakeGh = {
 test('every repository section builds from a real clone', async () => {
   const dir = makeRepo();
   const { config } = normalizeConfig({ target: 'o/app', settings: { timezone: 'UTC' } });
-  const ctx = createRepoContext({ config, dir, gh: fakeGh, repoInfo: { stargazers_count: 2, forks_count: 0, default_branch: 'main', topics: [] } });
+  const ctx = createRepoContext({ config, dir, gh: fakeGh, repoInfo: { stargazers_count: 2, forks_count: 0, default_branch: 'main', topics: [], created_at: '2026-01-05T08:00:00Z' } });
+  ctx.history = [{ day: '2000-01-01', stars: 0 }];
   const detection = detectProject({ paths: ctx.files(), manifests: { 'app/build.gradle.kts': ctx.readText('app/build.gradle.kts') } });
   assert.equal(detection.type, 'android');
 
-  const ids = SECTIONS.filter((s) => s.target === 'repo').map((s) => s.id);
+  const ids = SECTIONS.filter((s) => s.target !== 'user').map((s) => s.id);
   const sections = Object.fromEntries((await runSections(ids, ctx, detection)).map((s) => [s.id, s]));
   for (const id of ids) assert.equal(sections[id].error, undefined, `${id}: ${sections[id].error}`);
 
@@ -75,6 +77,17 @@ test('every repository section builds from a real clone', async () => {
   assert.equal(screens.units[0].screen.commits, 2);
   assert.deepEqual(sections['data-model'].data.collections, [{ name: 'users', refs: 1, files: 1 }]);
   assert.equal(sections.code.data.testFiles, 1);
+
+  const trends = sections.trends.data;
+  assert.equal(trends.snapshots.length, 2);
+  assert.equal(trends.snapshots[0].day, '2000-01-01');
+  const today = trends.snapshots[1];
+  assert.deepEqual([today.stars, today.openIssues, today.contributors, today.testLines], [2, 1, 2, sections.code.data.testLines]);
+  assert.equal(today.lines + today.testLines, sections.code.data.lines);
+  const code = trends.series.find((s) => s.id === 'code');
+  assert.equal(code.lines[0].data.at(-1), today.lines);
+  assert.equal(trends.series.find((s) => s.id === 'stars').lines[0].data.at(-1), 2);
+  assert.equal(trends.series.find((s) => s.id === 'contributors').lines[0].data.at(-1), 2);
 });
 
 test('readText refuses paths outside the clone', () => {

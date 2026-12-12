@@ -71,7 +71,7 @@ function build(data) {
     $('#main').innerHTML = errorCard('The dashboard could not be built', data.fatal);
     return;
   }
-  const page = { target: data.target, settings: data.settings, detection: data.detection, people: data.people || {} };
+  const page = { target: data.target, host: data.host, settings: data.settings, detection: data.detection, people: data.people || {} };
   $('#tabs').innerHTML = data.sections.map((s) => `<a href="#${esc(s.id)}">${esc(s.title)}</a>`).join('');
   $('#main').innerHTML = data.sections.map((s) => `<section class="tab stack" id="tab-${esc(s.id)}" hidden></section>`).join('');
   window.addEventListener('hashchange', () => showTab(data, page));

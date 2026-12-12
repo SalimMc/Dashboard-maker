@@ -7,7 +7,7 @@
  */
 
 import { PROJECT_TYPE_IDS } from './project-types.js';
-import { sectionInfo } from './sections.js';
+import { fitsTarget, sectionInfo } from './sections.js';
 import { isRepoFullName, LOGIN_RE, parseTarget } from './targets.js';
 
 /** Name of the config file at the root of a dashboard repository. */
@@ -68,7 +68,7 @@ function readSections(raw, kind, errors) {
   for (const id of raw) {
     const info = sectionInfo(id);
     if (!info) errors.push(`Unknown section "${id}".`);
-    else if (kind && info.target !== kind) errors.push(`Section "${id}" is for ${info.target} targets, not ${kind} targets.`);
+    else if (kind && !fitsTarget(info, kind)) errors.push(`Section "${id}" is for ${info.target} targets, not ${kind} targets.`);
     else if (!ok.includes(id)) ok.push(id);
   }
   return ok;

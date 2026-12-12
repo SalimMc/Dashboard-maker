@@ -105,8 +105,8 @@ test('fileHistories finds creators, last authors and counts', () => {
 });
 
 test('parseArgs reads flags and environment fallbacks', () => {
-  const o = parseArgs(['--out', 'pub', '--host-repo', 'me/dash'], { GITHUB_TOKEN: 'x', CONFIG_PATH: 'host/c.json', GITHUB_REF_NAME: 'dev' });
-  assert.deepEqual(o, { config: 'host/c.json', out: 'pub', work: '.work', hostRepo: 'me/dash', hostBranch: 'dev', token: 'x' });
+  const o = parseArgs(['--out', 'pub', '--host-repo', 'me/dash', '--history', 'h/history.json'], { GITHUB_TOKEN: 'x', CONFIG_PATH: 'host/c.json', GITHUB_REF_NAME: 'dev' });
+  assert.deepEqual(o, { config: 'host/c.json', out: 'pub', work: '.work', hostRepo: 'me/dash', hostBranch: 'dev', history: 'h/history.json', token: 'x' });
   assert.throws(() => parseArgs(['--nope', '1'], {}), /Unknown option/);
   assert.throws(() => parseArgs(['--out'], {}), /Missing value/);
 });

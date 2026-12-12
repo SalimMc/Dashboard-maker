@@ -5,7 +5,7 @@
 - A dashboard is built by **its owner's** GitHub Actions, in **its owner's** repository, with the automatic
   `GITHUB_TOKEN` of that repository. The engine repository never builds anything for others.
 - The token can write only to the dashboard repository (and only with the permissions its workflows grant:
-  `contents: read`, `pages: write`, `id-token: write`, plus `actions: write` for the refresh loop). It can
+  `contents: write` for the history branch, `pages: write`, `id-token: write`, plus `actions: write` for the refresh loop). It can
   only *read* public data elsewhere.
 - No secret is ever needed or stored. Nothing is sent to any service other than GitHub.
 

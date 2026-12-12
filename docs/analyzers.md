@@ -58,10 +58,11 @@ Repository context (`createRepoContext`):
 | `pulls()`, `issues()` | `Promise<object[]>` | API objects with `login` (issues exclude pull requests) |
 | `people` | object | identities seen so far |
 | `hidden(login)` | boolean | true for bots when `hideBots` |
+| `history` | `object[]` | previous daily snapshots, for the Trends section (`scripts/lib/snapshots.js`); `[]` without `--history` |
 | `readText(path)`, `fileSize(path)` | | safe file access |
 
 User context (`createUserContext`): `login`, `user` (`GET /users/{login}`), `gh`, `settings`, `limits`,
-`repos()` (owned repositories, most recently pushed first).
+`repos()` (owned repositories, most recently pushed first), `history` (as above).
 
 ## The renderer
 
@@ -76,7 +77,7 @@ import { esc, fmtDate } from '../core/format.js';
  * Renders the section.
  * @param {HTMLElement} el - Section element.
  * @param {object} data - Section data.
- * @param {object} page - Page context: target, settings, detection, people.
+ * @param {object} page - Page context: target, host, settings, detection, people.
  * @returns {void}
  */
 export function render(el, data, page) {

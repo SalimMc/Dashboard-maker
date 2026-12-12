@@ -29,7 +29,7 @@ export function drawChart(id, config) {
   const text = css('--muted');
   const scales = config.type === 'doughnut' ? {} : {
     x: { stacked: config.stacked, grid: { color: grid }, ticks: { color: text, maxRotation: 0, autoSkip: true } },
-    y: { stacked: config.stacked, grid: { color: grid }, ticks: { color: text }, beginAtZero: true },
+    y: { stacked: config.stacked, grid: { color: grid }, ticks: { color: text, precision: 0 }, beginAtZero: true }, // values are counts
   };
   const chart = new window.Chart(canvas, {
     type: config.type,
@@ -47,6 +47,13 @@ export function drawChart(id, config) {
 }
 
 /**
+ * Options hiding the legend when there is a single series (the card title already names it).
+ * @param {object[]} series - Series of the chart.
+ * @returns {object} Chart.js options.
+ */
+const singleSeries = (series) => (series.length === 1 ? { plugins: { legend: { display: false } } } : {});
+
+/**
  * Line (or area) chart of several series sharing the same labels.
  * @param {string} id - Canvas id.
  * @param {string[]} labels - X labels.
@@ -58,6 +65,7 @@ export function lineChart(id, labels, series, { fill = false, stacked = false } 
   return drawChart(id, {
     type: 'line', stacked,
     data: { labels, datasets: series.map((s, i) => ({ ...s, borderColor: seriesColor(i), backgroundColor: `${seriesColor(i)}55`, fill, tension: 0.25, pointRadius: 0, borderWidth: 2 })) },
+    options: singleSeries(series),
   });
 }
 
@@ -73,7 +81,7 @@ export function barChart(id, labels, series, { horizontal = false, stacked = fal
   return drawChart(id, {
     type: 'bar', horizontal, stacked,
     data: { labels, datasets: series.map((s, i) => ({ ...s, backgroundColor: seriesColor(i), borderRadius: 4 })) },
-    options: series.length === 1 ? { plugins: { legend: { display: false } } } : {},
+    options: singleSeries(series),
   });
 }
 

@@ -90,3 +90,18 @@ date, and the code runs as written. Tests use `node:test`.
 
 **Why**: GitHub drops many scheduled runs and disables them after 60 days without commits. This loop was
 proven on the original FestivAR dashboard. A daily cron stays in the starter only to restart the loop.
+
+## 11. Trends: rebuild what can be rebuilt, snapshot the rest on a `data` branch
+
+**Decision**: series that past events determine (lines per week, open issues, contributors, stars) are
+recomputed at every build; the numbers GitHub does not date (followers, watchers…) are saved once a day in
+`history.json` on a `data` branch of the dashboard repository.
+
+**Why**: rebuilt charts are complete on day one and never drift; snapshots are the only way to follow the rest.
+A separate orphan branch keeps snapshot commits out of `main`, so they never trigger the build or clutter the
+history the owner reads, and its size stays tiny (one JSON file). Storing it in the dashboard repository keeps
+rule 1 (each dashboard owns everything about itself).
+
+**Rejected**: *committing to `main`* (a push per build would retrigger the build workflow and fill the log);
+*keeping history in the Pages artifact* (artifacts expire and cannot be read back reliably); *GitHub Actions
+cache* (evicted after 7 days without use).

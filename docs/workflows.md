@@ -13,7 +13,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 concurrency:
@@ -33,8 +33,9 @@ jobs:
 Jobs:
 
 1. **build**: check out the caller's repository into `host/` and the engine into `engine/` (both without
-   persisted credentials), set up Node 24, run `node engine/scripts/build.js --out public`, upload `public/`
-   as the Pages artifact.
+   persisted credentials), set up Node 24, load the history ([below](#history)), run
+   `node engine/scripts/build.js --out public --history history/history.json`, save the history, upload
+   `public/` as the Pages artifact.
 2. **deploy**: `actions/deploy-pages` into the `github-pages` environment.
 
 Why `engine-ref` exists: a called workflow cannot know which ref it was called with, so it cannot check out
@@ -45,11 +46,28 @@ Why `engine-ref` exists: a called workflow cannot know which ref it was called w
 
 | Permission | Why |
 |---|---|
-| `contents: read` | check out the caller's repository |
+| `contents: write` | check out the caller's repository; push `history.json` to its `data` branch (with `contents: read`, everything works except the history) |
 | `pages: write` | deploy to Pages |
 | `id-token: write` | required by `actions/deploy-pages` to prove the deployment's origin |
 
 The analyzed repository needs no permission at all: it is public and only read.
+
+### History
+
+The Trends section saves one snapshot per day (stars, open issues, lines of code, followers…) in
+`history.json` on a `data` branch **of the dashboard repository**, created by the first build. Nothing is
+written to the engine, to the starter or to the analyzed repository.
+
+- *Load*: `git fetch --depth 1 origin data` into `history/`, or an empty orphan `data` branch on the first build.
+- *Build*: `--history history/history.json` reads the previous snapshots and writes them back with today's
+  (the last build of a day replaces the earlier one). A file written for another target is ignored.
+- *Save*: commit as `github-actions[bot]` and push to `data`, only when the file changed. The push is never
+  forced; when it fails (missing `contents: write`, or a concurrent push) the build still deploys and shows a
+  warning, and the next build tries again.
+
+The token is passed per command with `http.extraheader`, never stored in `.git/config`. Pushes made with
+the automatic token start no workflow, so saving the history cannot loop. Without the Trends section, no
+branch is created. Format of the file: [data-format.md](data-format.md#history-file).
 
 ## `refresh.yml`: rebuild loop
 

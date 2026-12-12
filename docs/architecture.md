@@ -45,7 +45,9 @@ site. The engine repository never runs anything for others. See [decisions.md](d
    issues, file histories…
 6. **Run the analyzers** of the selected sections (`scripts/analyzers/index.js`). Each returns plain JSON;
    a failing analyzer only marks its own section as failed.
-7. **Write `data.json`** ([data-format.md](data-format.md)).
+7. **Write `data.json`** ([data-format.md](data-format.md)) and, with `--history`, the updated
+   `history.json` (`scripts/lib/snapshots.js`): the previous snapshots are read before step 4 and given to the
+   Trends analyzer as `ctx.history`.
 
 ## The site
 
@@ -77,10 +79,12 @@ the build always detect the same type.
 │   ├── build.js             entry point
 │   ├── serve.js             local static server
 │   ├── lib/                 infrastructure: args, git, git log, GitHub client, identities, context,
-│   │   │                    file histories, time helpers, output
+│   │   │                    file histories, time helpers, output, snapshots (history.json),
+│   │   │                    trends (weekly series rebuilt from past events)
 │   │   ├── routes/          readers of file-based routes and endpoint declarations
 │   │   └── schema/          readers of SQL / Prisma schemas and ORM models
-│   └── analyzers/           one module per section: repo/*.js and user/*.js, registry in index.js
+│   └── analyzers/           one module per section: repo/*.js and user/*.js, registry in index.js;
+│                            trends.js serves both kinds (repo/trends.js, user/trends.js)
 ├── site/                    published as is
 │   ├── index.html, setup.html, logo.svg
 │   ├── css/                 base.css (shared), dashboard.css, setup.css

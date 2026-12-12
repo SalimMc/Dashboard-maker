@@ -45,10 +45,11 @@ async function prepareRepo(config, gh, workDir, log) {
 /**
  * Builds the full data.json content of a configured dashboard.
  * @param {object} config - Normalized config (shared/config.js).
- * @param {{token: string | null, workDir: string, host: object, engine: string, log?: (m: string) => void}} options - Build options.
+ * @param {{token: string | null, workDir: string, host: object, engine: string, history?: object[],
+ *   log?: (m: string) => void}} options - Build options; `history` holds the previous snapshots (scripts/lib/snapshots.js).
  * @returns {Promise<object>} The dashboard data (see docs/data-format.md).
  */
-export async function buildDashboard(config, { token, workDir, host, engine, log = () => {} }) {
+export async function buildDashboard(config, { token, workDir, host, engine, history = [], log = () => {} }) {
   const gh = createGitHub({ token });
   const base = { configured: true, engine, host, generatedAt: new Date().toISOString(), target: config.target, settings: config.settings };
   let ctx;
@@ -59,6 +60,7 @@ export async function buildDashboard(config, { token, workDir, host, engine, log
   } catch (err) {
     return { ...base, fatal: err.message };
   }
+  ctx.history = history;
   const ids = config.sections || defaultSections(config.target.kind, detection);
   log(`Sections: ${ids.join(', ')}`);
   const sections = await runSections(ids, ctx, detection, log);

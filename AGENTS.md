@@ -22,6 +22,13 @@ run by dashboard repositories through the reusable workflow `.github/workflows/b
    files only through `ctx.readText()`; call git with argument arrays; escape GitHub data with `esc()`.
 8. **Compatibility**: within v1, never remove or rename a config key, a section id or a workflow input
    ([docs/versioning.md](docs/versioning.md)). Dashboards follow the `v1` tag, not `main`.
+9. **Style** ([docs/styling.md](docs/styling.md)): design tokens only (no raw colors), reuse the building blocks of
+   `site/js/core/ui.js` and `charts.js`, change a pattern in one place, and check both themes, both pages and a
+   phone width in the browser.
+10. **Review every set of changes before committing.** Re-read the whole diff (`git diff`) and check that it
+    fits the existing code: no duplicated logic (reuse or extract a shared helper instead), modules with one
+    responsibility, files under 220 lines, `@file` and JSDoc up to date, docs and tests updated, no dead code
+    or leftover debug output. Fix what you find, then run `npm test`.
 
 ## Common tasks
 
