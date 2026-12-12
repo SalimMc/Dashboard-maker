@@ -241,11 +241,12 @@ changes the numbers (repositories, period, time zone, bots) stays in the config 
 
 ## 23. The second screen reads GitHub itself
 
-**Decision**: the page `#live` asks the public API from the visitor's browser: the search of pull requests and issues every
-minute, the commits and the checks every third minute each. It stops while the page is hidden or GitHub refuses.
+**Decision**: the page `#live` asks the public API from the visitor's browser: the search of pull requests and issues, and
+that of commits, every minute; the checks every second minute. It stops while the page is hidden or GitHub refuses.
 
 **Why**: `data.json` is up to two hours old, and a page left open next to the code has to say what is happening now. One search
-covers every repository and has its own limit, apart from the 60 requests per hour of a connection.
+covers every repository and has its own limit (10 per minute), apart from the 60 requests per hour of a connection. GitHub takes
+a few minutes at most to index a new commit.
 
 **Rejected**: *the events API* (a day late on busy repositories, and without titles); *more frequent builds* (minutes of Actions for
 pages nobody is looking at).

@@ -22,7 +22,7 @@
 | **Token leakage** | `actions/checkout` runs with `persist-credentials: false`; the token is passed in the environment, never on a command line; the analyzed clone uses an anonymous HTTPS URL. |
 | **Engine supply chain** (dashboards run engine code with their token) | Dashboards pin a tag (`@v1`) of a public repository. Engine code runs only in the build job, whose token is read-only: a faulty or malicious engine version cannot write to the dashboard repository. The jobs that write (`save-history`, `readme`) run a few lines of shell from the workflow file, no engine code. The token never reaches beyond the dashboard repository. Owners who want full control can pin a commit SHA instead. |
 | **Setup page** | It runs in the visitor's browser and only calls the public GitHub API (read-only, anonymous). The config is committed by the visitor themself in GitHub's own editor. |
-| **Second screen** | Same API, without an account: about 40 requests per hour while it is open, for the repositories of the dashboard only. |
+| **Second screen** | Same API, without an account: two searches per minute and 30 other requests per hour while it is open, for the repositories of the dashboard only. They count for the visitor's connection, not for an account. |
 
 ## Privacy
 

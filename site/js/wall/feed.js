@@ -65,7 +65,7 @@ export function followGitHub(wall, { repos, facts, page, since, signal }) {
   let feed = facts.commits.map((c) => ({ id: c.sha, kind: 'commit', repo: c.repo, sha: c.sha, title: c.subject, login: c.login || page.target.login, time: new Date(c.time * 1000).toISOString() }));
   const seen = new Set(feed.map((e) => e.id));
   const started = Date.now();
-  const until = { items: 0, core: 0 }; // when GitHub refuses, per limit
+  const until = { search: 0, core: 0 }; // when GitHub refuses, per limit
   let checks = null;
   let newsTimer;
 
@@ -101,19 +101,18 @@ export function followGitHub(wall, { repos, facts, page, since, signal }) {
     checks = run.state;
   };
   const use = {
-    items: (data) => receive(itemEvents(data.items)), commits: (data, repo) => receive(commitEvents(data, repo)), runs: (data) => showChecks(runState(data)),
+    items: (data) => receive(itemEvents(data.items)), commits: (data) => receive(commitEvents(data.items)), runs: (data) => showChecks(runState(data)),
   };
 
   let minute = 0;
   const read = async () => {
     if (document.hidden) return;
-    const reads = nextReads(minute++, repos);
-    for (const { kind, repo, path } of reads) {
-      const limit = kind === 'items' ? 'items' : 'core';
+    const reads = nextReads(minute++, repos, since.slice(0, 10));
+    for (const { kind, limit, path } of reads) {
       if (Date.now() < until[limit]) continue;
       const answer = await readGitHub(path);
       if (signal.aborted) return;
-      if (answer.data) use[kind](answer.data, repo);
+      if (answer.data) use[kind](answer.data);
       if (answer.until) until[limit] = answer.until;
       $('.live-dot', wall).classList.toggle('off', !answer.data);
     }

@@ -191,7 +191,7 @@ holds the section it comes from.
 |---|---|---|
 | Scenes, 20 seconds each | today against an ordinary day (average of the days with work among the last 28), commits per person this period, pull requests to review (drafts left out), projects, folders or languages as planets, a record to take, hours of work, hotspots | Trends or Work, Activity, Pull requests, Projects or Code, Badges |
 | Live on GitHub | commits, pull requests and issues; what is new is announced in large | GitHub API, every minute |
-| Edge of the screen | green, red or orange: last run of the checks on a push, in the most active repository | GitHub API, every three minutes |
+| Edge of the screen | green, red or orange: last run of the checks on a push, in the most active repository | GitHub API, every two minutes |
 | Focus | 25 minutes of work, 5 of rest; goes on when the page is reloaded | the browser |
 
 Arrows change the scene, space pauses, F is for full screen. The screen does not go to sleep while the page is visible, where the browser

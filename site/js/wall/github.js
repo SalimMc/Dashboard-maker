@@ -1,27 +1,26 @@
 /**
  * @file What happens on GitHub while the second screen is open, read from the visitor's browser with the public API, without
- * an account. The search of pull requests and issues covers every repository in one request and has its own limit; the
- * commits and the checks share the 60 requests per hour of a connection, so they are read in turn: see nextReads().
+ * an account. Its limits are those of the internet connection: 10 searches per minute, and 60 other requests per hour. One
+ * search covers every repository, so commits, pull requests and issues are searched; only the checks need the others.
  */
 
 const API = 'https://api.github.com';
-/** Repositories whose commits are read in turn. */
-const FOLLOWED = 4;
+/** Minutes between two reads of the checks: 30 requests per hour, which leaves some for the setup page. */
+const CHECKS_EVERY = 2;
 
 /**
- * Requests of one minute: pull requests and issues every time, commits and checks every third minute each (40 per hour, which
- * leaves some for the setup page). The first minute already reads the commits of the first repository.
+ * Requests of one minute.
  * @param {number} minute - Minutes since the screen opened.
  * @param {string[]} repos - Repositories, the most active first.
- * @returns {{kind: 'items'|'commits'|'runs', repo?: string, path: string}[]} What to read.
+ * @param {string} since - Day (YYYY-MM-DD) the commits are read from: GitHub refuses a search of commits without any criterion.
+ * @returns {{kind: 'items'|'commits'|'runs', limit: 'search'|'core', path: string}[]} What to read, and the limit it counts for.
  */
-export function nextReads(minute, repos) {
+export function nextReads(minute, repos, since) {
   if (!repos.length) return [];
-  const turn = Math.ceil(minute / 3);
-  const repo = repos[turn % Math.min(FOLLOWED, repos.length)];
-  const reads = [{ kind: 'items', path: `/search/issues?q=${encodeURIComponent(repos.map((r) => `repo:${r}`).join(' '))}&sort=updated&per_page=20` }];
-  if (minute % 3 === 0) reads.push({ kind: 'runs', repo: repos[0], path: `/repos/${repos[0]}/actions/runs?event=push&per_page=1` });
-  if (minute === 0 || minute % 3 === 1) reads.push({ kind: 'commits', repo, path: `/repos/${repo}/commits?per_page=10` });
+  const all = repos.map((r) => `repo:${r}`).join(' ');
+  const search = (kind, where, query) => ({ kind, limit: 'search', path: `/search/${where}&per_page=20&q=${encodeURIComponent(query)}` });
+  const reads = [search('items', 'issues?sort=updated', all), search('commits', 'commits?sort=committer-date', `${all} committer-date:>=${since}`)];
+  if (minute % CHECKS_EVERY === 0) reads.push({ kind: 'runs', limit: 'core', path: `/repos/${repos[0]}/actions/runs?event=push&per_page=1` });
   return reads;
 }
 
@@ -40,13 +39,13 @@ export const itemEvents = (items) => items.map((item) => {
 });
 
 /**
- * Commits of the default branch. Merge commits are left out, as in data.json.
- * @param {object[]} commits - Commits of the API.
- * @param {string} repo - "owner/name".
+ * Commits of the default branches. Merge commits are left out, as in data.json.
+ * @param {object[]} commits - Commits of the search.
  * @returns {object[]} Events of kind "commit", with their `sha`.
  */
-export const commitEvents = (commits, repo) => commits.filter((c) => !(c.parents?.length > 1)).map(({ sha, commit, author }) => ({
-  id: sha, kind: 'commit', repo, sha, title: commit.message.split('\n')[0], login: author?.login || commit.author?.name, avatar: author?.avatar_url, time: commit.committer.date,
+export const commitEvents = (commits) => commits.filter((c) => !(c.parents?.length > 1)).map(({ sha, commit, author, repository }) => ({
+  id: sha, kind: 'commit', repo: repository.full_name, sha, title: commit.message.split('\n')[0], login: author?.login || commit.author?.name, avatar: author?.avatar_url,
+  time: new Date(commit.committer.date).toISOString(), // the search answers in the time zone of the author
 }));
 
 /**

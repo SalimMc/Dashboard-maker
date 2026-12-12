@@ -41,21 +41,24 @@ test('a dashboard without sections has no scene, and one repository turns its fo
   assert.deepEqual(planets({ target: {}, sections: [section('languages', { byBytes: [{ language: 'C', bytes: 4 }] })] }).map((p) => [p.name, p.word]), [['C', 'byte']]);
 });
 
-test('reads stay under the 60 requests per hour of a connection', () => {
-  const reads = Array.from({ length: 60 }, (_, minute) => nextReads(minute, ['o/a', 'o/b', 'o/c'])).flat();
-  const limited = reads.filter((r) => r.kind !== 'items');
-  assert.ok(limited.length <= 41, `${limited.length}`);
-  assert.deepEqual([...new Set(limited.filter((r) => r.kind === 'commits').map((r) => r.repo))].sort(), ['o/a', 'o/b', 'o/c']);
-  assert.equal(nextReads(0, []).length, 0);
+test('reads stay well under the limits of a connection, and cover every repository each minute', () => {
+  const minutes = Array.from({ length: 60 }, (_, minute) => nextReads(minute, ['o/a', 'o/b'], '2026-12-01'));
+  assert.ok(minutes.flat().filter((r) => r.limit === 'core').length <= 30); // 60 per hour
+  for (const reads of minutes) {
+    const searches = reads.filter((r) => r.limit === 'search').map((r) => decodeURIComponent(r.path));
+    assert.deepEqual([searches.length, searches.every((path) => path.includes('repo:o/a repo:o/b'))], [2, true]); // 10 per minute
+  }
+  assert.match(decodeURIComponent(minutes[1][1].path), /committer-date:>=2026-12-01/);
+  assert.equal(nextReads(0, [], '2026-12-01').length, 0);
 });
 
 test('items and commits become events, and only the new ones are news', () => {
   const item = { number: 7, title: 'x', user: { login: 'ann' }, repository_url: 'https://api.github.com/repos/o/a', created_at: '2026-12-01T10:00:00Z', updated_at: '2026-12-02T10:00:00Z', state: 'open' };
   const events = itemEvents([item, { ...item, number: 8, state: 'closed', closed_at: '2026-12-02T09:00:00Z' }, { ...item, number: 9, state: 'closed', pull_request: { merged_at: '2026-12-02T11:00:00Z' } }, { ...item, number: 10, updated_at: item.created_at }]);
   assert.deepEqual(events.map((e) => [e.n, e.kind, e.pull, e.repo]), [[7, 'updated', false, 'o/a'], [8, 'closed', false, 'o/a'], [9, 'merged', true, 'o/a'], [10, 'opened', false, 'o/a']]);
-  const [commit] = commitEvents([{ sha: 's1', commit: { message: 'Fix\n\nWhy', author: { name: 'Ann' }, committer: { date: '2026-12-02T12:00:00Z' } }, author: null }], 'o/a');
-  assert.deepEqual([commit.title, commit.login, commit.kind], ['Fix', 'Ann', 'commit']);
-  assert.equal(commitEvents([{ sha: 'm', parents: [{}, {}] }], 'o/a').length, 0); // a merge commit
+  const [commit] = commitEvents([{ sha: 's1', repository: { full_name: 'o/a' }, commit: { message: 'Fix\n\nWhy', author: { name: 'Ann' }, committer: { date: '2026-12-02T13:00:00.000+01:00' } }, author: null }]);
+  assert.deepEqual([commit.title, commit.login, commit.repo, commit.time], ['Fix', 'Ann', 'o/a', '2026-12-02T12:00:00.000Z']);
+  assert.equal(commitEvents([{ sha: 'm', parents: [{}, {}] }]).length, 0); // a merge commit
   const seen = new Set(events.slice(0, 2).map((e) => e.id));
   const { feed, fresh } = mergeFeed(events.slice(0, 2), [...events, commit], seen, 3);
   assert.deepEqual(fresh.map((e) => e.id), ['s1', 'o/a#9:merged', 'o/a#10:opened']);
