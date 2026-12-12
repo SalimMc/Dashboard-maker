@@ -96,4 +96,5 @@ export default {
   'Other project': 'Autre projet',
   'Badges': 'Badges',
   'Achievements': 'Succès',
+  'Courses': 'Cours',
 };

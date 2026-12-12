@@ -105,4 +105,5 @@ export default {
   'Commits, lines, pull requests, issues, languages and rhythm of this person in the repositories of the dashboard.': 'Commity, řádky, pull requesty, issues, jazyky a rytmus této osoby v repozitářích dashboardu.',
   'Who holds which record (most commits, night owl, fastest merge…), and who was there for the great moments.': 'Kdo drží který rekord (nejvíc commitů, noční sova, nejrychlejší sloučení…) a kdo byl u velkých okamžiků.',
   'Levels this person reaches one after the other, with their date. They are saved and never lost.': 'Úrovně, kterých tato osoba postupně dosahuje, s datem. Ukládají se a nikdy se neztratí.',
+  'The courses of a repository of notes, from its folders: weeks, documents, chapters and size.': 'Předměty repozitáře s poznámkami podle jeho složek: týdny, dokumenty, kapitoly a velikost.',
 };

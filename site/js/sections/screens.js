@@ -1,40 +1,50 @@
 /**
- * @file Renderer of the "Screens" section (data: scripts/analyzers/repo/screens.js).
- * One card per unit (screen + ViewModel), grouped by feature, with a name / feature filter.
+ * @file Renderer of the "Screens" section (data: scripts/analyzers/repo/screens.js): how far the app is, then every screen
+ * by feature, as cards (screen-card.js) or on a timeline (screen-timeline.js), with filters.
  */
 
-import { fmtDate } from '../core/dates.js';
-import { esc } from '../core/format.js';
+import { filterSelect } from '../core/filters.js';
+import { $, $$, esc, fmtNum } from '../core/format.js';
 import { count, t } from '../core/i18n.js';
-import { card, kpis, person, pill } from '../core/ui.js';
-import { fileLink } from '../core/links.js';
+import { faces, nameOf, onSwitch, pill, switcher } from '../core/ui.js';
+import { screenCard } from './screen-card.js';
+import { STATUSES, statusBar } from './screen-status.js';
+import { timeline } from './screen-timeline.js';
+
+const filesOf = (u) => [u.screen, u.viewModel].filter(Boolean);
 
 /**
- * One file block of a unit card.
- * @param {string} kind - "Screen", "ViewModel"…
- * @param {object | null} f - File info, or null when the file does not exist.
- * @param {object} page - Page context.
- * @returns {string} HTML.
+ * People of a screen: those who started its files, or the assignees of its issues while it is only planned.
+ * @param {object} u - Unit.
+ * @returns {string[]} Logins.
  */
-function fileBlock(kind, f, page) {
-  if (!f) return `<div class="file missing">${esc(t('No {kind}', { kind: t(kind) }))}</div>`;
-  return `<div class="file"><span class="muted small">${esc(t(kind))} · ${esc(count(f.lines, 'line'))}</span>${fileLink(page, f.path)}
-    ${f.created ? `<div class="small">${person(f.creator, page.people)}</div><div class="muted small">${esc(t('Created {date}', { date: fmtDate(f.created) }))} · ${esc(count(f.commits, 'commit'))}</div>`
-    : `<div class="muted small">${esc(t('older than the analyzed history (see limits.commits)'))}</div>`}</div>`;
+const authorsOf = (u) => (filesOf(u).length ? filesOf(u).map((f) => f.creator).filter(Boolean) : u.issues.flatMap((i) => i.people));
+
+/**
+ * Screens kept by the filters.
+ * @param {object[]} units - Units.
+ * @param {{feature?: string, query?: string, author?: string, status?: string, issues?: boolean}} by - Filters, empty ones keep everything.
+ * @returns {object[]} Units.
+ */
+export function filterUnits(units, { feature, query = '', author, status, issues }) {
+  const needle = query.trim().toLowerCase();
+  return units.filter((u) => (!feature || u.feature === feature) && (!status || u.status === status) && (!issues || u.issues.length)
+    && (!author || authorsOf(u).includes(author)) && (!needle || [u.key, u.feature, ...filesOf(u).map((f) => f.path)].join(' ').toLowerCase().includes(needle)));
 }
 
 /**
- * HTML of the unit cards, grouped by feature.
- * @param {object[]} units - Units to show.
+ * A feature: how far it is, who works on it, and its cards.
+ * @param {string} name - Feature.
+ * @param {object[]} all - Its units.
+ * @param {object[]} shown - Those kept by the filters.
  * @param {object} page - Page context.
  * @returns {string} HTML.
  */
-function unitCards(units, page) {
-  const features = [...new Set(units.map((u) => u.feature))];
-  return features.map((feature) => `<h3 class="feature-title">${esc(feature)}</h3><div class="units">${units.filter((u) => u.feature === feature).map((u) => `
-    <div class="card unit"><h4>${esc(u.key)} ${u.tests.length ? pill(count(u.tests.length, 'test'), 'ok') : pill(t('no tests'), 'warn')}</h4>
-      <div class="files">${fileBlock(u.screen?.path ? u.kind : 'Screen', u.screen, page)}${fileBlock('ViewModel', u.viewModel, page)}</div></div>`).join('')}</div>`).join('')
-    || `<div class="empty">${esc(t('No screen matches.'))}</div>`;
+function featureBlock(name, all, shown, page) {
+  const people = [...new Set(all.flatMap((u) => filesOf(u).flatMap((f) => f.people)))];
+  return `<div class="feature"><header><h3>${esc(name)}</h3>${pill(count(all.length, 'screen'))}${statusBar(all)}
+    ${people.length ? `<span class="muted small">${esc(t('Contributors'))}</span>${faces(people, page.people)}` : ''}${people.length === 1 ? pill(t('only one person knows it'), 'warn') : ''}</header>
+    <div class="units">${shown.map((u) => screenCard(u, page)).join('')}</div></div>`;
 }
 
 /**
@@ -45,16 +55,28 @@ function unitCards(units, page) {
  * @returns {void}
  */
 export function render(el, data, page) {
-  const c = data.counts;
-  el.innerHTML = `
-    ${kpis([[t('Screens'), c.units], [t('With a ViewModel'), c.paired], [t('Screen only'), c.screenOnly], [t('ViewModel only'), c.viewModelOnly], [t('Features'), data.features.length]])}
-    ${card(t('Find a screen'), `<input type="search" id="screens-filter" placeholder="${esc(t('Name or feature…'))}" style="width:100%">`, t('a unit is a screen and its ViewModel sharing the same name'))}
+  const { units, counts } = data;
+  const features = [...new Set(units.map((u) => u.feature))];
+  const authors = [...new Set(units.flatMap(authorsOf))].map((login) => [login, nameOf(login, page.people)]).sort((a, b) => a[1].localeCompare(b[1]));
+  const done = units.length ? Math.round((100 * (counts.developed + counts.finalized)) / units.length) : 0;
+  el.innerHTML = `<div class="card"><div class="card-head"><h3>${esc(count(units.length, 'screen'))} · ${esc(t('{n}% developed', { n: fmtNum(done) }))}</h3>
+      <span class="muted small">${esc(t('deduced from the code, the tests, the pull requests and the issues'))}</span></div>${statusBar(units)}
+      <p class="status-legend">${STATUSES.map(([id, name, rule]) => `<span title="${esc(t(rule))}"><i class="status-${id}"></i>${esc(t(name))} <b>${fmtNum(counts[id])}</b></span>`).join('')}</p></div>
+    <div class="toolbar">${switcher('screens-view', [['cards', t('Cards')], ['timeline', t('Timeline')]], 'cards')}
+      <input type="search" id="screens-query" placeholder="${esc(t('Find a screen'))}" aria-label="${esc(t('Find a screen'))}">
+      ${filterSelect('screens-author', t('All authors'), authors)}${filterSelect('screens-status', t('All statuses'), STATUSES.map(([id, name]) => [id, t(name)]))}
+      <label class="check"><input type="checkbox" id="screens-issues"> ${esc(t('With open issues'))}</label></div>
+    ${features.length > 1 ? switcher('screens-feature', [['', t('All features')], ...features.map((f) => [f, f])], '') : ''}
     <div id="screens-list" class="stack"></div>`;
-  const list = el.querySelector('#screens-list');
-  const draw = (q = '') => {
-    const needle = q.trim().toLowerCase();
-    list.innerHTML = unitCards(data.units.filter((u) => !needle || `${u.key} ${u.feature}`.toLowerCase().includes(needle)), page);
+  const choice = { view: 'cards', feature: '' };
+  const draw = () => {
+    const shown = filterUnits(units, { feature: choice.feature, query: $('#screens-query', el).value, author: $('#screens-author', el).value, status: $('#screens-status', el).value, issues: $('#screens-issues', el).checked });
+    const of = (list, f) => list.filter((u) => u.feature === f);
+    const cards = () => features.filter((f) => of(shown, f).length).map((f) => featureBlock(f, of(units, f), of(shown, f), page)).join('');
+    $('#screens-list', el).innerHTML = !shown.length ? `<div class="empty">${esc(t('No screen matches.'))}</div>` : choice.view === 'timeline' ? timeline(shown) : cards();
   };
-  el.querySelector('#screens-filter').addEventListener('input', (e) => draw(e.target.value));
+  onSwitch(el, 'screens-view', (view) => { choice.view = view; draw(); });
+  onSwitch(el, 'screens-feature', (feature) => { choice.feature = feature; draw(); });
+  for (const input of $$('.toolbar input, .toolbar select', el)) input.addEventListener('input', draw);
   draw();
 }

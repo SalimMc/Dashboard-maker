@@ -58,7 +58,7 @@ test('every repository section builds from a real clone', async () => {
   assert.deepEqual(contributors.people.map((p) => [p.login, p.commits, p.prsMerged]), [['ann', 2, 0], ['bob', 1, 1]]);
   assert.deepEqual(activity.commits, [2, 1]);
   assert.equal(activity.heatmap[1][15], 1); // Bob, Tuesday 15:00 UTC
-  assert.deepEqual(screens.counts, { units: 1, paired: 1, screenOnly: 0, viewModelOnly: 0 });
+  assert.deepEqual(screens.counts, { units: 1, planned: 0, 'in-dev': 0, developed: 0, finalized: 1 });
   assert.equal(screens.units[0].screen.creator, 'bob');
   assert.equal(screens.units[0].screen.commits, 2);
   assert.deepEqual(sections['data-model'].data.collections, [{ name: 'users', refs: 1, files: 1 }]);

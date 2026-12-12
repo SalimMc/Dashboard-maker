@@ -105,4 +105,5 @@ export default {
   'Commits, lines, pull requests, issues, languages and rhythm of this person in the repositories of the dashboard.': 'Commits, líneas, pull requests, issues, lenguajes y ritmo de esta persona en los repositorios del dashboard.',
   'Who holds which record (most commits, night owl, fastest merge…), and who was there for the great moments.': 'Quién tiene cada récord (más commits, ave nocturna, fusión más rápida…) y quién estuvo en los grandes momentos.',
   'Levels this person reaches one after the other, with their date. They are saved and never lost.': 'Niveles que esta persona alcanza uno tras otro, con su fecha. Se guardan y nunca se pierden.',
+  'The courses of a repository of notes, from its folders: weeks, documents, chapters and size.': 'Los cursos de un repositorio de apuntes, a partir de sus carpetas: semanas, documentos, capítulos y tamaño.',
 };

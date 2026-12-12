@@ -42,6 +42,7 @@ export const SECTIONS = [
   { id: 'data-model', target: 'repo', group: 'per-repo', title: 'Data model', description: 'Database tables, models, collections and migrations.', recommended: (d) => d.traits.database.length > 0 },
   { id: 'game', target: 'repo', group: 'per-repo', title: 'Game content', description: 'Engine, scenes, scripts and assets (images, sounds, models…).', recommended: (d) => inFamily(d, 'game') },
   { id: 'notebooks', target: 'repo', group: 'per-repo', title: 'Notebooks', description: 'Jupyter notebooks with their cells, and the data files of the repository.', recommended: (d) => d.type === 'data-science' || d.traits.notebooks > 0 },
+  { id: 'courses', target: 'repo', group: 'per-repo', title: 'Courses', description: 'The courses of a repository of notes, from its folders: weeks, documents, chapters and size.', recommended: (d) => d.type === 'course-notes' },
   { id: 'profile', target: 'user', title: 'Profile', description: 'Who the person or organization is, followers and totals.', recommended: always },
   { id: 'repositories', target: 'user', title: 'Repositories', description: 'Most starred and most recently pushed repositories.', recommended: always },
   { id: 'languages', target: 'user', title: 'Languages', description: 'Languages used across the repositories.', recommended: always },

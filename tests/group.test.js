@@ -58,7 +58,7 @@ test('the merged context prefixes paths and merges history of every member', asy
   const b = createGitRepo();
   b.commit('Bob', 'bob@x.io', '2026-01-07T10:00:00Z', { 'src/b.kt': 'fun b() {}\nfun c() {}\n' });
   const { config } = normalizeConfig({ target: { kind: 'group', repos: ['o/a', 'o/b'] } });
-  const gh = { rest: async (p) => (p.includes('/pulls') ? [{ number: 1, state: 'open', user: { login: 'bob' }, created_at: '2026-01-08T00:00:00Z' }] : []) };
+  const gh = { rest: async (p) => (/\/pulls\?/.test(p) ? [{ number: 1, state: 'open', user: { login: 'bob' }, created_at: '2026-01-08T00:00:00Z' }] : []) };
   const member = (repo, dir, stars) => ({ repo, detection: { type: 'library', label: 'Library', confidence: 'low', traits: noTraits },
     ctx: createRepoContext({ config, dir, gh, repo, repoInfo: { stargazers_count: stars, created_at: '2026-01-01T00:00:00Z' } }) });
   const ctx = createGroupContext({ config, gh, parts: [member('o/a', a.dir, 1), member('o/b', b.dir, 2)] });

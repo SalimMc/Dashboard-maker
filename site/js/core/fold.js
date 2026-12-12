@@ -38,11 +38,12 @@ export const LISTED = 12;
  * The first items of a list, then the others under "8 more".
  * @param {any[]} items - Items.
  * @param {(part: any[], from: number) => string} html - HTML of consecutive items, the first one having the index `from`.
+ * @param {number} [listed] - Items shown at once.
  * @returns {string} HTML.
  */
-export function foldRest(items, html) {
-  const rest = items.slice(LISTED);
-  return html(items.slice(0, LISTED), 0) + (rest.length ? `<details class="rest"><summary>${esc(t('{n} more', { n: fmtNum(rest.length) }))}</summary>${html(rest, LISTED)}</details>` : '');
+export function foldRest(items, html, listed = LISTED) {
+  const rest = items.slice(listed);
+  return html(items.slice(0, listed), 0) + (rest.length ? `<details class="rest"><summary>${esc(t('{n} more', { n: fmtNum(rest.length) }))}</summary>${html(rest, listed)}</details>` : '');
 }
 
 /**

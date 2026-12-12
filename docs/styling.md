@@ -8,9 +8,11 @@ How the look of the site is organized, and how to change it without breaking a t
 |---|---|
 | `site/css/base.css` | design tokens (colors, radius, shadow) for light and dark themes; elements shared by both pages: top bar, cards, grids, pills, buttons |
 | `site/css/boards.css` | dashboard page only: week navigation, pull request board, issues per person, hotspots, settings |
-| `site/css/dashboard.css` | dashboard page only: tabs, KPIs, tables, people, charts, heatmap, calendar, screen units |
+| `site/css/dashboard.css` | dashboard page only: tabs, KPIs, tables, people, charts, heatmap, calendar |
 | `site/css/profile.css` | dashboard page only: banner of the profile, cards of the work of a person, clock of the day |
 | `site/css/awards.css` | dashboard page only: medals, podium, badges; the classes `metal-0` … `metal-4` give the metal of a level |
+| `site/css/screens.css` | dashboard page only: cards and timeline of the screens; the classes `status-…` give the color of a status |
+| `site/css/courses.css` | dashboard page only: cards of the courses |
 | `site/css/setup.css` | setup page only: links, cells to tick, section table, display card |
 | `site/logo.svg` | generic logo: top bar and browser tab of dashboards about repositories |
 | `site/js/core/identity.js` | name and picture: the GitHub picture of the profile or organization, the logo otherwise |

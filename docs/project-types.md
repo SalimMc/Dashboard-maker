@@ -126,6 +126,7 @@ Project-specific ones follow `recommended()` in [`sections.js`](../site/js/share
 | Section | Recommended when |
 |---|---|
 | Screens | family is `mobile`, or the `mvvm` trait |
+| Courses | type is `course-notes` |
 | Routes & API | type is `web-fullstack` or `web-backend`, or `web-frontend` with a framework |
 | Data model | at least one database technology |
 | Game content | family is `game` |

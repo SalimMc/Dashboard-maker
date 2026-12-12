@@ -96,4 +96,5 @@ export default {
   'Other project': 'Jiný projekt',
   'Badges': 'Odznaky',
   'Achievements': 'Úspěchy',
+  'Courses': 'Předměty',
 };

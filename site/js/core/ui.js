@@ -81,6 +81,17 @@ export const avatar = (login, people) => (people[login]?.avatar ? `<img class="a
 export const nameOf = (login, people) => people[login]?.name || login;
 
 /**
+ * Pictures of people, side by side: the first letter of their name when they have none.
+ * @param {string[]} logins - Person identifiers.
+ * @param {Record<string, object>} people - Person records from data.json.
+ * @returns {string} HTML.
+ */
+export const faces = (logins, people) => `<span class="faces">${logins.map((login) => {
+  const name = nameOf(login, people);
+  return `<span title="${esc(name)}">${avatar(login, people) || `<i class="avatar">${esc(name[0])}</i>`}</span>`;
+}).join('')}</span>`;
+
+/**
  * Avatar and name of a person, linked to their GitHub profile when known.
  * @param {string | null} login - Person identifier.
  * @param {Record<string, object>} people - Person records from data.json.

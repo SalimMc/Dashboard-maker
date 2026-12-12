@@ -96,4 +96,5 @@ export default {
   'Other project': 'مشروع آخر',
   'Badges': 'الشارات',
   'Achievements': 'الإنجازات',
+  'Courses': 'المقررات',
 };

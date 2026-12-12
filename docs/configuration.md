@@ -102,10 +102,10 @@ automatic `GITHUB_TOKEN`, which cannot see private repositories of other account
 
 | Target | Section ids |
 |---|---|
-| `repo` | `overview`, `contributors`, `activity`, `pull-requests`, `issues`, `code`, `badges`, `screens`, `routes`, `data-model`, `game`, `notebooks`, `trends` |
+| `repo` | `overview`, `contributors`, `activity`, `pull-requests`, `issues`, `code`, `badges`, `screens`, `routes`, `data-model`, `game`, `notebooks`, `courses`, `trends` |
 | `user` | `profile`, `repositories`, `languages`, `contributions`, `trends` |
 | `group` (`sections`) | `projects`, `contributors`, `activity`, `pull-requests`, `issues`, `code`, `badges`, `trends` |
-| `group` (`repoSections`) | `overview`, `contributors`, `activity`, `pull-requests`, `issues`, `code`, `badges`, `screens`, `routes`, `data-model`, `game`, `notebooks`, `trends` |
+| `group` (`repoSections`) | `overview`, `contributors`, `activity`, `pull-requests`, `issues`, `code`, `badges`, `screens`, `routes`, `data-model`, `game`, `notebooks`, `courses`, `trends` |
 | `group` (`profileSections`) | `profile`, `achievements`, `work`, `contributions`, `languages`, `repositories` |
 
 A section of the wrong target kind is an error. On the dashboard of a person, `contributors` and `badges` in `sections` are

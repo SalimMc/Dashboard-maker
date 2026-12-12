@@ -28,10 +28,11 @@ Common rules:
 | **Issues** | open / completed / not planned, median time to close, opened and closed per week or per day, labels, open issues; per person: issues assigned now and closed this week | `GET /issues` |
 | **Code** | source files and lines, share of test code, lines per language and per folder (per repository in a group, where a filter shows everything for one repository), biggest files, **hotspots** | clone, git log |
 | **Badges** | podium of the people with the most badges; records (most commits, night owl, fastest merge…) with their ranking; moments (first commit, 1,000th commit, 100th pull request…), see below | git log, pull requests, issues |
-| **Screens** | screen + ViewModel units grouped by feature, with creator, size, commits and tests | clone, git log |
+| **Screens** | how far the app is, then every screen by feature with its status, files, people, tests, issues and pull requests, as cards or on a timeline, see below | clone, git log, issues, pull requests and the files of the open ones |
 | **Routes & API** | pages and API routes from file-based routing, endpoints declared in code | clone |
 | **Data model** | database technologies, entities with fields, Firestore collections, migrations over time | clone, git log |
 | **Game content** | engine, scenes, scripts per language, assets per category with sizes | clone, git log |
+| **Courses** | for repositories of course notes: share of each course, then per course its size, activity, weeks with notes, documents and chapters, see below | clone, git log |
 | **Notebooks** | notebooks with their cells and kernel, data files per format | clone, git log |
 
 ### Badges
@@ -71,6 +72,33 @@ A screen is `<Key><Suffix>.<ext>` with a UI suffix (`Screen`, `Fragment`, `Activ
 `ViewController`, or `View` for Swift); its ViewModel is `<Key>ViewModel.<ext>`. The feature is the folder
 after `ui/` when there is one, otherwise the screen's parent folder. Test files whose name starts with the
 key are counted as its tests.
+
+The **status** is deduced, never typed (`scripts/lib/screen-status.js`):
+
+| Status | Rule |
+|---|---|
+| Planned | only named in an open issue ("Implement the Saved events screen") |
+| In development | the screen or its ViewModel is missing or only in an open pull request, or an issue naming the screen is open |
+| Developed | every file is merged and no issue about it is open |
+| Finalized | developed, with tests, and unchanged for two weeks |
+
+- A ViewModel is only expected in projects where at least half of the screens have one, and never for a Fragment, an Activity
+  or a ViewController.
+- An issue is about a screen when its title names it ("event details" = `EventDetails`); short names need "screen" next to them.
+- The **timeline** applies the same rules in the past, between the dates of files, tests and issues.
+- The files of the 15 most recent open pull requests are read, one API call each.
+
+### Courses
+
+For the type `course-notes` (`scripts/lib/course-files.js`). A **course** is the highest folder holding LaTeX, Typst, Markdown or PDF
+documents; folders such as `week/`, `notes/`, `course/`, `cheatsheets/` or `images/` are parts of the folder above them.
+
+- **Title**: `name` in a `subjects.json` at the root (`[{ "id": "folder", "name": "…", "weeks": 14 }]`, as in notes-engine), else the
+  `\title{}` of the main document (or a command of its own such as `\coursetitle{}`), else the folder.
+- **Weeks**: files numbered in `week/`, `lectures/`… or named `week03`, `lecture 4`… A dashed cell is a week without notes; the
+  length is `weeks`, else the last week with notes.
+- **Documents**: LaTeX files with a `\documentclass`, Typst and Markdown files, and PDFs without a source.
+- **Chapters**: the `\chapter`s of the main document and of the files it includes, else its `\section`s.
 
 ### Routes & API
 

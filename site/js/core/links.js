@@ -20,6 +20,17 @@ export function fileLocation(page, path) {
 }
 
 /**
+ * URL of a file on GitHub.
+ * @param {object} page - Page context (target).
+ * @param {string} path - Path as found in the section data.
+ * @returns {string} The URL (not escaped).
+ */
+export function fileUrl(page, path) {
+  const { repo, rel } = fileLocation(page, path);
+  return `https://github.com/${repo}/blob/HEAD/${rel.split('/').map(encodeURIComponent).join('/')}`;
+}
+
+/**
  * Link to a file on GitHub, showing its path (in a group, without the owner: "name/src/a.kt").
  * @param {object} page - Page context (target).
  * @param {string} path - Path as found in the section data.
@@ -29,7 +40,7 @@ export function fileLocation(page, path) {
 export function fileLink(page, path, text) {
   const { repo, rel } = fileLocation(page, path);
   const shown = text ?? (page.target.kind === 'group' ? `${repo.split('/')[1]}/${rel}` : path);
-  return `<a class="mono" href="https://github.com/${esc(repo)}/blob/HEAD/${esc(rel)}" target="_blank" rel="noopener" title="${esc(`${repo}/${rel}`)}">${esc(shown)}</a>`;
+  return `<a class="mono" href="${esc(fileUrl(page, path))}" target="_blank" rel="noopener" title="${esc(`${repo}/${rel}`)}">${esc(shown)}</a>`;
 }
 
 /**
