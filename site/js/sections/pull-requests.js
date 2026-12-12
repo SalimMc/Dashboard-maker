@@ -13,14 +13,12 @@ import { barList, card, chartBox, kpis, nameOf, person, pill, repoTag } from '..
 import { boardHtml, wireBoard } from './pull-board.js';
 
 /**
- * "30 minutes", "3.5 hours" or "2.1 days".
+ * "0.01 hours", "3.5 hours" or "2.1 days".
  * @param {number | null} hours - Duration in hours.
  * @returns {string} Formatted duration.
  */
 export function fmtHours(hours) {
   if (hours == null) return '—';
-  if (hours === 0) return t('a few minutes');
-  if (hours < 1) return count(Math.round(hours * 60), 'minute');
   return hours < 48 ? count(hours, 'hour') : count(Math.round((hours / 24) * 10) / 10, 'day');
 }
 

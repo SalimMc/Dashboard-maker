@@ -9,6 +9,7 @@ import { fmtDateTime, fmtHour, periodLabels, perPeriod, setDateStyle, weekdayOrd
 import { defaultTitle, LOGO, pictureOf } from '../site/js/core/identity.js';
 import { untilNextCheck, updateFor } from '../site/js/dashboard/live.js';
 import { BY_REPO, repoNav, resolveHash, sameSection, tabLinks } from '../site/js/dashboard/tabs.js';
+import { fmtHours } from '../site/js/sections/pull-requests.js';
 import { searchZones } from '../site/js/setup/timezones.js';
 import { createPeriod } from '../site/js/shared/period.js';
 import { DEFAULT_SETTINGS, readSettings, WEEKDAYS } from '../site/js/shared/settings.js';
@@ -108,4 +109,8 @@ test('an open page checks every hour at five past, and only changes with new dat
   assert.equal(updateFor(shown, { ...shown, generatedAt: 'b' }), 'draw');
   assert.equal(updateFor(shown, { ...shown, generatedAt: 'b', engine: '1.1.0' }), 'reload');
   assert.equal(updateFor(shown, { configured: false }), 'reload');
+});
+
+test('the time to merge is in hours, then in days from two days', () => {
+  assert.deepEqual([null, 0.01, 1, 3.46, 60].map(fmtHours), ['—', '0.01 hours', '1 hour', '3.46 hours', '2.5 days']);
 });

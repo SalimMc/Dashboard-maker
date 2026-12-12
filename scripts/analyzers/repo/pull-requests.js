@@ -45,7 +45,7 @@ export async function analyze(ctx) {
   const h = median(hoursToMerge(pulls));
   return {
     counts: { open: open.length, draft: open.filter((p) => p.draft).length, merged: merged.length, closedUnmerged: pulls.filter((p) => p.state === 'closed' && !p.merged_at).length },
-    medianHoursToMerge: h == null ? null : Math.round(h * 10) / 10,
+    medianHoursToMerge: h == null ? null : Math.max(0.01, Math.round(h * 100) / 100), // a merge within seconds is not shown as 0
     weeks: opened.map((p) => p.start),
     opened: opened.map((p) => p.v),
     merged: mergedSeries.map((p) => p.v),
