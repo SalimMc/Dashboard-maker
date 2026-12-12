@@ -27,7 +27,7 @@ import { renderSettings, SETTINGS } from './settings.js';
 import { onPage, repoHash, repoNav, resolveHash, tabLinks } from './tabs.js';
 
 /** Dictionary files this page needs (site/js/i18n/). */
-const TEXTS = ['common', 'catalog', 'dashboard', 'sections', 'awards', 'project', 'special'];
+const TEXTS = ['common', 'catalog', 'dashboard', 'sections', 'awards', 'records', 'project', 'special'];
 
 /**
  * Repositories of a group, for the filters.

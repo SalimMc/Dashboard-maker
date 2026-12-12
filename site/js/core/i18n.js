@@ -9,7 +9,7 @@ export const LANGUAGES = [
   { id: 'en', name: 'English', locale: 'en-US' },
   { id: 'fr', name: 'Français', locale: 'fr-FR' },
   { id: 'es', name: 'Español', locale: 'es-ES' },
-  { id: 'cs', name: 'Čeština', locale: 'cs-CZ' },
+  { id: 'cs', code: 'CZ', name: 'Čeština', locale: 'cs-CZ' },
   { id: 'ar', name: 'العربية', locale: 'ar-u-nu-latn', rtl: true },
 ];
 

@@ -4,17 +4,19 @@
  */
 
 /**
- * Splits a column list on the commas that are not inside parentheses.
- * @param {string} body - Text between the outer parentheses of a CREATE TABLE.
+ * Splits a list on the commas that are not inside parentheses.
+ * @param {string} body - Text between the outer parentheses, of a CREATE TABLE for example.
+ * @param {string} [opening] - Characters that open a nested part.
+ * @param {string} [closing] - Characters that close it.
  * @returns {string[]} Trimmed column or constraint definitions.
  */
-export function splitTopLevel(body) {
+export function splitTopLevel(body, opening = '(', closing = ')') {
   const out = [];
   let depth = 0;
   let current = '';
   for (const ch of body) {
-    if (ch === '(') depth++;
-    if (ch === ')') depth--;
+    if (opening.includes(ch)) depth++;
+    if (closing.includes(ch)) depth--;
     if (ch === ',' && depth === 0) {
       out.push(current.trim());
       current = '';
@@ -28,13 +30,15 @@ export function splitTopLevel(body) {
  * Finds the end of a parenthesized block.
  * @param {string} text - Source text.
  * @param {number} open - Index of the opening parenthesis.
+ * @param {string} [opening] - Character that opens the block.
+ * @param {string} [closing] - Character that closes it.
  * @returns {number} Index of the matching closing parenthesis, or -1.
  */
-function matchingParen(text, open) {
+export function matchingParen(text, open, opening = '(', closing = ')') {
   let depth = 0;
   for (let i = open; i < text.length; i++) {
-    if (text[i] === '(') depth++;
-    else if (text[i] === ')' && --depth === 0) return i;
+    if (text[i] === opening) depth++;
+    else if (text[i] === closing && --depth === 0) return i;
   }
   return -1;
 }

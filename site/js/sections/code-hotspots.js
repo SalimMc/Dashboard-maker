@@ -14,7 +14,7 @@ const LISTED = 15;
 const ONE_OWNER = 80;
 
 /**
- * Who knows the file: its main author and how many others there are, then how exposed it is.
+ * Who knows the file: its main author and how many others there are (a click lists them), then how exposed it is.
  * @param {object} h - Hotspot.
  * @param {object} page - Page context.
  * @param {boolean} solo - Whether the whole project has one author: depending on them is then no news.
@@ -24,7 +24,11 @@ function owners(h, page, solo) {
   const [main] = h.owners;
   if (!main) return '<td></td><td></td>';
   const risk = !solo && main.share >= ONE_OWNER;
-  return `<td><span class="person">${avatar(main.login, page.people)}<bdi>${esc(nameOf(main.login, page.people))}</bdi> <b>${main.share}%</b>${h.authors > 1 ? ` <span class="muted">+${h.authors - 1}</span>` : ''}</span></td>
+  const name = ({ login, share }, more = '') => `<span class="person">${avatar(login, page.people)}<bdi>${esc(nameOf(login, page.people))}</bdi> <b>${share}%</b>${more}</span>`;
+  const others = h.owners.slice(1);
+  const hiddenOnes = h.authors - h.owners.length;
+  const list = `${others.map((o) => `<li>${name(o)}</li>`).join('')}${hiddenOnes > 0 ? `<li class="muted small">${esc(t('{n} more', { n: fmtNum(hiddenOnes) }))}</li>` : ''}`;
+  return `<td>${others.length ? `<details class="owners"><summary title="${esc(t('Show every author'))}">${name(main, ` <span class="muted">+${h.authors - 1}</span>`)}</summary><ul>${list}</ul></details>` : name(main)}</td>
     <td>${risk ? `<span title="${esc(t('One person wrote at least {n}% of it', { n: ONE_OWNER }))}">${pill(t('bus factor 1'), 'warn')}</span>` : pill(count(h.authors, 'author'))}</td>`;
 }
 

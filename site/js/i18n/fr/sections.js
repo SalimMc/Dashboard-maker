@@ -38,7 +38,6 @@ export default {
   'Stars received': 'Étoiles reçues',
   'Forks received': 'Forks reçus',
   'People': 'Personnes',
-  'most commits first': 'le plus de commits d’abord',
   'Not analyzed': 'Non analysés',
   'Reason': 'Raison',
   'easy review': 'review facile',

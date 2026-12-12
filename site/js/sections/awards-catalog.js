@@ -1,10 +1,13 @@
 /**
- * @file Icons, names, rules and units of the badges (scripts/lib/badges-live.js, badges-fixed.js) and of the achievements
- * (scripts/lib/milestones.js), by id. They share their names when they are about the same thing.
+ * @file Units of the badges and of the achievements; icons, names and rules of the moments (scripts/lib/badges/fixed.js) and of
+ * the achievements (scripts/lib/milestones.js), by id. The achievements share the names of the records (awards-live.js) that are
+ * about the same thing.
  */
 
+import { fmtDate } from '../core/dates.js';
 import { fmtNum } from '../core/format.js';
-import { count, later } from '../core/i18n.js';
+import { count, later, t } from '../core/i18n.js';
+import { LIVE } from './awards-live.js';
 
 const MINUTE = 60;
 const HOUR = 3600;
@@ -21,56 +24,36 @@ function duration(seconds) {
   return seconds < 2 * DAY ? count(Math.round(seconds / HOUR), 'hour') : count(Math.round(seconds / DAY), 'day');
 }
 
+/**
+ * Writes a time of the day.
+ * @param {number} seconds - Seconds since midnight.
+ * @param {number} parts - 2 for hours and minutes, 3 to add the seconds.
+ * @returns {string} For example "14:05".
+ */
+const clock = (seconds, parts) => [Math.floor(seconds / HOUR) % 24, Math.floor(seconds / MINUTE) % 60, seconds % 60].slice(0, parts).map((n, i) => String(n).padStart(i ? 2 : 1, '0')).join(':');
+
 /** Writes a value, by unit. */
 export const UNITS = {
   commits: (n) => count(n, 'commit'), lines: (n) => count(n, 'line'), days: (n) => count(n, 'day'), files: (n) => count(n, 'file'), pulls: (n) => count(n, 'pull request'),
-  issues: (n) => count(n, 'issue'), languages: (n) => count(n, 'language'), repos: (n) => count(n, 'repository', 'repositories'), years: (n) => count(n, 'year'), number: fmtNum, duration,
-};
-
-/** Live badges: [icon, name, rule, unit]. */
-export const LIVE = {
-  commits: ['💍', later('Lord of the Commits'), later('most commits'), 'commits'],
-  lines: ['🧌', later('Cave troll'), later('most lines added'), 'lines'],
-  deleted: ['🐉', later('Dragon'), later('most lines deleted: burns everything to ashes'), 'lines'],
-  merged: ['🏰', later('King of the merge'), later('most pull requests merged'), 'pulls'],
-  solved: ['🐛', later('Exterminator'), later('most issues solved'), 'issues'],
-  streak: ['🔥', later('On fire'), later('most days in a row with a commit'), 'days'],
-  night: ['🦉', later('Night owl'), later('most commits between midnight and 5:00'), 'commits'],
-  early: ['🐦', later('Early bird'), later('most commits between 5:00 and 9:00'), 'commits'],
-  lunch: ['🍝', later('Lunch break'), later('most commits between 12:00 and 14:00'), 'commits'],
-  weekend: ['🏖️', later('Weekend shift'), later('most commits on Saturdays and Sundays'), 'commits'],
-  burst: ['🔫', later('Machine gun'), later('most commits within 10 minutes'), 'commits'],
-  volcano: ['🌋', later('Volcano'), later('most lines changed in one day'), 'lines'],
-  bigbang: ['💥', later('Big bang'), later('biggest single commit'), 'lines'],
-  packer: ['🎒', later('Packer'), later('most files in a single commit'), 'files'],
-  small: ['🤏', later('Baby steps'), later('most commits of fewer than 10 lines'), 'commits'],
-  tests: ['🧪', later('Mad scientist'), later('most commits touching tests'), 'commits'],
-  polyglot: ['🌍', later('Polyglot'), later('most languages written'), 'languages'],
-  prefixes: ['🦋', later('Shapeshifter'), later('most different prefixes in commit messages (feat:, fix:, docs:…)'), 'number'],
-  speedrun: ['🚀', later('Speedrun'), later('pull request merged the fastest'), 'duration'],
-  snail: ['🐌', later('Snail'), later('pull request open the longest before its merge'), 'duration'],
-  bugs: ['🐞', later('Bug hunter'), later('most pull requests with "fix" or "bug" in the title'), 'pulls'],
-  refactor: ['♻️', later('Refactorer'), later('most pull requests with "refactor" or "clean" in the title'), 'pulls'],
-  features: ['✨', later('Feature machine'), later('most pull requests with "add", "feat" or "implement" in the title'), 'pulls'],
-  novelist: ['📏', later('Novelist'), later('longest pull request titles on average, in characters'), 'number'],
-  graveyard: ['🪦', later('Graveyard'), later('most pull requests closed without being merged'), 'pulls'],
-  opened: ['📋', later('Product owner'), later('most issues opened'), 'issues'],
-  coldcase: ['🗄️', later('Cold case'), later('solved the issue that stayed open the longest'), 'duration'],
-  oops: ['😅', later('Oops'), later('most commit messages with "oops", "typo" or "wip"'), 'commits'],
-  mirror: ['🎰', later('Jackpot'), later('most commits at a mirror time (11:11, 12:21, 12:34…)'), 'commits'],
-  lucky: ['🎲', later('Lucky 7'), later('most commits of exactly 7, 77 or 777 lines'), 'commits'],
-  palindrome: ['🪞', later('Palindrome'), later('most commits with a palindromic number of lines (11, 121…)'), 'commits'],
-  ghost: ['👻', later('Ghost'), later('most hours of the week when nobody else ever committed'), 'number'],
+  issues: (n) => count(n, 'issue'), languages: (n) => count(n, 'language'), repos: (n) => count(n, 'repository', 'repositories'), years: (n) => count(n, 'year'), number: fmtNum, duration, date: fmtDate,
+  folders: (n) => count(n, 'folder'), reviews: (n) => count(n, 'review'), periods: (n) => count(n, 'period'), percent: (n) => `${fmtNum(n)}%`, spread: (n) => `±${fmtNum(n)}%`,
+  hours: (n) => t('±{n} h', { n: fmtNum(n) }), clock: (n) => clock(n, 2), instant: (n) => clock(n, 3),
 };
 
 /** Fixed badges: [icon, name, rule]; {n} is the jubilee. */
 export const FIXED = {
   founder: ['🐣', later('Founder'), later('wrote the very first commit')],
   firstmerge: ['🩸', later('First blood'), later('author of the first merged pull request')],
+  firstcritic: ['🧐', later('First critic'), later('gave the very first review')],
   genesis: ['📜', later('Genesis'), later('opened the very first issue')],
   firsttest: ['🔬', later('Patient zero'), later('wrote the first test')],
+  firstscreen: ['🖼️', later('First screen'), later('created the first screen')],
+  firstconflict: ['🔀', later('First conflict'), later('first to bring the main branch into their own to catch up')],
+  baptism: ['💧', later('Baptism'), later('put the very first label on an issue')],
+  pullbaptism: ['🔖', later('PR baptism'), later('put the very first label on a pull request')],
   firstrevert: ['⏪', later('First revert'), later('was the first to undo a commit')],
   funeral: ['⚰️', later('First funeral'), later('author of the first pull request closed without a merge')],
+  opener: ['🔔', later('Opener of period {n}'), later('wrote the first commit of period {n}')],
   commitjubilee: ['🎉', later('Commit {n}'), later('wrote commit number {n}')],
   linejubilee: ['✍️', later('Line {n}'), later('wrote line number {n}')],
   pulljubilee: ['🎂', later('Pull request {n}'), later('opened pull request number {n}')],

@@ -7,9 +7,11 @@
  */
 
 import { listFiles, listTags, readText, fileSize } from './git.js';
+import { readCommitDetails } from './commit-details.js';
 import { readCommits } from './gitlog.js';
 import { createIdentities } from './identities.js';
 import { fileHistories } from './history.js';
+import { readItemFacts } from './item-facts.js';
 import { createPeriod } from '../../site/js/shared/period.js';
 import { isIgnoredPath } from '../../site/js/shared/languages.js';
 
@@ -107,6 +109,7 @@ export function createRepoContext({ config, dir, gh, repoInfo, repo = config.tar
   return {
     kind: 'repo', repo, dir, gh, settings, limits, repoInfo, period: createPeriod(settings),
     files, ownFiles, commits, histories, pulls, issues, hidden, tags: once(() => listTags(dir)),
+    commitDetails: once(() => readCommitDetails(dir, limits.commits)), itemFacts: once(() => readItemFacts({ gh, repo, limits, seen: ids.fromApiUser })),
     people: ids.people, seen: ids.fromApiUser,
     readText: (rel) => readText(dir, rel),
     fileSize: (rel) => fileSize(dir, rel),

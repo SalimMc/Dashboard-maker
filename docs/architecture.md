@@ -98,27 +98,28 @@ the build always detect the same type.
 │   │   │                    targets), period-values (numbers of the charts per week),
 │   │   │                    sources, references and hotspots (risky files), reviews, review-effort and
 │   │   │                    pull-board (pull requests), period-details (Activity), daily (series per
-│   │   │                    day), items, commit-facts, badges-live and badges-fixed (Badges), milestones
+│   │   │                    day), items, commit-facts, commit-details and item-facts (Badges), milestones
 │   │   │                    (Achievements), screen-status (Screens), course-files (Courses and
 │   │   │                    Documents), component-rules (Components), manifests (Versions),
-│   │   │                    infra-files (Infrastructure)
+│   │   │                    infra-files (Infrastructure), repo-report (cards of Projects)
+│   │   ├── badges/          records (live, with one module per family) and moments (fixed)
 │   │   ├── routes/          readers of file-based routes and endpoint declarations
-│   │   └── schema/          readers of SQL / Prisma schemas and ORM models
+│   │   └── schema/          readers of SQL / Prisma schemas, ORM models and data classes; links between them
 │   └── analyzers/           one module per section: repo/*.js and user/*.js, registry in index.js;
 │                            trends.js serves every kind (repo/trends.js, user/trends.js); group/ for groups
 ├── site/                    published as is
 │   ├── index.html, setup.html, logo.svg, banner.svg (README of the dashboards)
 │   ├── flags/               one picture per language, for the language menu
 │   ├── css/                 base.css (shared), dashboard.css, boards.css, profile.css, awards.css, screens.css,
-│   │                        courses.css, special.css, setup.css
+│   │                        courses.css, special.css, data-model.css, setup.css
 │   └── js/
 │       ├── shared/          code shared with the build (see above); rules-apps and rules-content: detection rules
 │       ├── core/            browser helpers: format, ui (HTML pieces), charts, dates (formats of the settings),
 │       │                    identity (name and picture), links (files, commits, items), theme, i18n (languages), language-menu,
 │       │                    metric-chart, period-chart, filters, fold, figures (small drawings), tint (colors of a picture), choices, preferences (of the visitor)
-│       ├── i18n/            one folder per language: common, catalog, dashboard, sections, awards, project, special, setup
+│       ├── i18n/            one folder per language: common, catalog, dashboard, sections, awards, records, project, special, setup
 │       ├── sections/        one renderer per section, registry in index.js; parts of the big ones next to them
-│       │                    (activity-period, activity-markdown, pull-board, code-hotspots, trends-daily, profile-figures, awards-catalog,
+│       │                    (activity-period, activity-markdown, pull-board, code-hotspots, trends-daily, profile-figures, awards-catalog, awards-live, data-diagram, project-report,
 │       │                    screen-card, screen-status, screen-timeline)
 │       ├── dashboard/       dashboard page entry, tabs, settings page, live (new data in an open page)
 │       └── setup/           setup: entry, state and read-target (choices), probe (GitHub reads), memory (what was

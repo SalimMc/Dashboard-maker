@@ -27,10 +27,10 @@ Common rules:
 | **Pull requests** | open / draft / merged / closed counts, median time to merge, opened and merged per week or per day, open PRs, top mergers; then the **board**, see below | `GET /pulls`, GraphQL |
 | **Issues** | open / completed / not planned, median time to close, opened and closed per week or per day, labels, open issues; per person: issues assigned now and closed this week | `GET /issues` |
 | **Code** | source files and lines, share of test code, lines per language and per folder (per repository in a group, where a filter shows everything for one repository), biggest files, **hotspots** | clone, git log |
-| **Badges** | podium of the people with the most badges; records (most commits, night owl, fastest merge…) with their ranking; moments (first commit, 1,000th commit, 100th pull request…), see below | git log, pull requests, issues |
+| **Badges** | podium of the people with the most badges; about a hundred records (most commits, night owl, fastest merge…) by family, with their ranking; moments (first commit, 1,000th commit, 100th pull request…), see below | clone, git log, pull requests, issues, GraphQL |
 | **Screens** | how far the app is, then every screen by feature with its status, files, people, tests, issues and pull requests, as cards or on a timeline, see below | clone, git log, issues, pull requests and the files of the open ones |
 | **Routes & API** | pages and API routes from file-based routing, endpoints declared in code | clone |
-| **Data model** | database technologies, entities with fields, Firestore collections, migrations over time | clone, git log |
+| **Data model** | diagram of the entities and their links, what the fields contain, technologies, enumerations, Firestore collections with what the code does with them, each entity with its fields and people, changes to the model over time, migrations, see below | clone, git log |
 | **Game content** | engine, scenes, scripts per language, assets per category with sizes | clone, git log |
 | **Courses** | for repositories of course notes: share of each course, then per course its size, activity, weeks with notes, documents and chapters, see below | clone, git log |
 | **Notebooks** | notebooks with their cells and kernel, data files per format | clone, git log |
@@ -45,12 +45,18 @@ Common rules:
 
 The moments come first, then the records; everything is shown at once.
 
-- **Records** (`scripts/lib/badges-live.js`) belong to the person with the best value today: anybody can take them. People with
+- **Records** (`scripts/lib/badges/live.js`) belong to the person with the best value today: anybody can take them. People with
   the same value all hold the badge. A click turns the card over: the ranking is on its back.
-- **Moments** (`scripts/lib/badges-fixed.js`) never change hands. Those about a beginning (first commit, jubilees) are left out
-  when `limits` cut the history, because the real first one is then unknown.
-- Icons, names, rules and units: `site/js/sections/awards-catalog.js`, shared with the [achievements](#achievements). Hours are
-  in `settings.timezone`. Commits written by a script count like the others.
+- **Moments** (`scripts/lib/badges/fixed.js`) never change hands. Those about a beginning (first commit, jubilees) are left out
+  when `limits` cut the history, because the real first one is then unknown. The openers of each period are listed for projects of 30 periods at most.
+- The records come by family: commits and hours (`rhythm.js`), code and files (`files.js`), pull requests and reviews
+  (`reviews.js`), issues, words and luck (`words.js`). Names, rules and units: `site/js/sections/awards-live.js`; moments and
+  [achievements](#achievements): `awards-catalog.js`.
+- Hours are in `settings.timezone`, a "period" is a week or a month as in `settings.period`. Commits written by a script count
+  like the others. Shares and averages need enough work to mean something (20 commits, 50 changes, 3 pull requests…).
+- "Wrote" means lines added, like the authors of the hotspots.
+- Reviews, sizes, drafts, first labels and reopenings (`scripts/lib/item-facts.js`) need the token of the build: without it,
+  those badges are left out, and the rest of the section is shown.
 
 ### Components
 
@@ -68,7 +74,7 @@ holds it, its author and date those of its first file. Without any number in the
 
 Score out of 100 = 45% recent activity + 30% files using it + 25% size, each criterion being the rank of the file among the
 production files ([decision 18](decisions.md), `scripts/lib/hotspots.js`). The activity of a file is the sum over its commits
-of `log2(1 + lines changed) × 0.5 ^ (age in days / 30)`. Each row also gives the authors, by lines added: "bus factor 1"
+of `log2(1 + lines changed) × 0.5 ^ (age in days / 30)`. Each row also gives the authors, by lines added (a click on the main one lists the others with their share): "bus factor 1"
 means that one person wrote almost all of it. Tests are hidden by default and scored on the scale of the production files.
 The first 15 files are shown, the others (2000 at most) on request.
 
@@ -135,6 +141,15 @@ Prisma models, SQL `CREATE TABLE`, Django and SQLAlchemy models, Room and JPA `@
 models. Firestore collections are counted from `collection("name")` calls, including names passed through
 upper-case string constants (`collection(USERS)` with `const val USERS = "users"`).
 
+A project without a schema (Firestore) has its model in classes: Kotlin data classes, Swift `Codable` types, TypeScript
+interfaces and the enumerations next to them are read in the folders `model`, `entity`, `domain` and `schema`
+(`scripts/lib/schema/classes.js`). Then (`scripts/lib/schema/links.js`):
+
+- **Links**: a field of the type of another entity, or named after it (`eventId`, `chatIds`). The diagram puts an entity that
+  holds others on their left; 40 entities are drawn at most, the most linked first.
+- **Collections**: the entity stored is guessed from the name (`chats` → `Chat`). Reads, live updates, writes and deletions
+  are counted in the files that use the collection: a file that uses two of them counts for both.
+
 ## Group sections
 
 A group dashboard (several repositories, or every repository of a person or organization) shows:
@@ -142,9 +157,13 @@ A group dashboard (several repositories, or every repository of a person or orga
 | Section | Shows | Sources |
 |---|---|---|
 | **Profile** | first tab of a group made from an account: the [profile sections](#profile-sections) of the person or organization, and for a person their **work in the repositories**, see below | the account, every member |
-| **Projects** | totals; one row per repository with its detected type, language, commits, people, open PRs and issues, lines and last commit; commits, merged PRs or lines added and deleted per week, stacked by repository; repositories that could not be analyzed and why | each member |
+| **Projects** | totals; one row per repository with its detected type, language, commits, people, open PRs and issues, lines and last commit, or one card each with a short report, see below; commits, merged PRs or lines added and deleted per week, stacked by repository; repositories that could not be analyzed and why | each member |
 | **Contributors, Activity, Pull requests, Issues, Code, Badges, Trends** | the repository sections above, computed on all members together | every member merged |
 | **By repository** | one page per repository, with its own sub-pages: Overview, Contributors, Activity, Pull requests, Issues, Code, Badges, Trends, and Screens, Routes & API, Data model, Game content or Notebooks when it has some | that member only |
+
+**The report on a repository** (`scripts/lib/repo-report.js`) says whether it still moves, from its latest commit by a person: active (two
+weeks at most), slowing down (two months), quiet (six months), abandoned; or archived, or empty. Then the last 30 days compared
+with the 30 before, the pull requests without news for a week, the share of issues solved, the latest tag and the latest commit.
 
 **The dashboard of a person is about them**: on the Profile tab, *Work in the repositories* shows their commits (and share of
 the commits of everybody), lines, PRs merged, issues solved, median time to merge, active days, longest streak, one card per

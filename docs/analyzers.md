@@ -59,6 +59,8 @@ Repository context (`createRepoContext`):
 | `pulls()`, `issues()` | `Promise<object[]>` | API objects with `login` (issues exclude pull requests) |
 | `period` | `Period` | week or month of the charts: pass it to the helpers of `time.js` and `trends.js` |
 | `tags()` | `{tag, time}[]` | git tags, latest first (not in a group context) |
+| `commitDetails()` | `Promise<Map>` | per commit hash: length and co-authors of the message, files moved and deleted, letters typed (`scripts/lib/commit-details.js`) |
+| `itemFacts()` | `Promise<object \| null>` | sizes, drafts, reviews, requests, first labels and reopenings (`scripts/lib/item-facts.js`); null without a token |
 | `people` | object | identities seen so far |
 | `hidden(login)` | boolean | true for bots when `hideBots` |
 | `history` | `object[]` | previous daily snapshots, for the Trends section (`scripts/lib/snapshots.js`); `[]` without `--history`. Members of a group have their own |

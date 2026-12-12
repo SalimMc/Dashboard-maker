@@ -9,6 +9,10 @@
 | **Authors GitHub cannot link** keep their git name, and one person whose emails and names have nothing in common may appear twice; two people with the same git name are merged | Git only records a name and an email ([decision 21](decisions.md)). | Link the email to the GitHub account. |
 | **Detection is heuristic** | It reads paths and manifests, not the code. | Set `projectType`, pick sections by hand. |
 | **Uses of a file** (hotspots) are estimated from imports and class names; Go has none | No code is parsed ([decision 18](decisions.md)). | — |
+| **Badges count lines added**, not who owns each line today | `git blame` on every file would take minutes. | — |
+| **Badges about reviews** are missing without a token, and read 50 reviews per pull request | Only GraphQL gives them in bulk. | Nothing to do on GitHub: the build has a token. |
+| **Letters of the badges** (Banana, Hissss…) are left out over 4 million lines added | The whole history of the code is read once. | — |
+| **Links of a data model** are guessed from types and names | No code is executed or fully parsed. | — |
 | **Review effort** knows the size and place of a change, not its difficulty | It is computed from the diff ([decision 19](decisions.md)). | The tooltip gives its numbers. |
 | **Reasons of the detection and error messages of the build** are in English in every language | They come from the build. | — |
 | **Regex readers miss unusual code** (routes built dynamically, models declared indirectly) | No code is executed or fully parsed. | — |

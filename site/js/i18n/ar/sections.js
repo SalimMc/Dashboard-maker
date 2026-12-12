@@ -38,7 +38,6 @@ export default {
   'Stars received': 'النجوم المستلمة',
   'Forks received': 'النسخ (forks) المستلمة',
   'People': 'الأشخاص',
-  'most commits first': 'الأكثر إيداعات أولًا',
   'Not analyzed': 'لم تُحلَّل',
   'Reason': 'السبب',
   'easy review': 'مراجعة سهلة',

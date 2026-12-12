@@ -5,13 +5,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { badgeTally } from '../scripts/analyzers/repo/badges.js';
-import { fixedBadges, jubilees } from '../scripts/lib/badges-fixed.js';
-import { liveBadges } from '../scripts/lib/badges-live.js';
+import { fixedBadges, jubilees } from '../scripts/lib/badges/fixed.js';
+import { liveBadges } from '../scripts/lib/badges/live.js';
 import { bursts, dayTotals, moments, prefixOf, streakDays } from '../scripts/lib/commit-facts.js';
 import { achievementsOf, keepSaved, reachedByBest, reachedByTotal } from '../scripts/lib/milestones.js';
 import { nextHistory, parseHistory } from '../scripts/lib/snapshots.js';
 import { zonedClock } from '../scripts/lib/time.js';
-import { ACHIEVEMENTS, FIXED, LIVE, UNITS } from '../site/js/sections/awards-catalog.js';
+import { ACHIEVEMENTS, FIXED, UNITS } from '../site/js/sections/awards-catalog.js';
+import { LIVE } from '../site/js/sections/awards-live.js';
 
 const at = (text) => Date.parse(`${text}Z`) / 1000;
 const clock = zonedClock('UTC');
@@ -49,7 +50,7 @@ test('live badges rank people, the lowest first when it wins, without the hidden
 test('fixed badges name who was there, and say nothing about a beginning that was not read', () => {
   const ids = (whole) => fixedBadges(work, whole).map((b) => `${b.id}${b.n || ''} ${b.login}`);
   assert.deepEqual(ids({ commits: true, pulls: true, issues: true }).sort(),
-    ['firstmerge ann', 'firsttest ann', 'founder ann', 'funeral ann', 'genesis bob', 'linejubilee1000 bob', 'linejubilee10000 bot'].sort());
+    ['firstmerge ann', 'firsttest ann', 'founder ann', 'funeral ann', 'genesis bob', 'linejubilee1 ann', 'linejubilee10 ann', 'linejubilee100 bob', 'linejubilee1000 bob', 'linejubilee10000 bot'].sort());
   assert.deepEqual(ids({ commits: false, pulls: false, issues: false }), []);
   assert.deepEqual(jubilees(2500, [100, 500], 1000), [100, 500, 1000, 2000]);
 });

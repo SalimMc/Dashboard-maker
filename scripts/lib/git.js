@@ -6,9 +6,10 @@
  * and hooks are never fetched or run, and files are read only if they are regular files under a size cap.
  */
 
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createInterface } from 'node:readline';
 import { isRepoFullName } from '../../site/js/shared/targets.js';
 
 /** Files bigger than this are never read as text (they are counted, not parsed). */
@@ -26,6 +27,28 @@ export function git(dir, ...args) {
   return execFileSync('git', ['-C', dir, '-c', 'core.hooksPath=/dev/null', ...args], {
     encoding: 'utf8', maxBuffer: 1 << 30, env: GIT_ENV, stdio: ['ignore', 'pipe', 'pipe'],
   });
+}
+
+/**
+ * Runs git in a repository and gives its standard output line by line, for outputs too big to be held in memory.
+ * @param {string} dir - Repository folder.
+ * @param {...string} args - Git arguments.
+ * @returns {AsyncGenerator<string>} Lines; git is stopped when the reader stops.
+ */
+export async function* gitLines(dir, ...args) {
+  const child = spawn('git', ['-C', dir, '-c', 'core.hooksPath=/dev/null', ...args], { env: GIT_ENV, stdio: ['ignore', 'pipe', 'ignore'] });
+  const ended = new Promise((resolve, reject) => {
+    child.once('error', reject);
+    child.once('close', resolve);
+  });
+  ended.catch(() => {}); // thrown below, once the output is read
+  try {
+    yield* createInterface({ input: child.stdout, crlfDelay: Infinity });
+    const code = await ended;
+    if (code) throw new Error(`git ${args[0]} stopped with code ${code}`);
+  } finally {
+    child.kill();
+  }
 }
 
 /**

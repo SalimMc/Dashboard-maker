@@ -7,7 +7,7 @@ import { fmtDate } from '../core/dates.js';
 import { ago, baseName, esc } from '../core/format.js';
 import { count, t } from '../core/i18n.js';
 import { fileLink, itemLink, itemUrl } from '../core/links.js';
-import { faces, nameOf, person, pill } from '../core/ui.js';
+import { avatar, faces, nameOf, pill } from '../core/ui.js';
 import { statusBadge } from './screen-status.js';
 
 /**
@@ -34,7 +34,7 @@ function fileBlock(kind, f, page) {
     ${esc(count(f.lines, 'line'))}${f.inPull ? '' : ` · ${esc(count(f.commits, 'commit'))}<br>${esc(t('Last change {ago} by {name}', { ago: ago(f.lastModified), name: nameOf(f.lastAuthor, page.people) }))}`}`;
   return `<div class="file"><div class="file-kind">${esc(t(kind))}${f.inPull ? pullPill(f.inPull, page, 'warn', t('only in PR {n}', { n: `#${f.inPull}` })) : ''}</div>
     ${f.inPull ? `<span class="mono">${esc(baseName(f.path))}</span>` : fileLink(page, f.path, baseName(f.path))}
-    ${f.creator ? `<div class="file-author"><span class="muted small">${esc(t('Initial author'))}</span>${person(f.creator, page.people)}</div>` : ''}
+    ${f.creator ? `<div class="file-author">${avatar(f.creator, page.people)}<div><span class="muted small">${esc(t('Initial author'))}</span><b><bdi>${esc(nameOf(f.creator, page.people))}</bdi></b></div></div>` : ''}
     <p class="muted small">${history}</p>${others.length ? `<p class="muted small file-also">${esc(t('Also:'))} ${faces(others.slice(0, 8), page.people)}</p>` : ''}</div>`;
 }
 

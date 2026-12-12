@@ -38,7 +38,6 @@ export default {
   'Stars received': 'Získané hvězdy',
   'Forks received': 'Získané forky',
   'People': 'Lidé',
-  'most commits first': 'nejvíc commitů první',
   'Not analyzed': 'Neanalyzováno',
   'Reason': 'Důvod',
   'easy review': 'snadné review',

@@ -15,37 +15,13 @@
 
 import { isTestPath, languageOf } from '../../../site/js/shared/languages.js';
 import { fileActivity, rankHotspots } from '../../lib/hotspots.js';
-import { readSources } from '../../lib/sources.js';
+import { focusFolder, readSources } from '../../lib/sources.js';
 
 /** Files listed in each ranking. */
 const LISTED = 15;
 
 /** Files ranked one by one, to bound the size of data.json. */
 const MAX_HOTSPOTS = 2000;
-
-/**
- * Finds the folder where the code really branches out: starting at the root, goes down while a single
- * subfolder holds at least 80% of the lines (app/src/main/java/com/acme/… in an Android project).
- * @param {Map<string, number>} lines - Path -> lines (production files).
- * @returns {string} The folder, "" for the root, otherwise ending with "/".
- */
-export function focusFolder(lines) {
-  const total = [...lines.values()].reduce((a, b) => a + b, 0);
-  let base = '';
-  for (;;) {
-    const children = new Map();
-    for (const [p, n] of lines) {
-      if (!p.startsWith(base)) continue;
-      const rest = p.slice(base.length);
-      if (!rest.includes('/')) continue;
-      const child = rest.slice(0, rest.indexOf('/') + 1);
-      children.set(child, (children.get(child) || 0) + n);
-    }
-    const [top] = [...children].sort((a, b) => b[1] - a[1]);
-    if (!top || top[1] < total * 0.8 || children.size === 0) return base;
-    base += top[0];
-  }
-}
 
 /**
  * Adds `lines` to a group entry of a map, creating it on first use.

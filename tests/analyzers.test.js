@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { weekdayHourMatrix } from '../scripts/analyzers/repo/activity.js';
-import { focusFolder } from '../scripts/analyzers/repo/code.js';
+import { focusFolder } from '../scripts/lib/sources.js';
 import { totalsByPerson } from '../scripts/analyzers/repo/contributors.js';
 import { readersFor } from '../scripts/analyzers/repo/data-model.js';
 import { assetCategories, engineOf } from '../scripts/analyzers/repo/game.js';

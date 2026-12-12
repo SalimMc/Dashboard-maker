@@ -29,7 +29,7 @@ export const statusName = (id) => t(STATUSES.find(([s]) => s === id)[1]);
 export function statusBadge({ status, missing }) {
   const reasons = { screen: t('the screen is not merged'), viewModel: t('the ViewModel is not merged'), issues: t('an issue is open') };
   const why = status === 'in-dev' ? missing.map((m) => reasons[m]).join(', ') : t(STATUSES.find(([s]) => s === status)[2]);
-  return `<span class="status status-${status}" title="${esc(why)}">${esc(statusName(status))}</span>`;
+  return `<span class="status status-${status}" title="${esc(why)}">${esc(statusName(status))} <small>· ${esc(t('auto'))}</small></span>`;
 }
 
 /**

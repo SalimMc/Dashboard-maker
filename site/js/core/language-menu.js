@@ -15,6 +15,13 @@ import { chooseLanguage, language, LANGUAGES } from './i18n.js';
 export const flag = (id) => `<img class="flag" src="flags/${id}.svg" alt="">`;
 
 /**
+ * Letters shown next to the flag: those people know, which are not always the code of the language.
+ * @param {{id: string, code?: string}} l - Language.
+ * @returns {string} Plain text.
+ */
+const letters = ({ id, code = id }) => code.toUpperCase();
+
+/**
  * Fills the menu and applies the choices made in it.
  * @param {HTMLDetailsElement} menu - Menu: a <summary> and a .menu-list.
  * @param {string[]} parts - Dictionary files of the page.
@@ -25,8 +32,8 @@ export function wireLanguage(menu, parts, onChange) {
   const summary = $('summary', menu);
   const draw = () => {
     const { id } = language();
-    summary.innerHTML = `${flag(id)}<span>${id.toUpperCase()}</span>`;
-    $('.menu-list', menu).innerHTML = LANGUAGES.map((l) => `<button type="button" value="${l.id}"${l.id === id ? ' aria-current="true"' : ''}>${flag(l.id)}<b>${l.id.toUpperCase()}</b>
+    summary.innerHTML = `${flag(id)}<span>${letters(language())}</span>`;
+    $('.menu-list', menu).innerHTML = LANGUAGES.map((l) => `<button type="button" value="${l.id}"${l.id === id ? ' aria-current="true"' : ''}>${flag(l.id)}<b>${letters(l)}</b>
       <span class="muted" lang="${l.id}">${l.name}</span></button>`).join('');
   };
   const close = () => { menu.open = false; };

@@ -62,7 +62,8 @@ test('every repository section builds from a real clone', async () => {
   assert.deepEqual(screens.counts, { units: 1, planned: 0, 'in-dev': 0, developed: 0, finalized: 1 });
   assert.equal(screens.units[0].screen.creator, 'bob');
   assert.equal(screens.units[0].screen.commits, 2);
-  assert.deepEqual(sections['data-model'].data.collections, [{ name: 'users', refs: 1, files: 1 }]);
+  assert.deepEqual(sections['data-model'].data.collections.map(({ name, refs, files }) => ({ name, refs, files })), [{ name: 'users', refs: 1, files: 1 }]);
+  assert.ok(sections.badges.data.live.some((b) => b.id === 'storyteller') && sections.badges.data.fixed.some((b) => b.id === 'firstscreen'));
   assert.equal(sections.code.data.testFiles, 1);
 
   const trends = sections.trends.data;

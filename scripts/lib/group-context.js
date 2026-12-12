@@ -75,6 +75,11 @@ export function createGroupContext({ config, gh, parts }) {
     histories: once(async () => fileHistories(await commits())),
     pulls: merged((ctx) => ctx.pulls(), 'created_at'),
     issues: merged((ctx) => ctx.issues(), 'created_at'),
+    commitDetails: once(async () => new Map((await Promise.all(parts.map((p) => p.ctx.commitDetails()))).flatMap((details) => [...details]))),
+    itemFacts: once(async () => {
+      const all = await Promise.all(parts.map((p) => p.ctx.itemFacts()));
+      return all.every(Boolean) ? { pulls: all.flatMap((f) => f.pulls), issues: all.flatMap((f) => f.issues) } : null; // records of a part of the members would be wrong
+    }),
     hidden: (login) => parts.some((p) => p.ctx.hidden(login)),
     get people() {
       return Object.assign({}, ...parts.map((p) => p.ctx.people));

@@ -3,8 +3,8 @@
  *
  * Output:
  *   { repos: [{ repo, url, description, language, type, label, confidence, stars, forks, commits, contributors,
- *       openPulls, openIssues, lines, add, del, lastCommit: unix | null }] (most commits first; `add`, `del`: lines added and
- *       deleted since the beginning, merge commits excluded),
+ *       openPulls, openIssues, lines, add, del, lastCommit: unix | null, report }] (most commits first; `add`, `del`: lines added and
+ *       deleted since the beginning, merge commits excluded; `report`: see repoReport() in scripts/lib/repo-report.js),
  *     totals: { repos, commits, contributors, openPulls, openIssues, stars, add, del },
  *     skipped: [{ repo, reason }] (members that could not be analyzed),
  *     weeks: [YYYY-MM-DD], perRepo: [{ repo, commits, merged, added, deleted }] (one number per period, same periods for all:
@@ -12,6 +12,7 @@
  */
 
 import { periodValues } from '../../lib/period-values.js';
+import { repoReport } from '../../lib/repo-report.js';
 import { sourceLines } from '../../lib/sources.js';
 import { periodSeries } from '../../lib/time.js';
 
@@ -33,6 +34,7 @@ export async function memberSummary(ctx, part) {
     openPulls: pulls.filter((p) => p.state === 'open').length, openIssues: issues.filter((i) => i.state === 'open').length,
     lines: [...sourceLines(part.ctx).values()].reduce((a, b) => a + b, 0),
     add: own.reduce((n, c) => n + c.add, 0), del: own.reduce((n, c) => n + c.del, 0), lastCommit: commits[0]?.time ?? null, logins,
+    report: repoReport({ commits, pulls, issues, tags: part.ctx.tags(), archived: Boolean(info.archived) }, ctx.hidden, Math.floor(Date.now() / 1000)),
   };
 }
 

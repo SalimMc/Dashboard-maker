@@ -2,15 +2,18 @@
  * @file "Badges" section: who holds which record, and who was there for the great moments.
  *
  * Output:
- *   { live: [{ id, lowest?, ranking: [[login, value]] }] (10 people at most, the holder first; people with the same value as
- *       the first one hold it too), see scripts/lib/badges-live.js,
- *     fixed: [{ id, n?, login, t: unix }] (oldest first), see scripts/lib/badges-fixed.js,
+ *   { live: [{ id, lowest?, ranking: [[login, value, shown?, partner?]] }] (10 people at most, the holder first; people with the same
+ *       value as the first one hold it too; `shown`: what to write when it is not the value; `partner`: the second person of a pair),
+ *       see scripts/lib/badges/live.js,
+ *     fixed: [{ id, n?, login, t: unix }] (oldest first), see scripts/lib/badges/fixed.js,
  *     tally: [{ login, live, fixed }] (badges of each person, most first) }
  */
 
-import { fixedBadges } from '../../lib/badges-fixed.js';
-import { liveBadges } from '../../lib/badges-live.js';
+import { fixedBadges } from '../../lib/badges/fixed.js';
+import { liveBadges } from '../../lib/badges/live.js';
+import { readSources } from '../../lib/sources.js';
 import { zonedClock } from '../../lib/time.js';
+import { findScreenUnits } from './screens.js';
 
 const RANKED = 10;
 
@@ -26,7 +29,10 @@ export function badgeTally(live, fixed) {
     const row = rows.get(login) || rows.set(login, { login, live: 0, fixed: 0 }).get(login);
     row[kind]++;
   };
-  for (const { ranking } of live) for (const [login, v] of ranking) if (v === ranking[0][1]) add(login, 'live');
+  for (const { ranking } of live) {
+    const held = ranking.filter(([, v]) => v === ranking[0][1]).flatMap(([login, , , partner]) => [login, partner]).filter(Boolean);
+    for (const login of new Set(held)) add(login, 'live');
+  }
   for (const { login } of fixed) add(login, 'fixed');
   return [...rows.values()].sort((a, b) => b.live + b.fixed - a.live - a.fixed || b.live - a.live || a.login.localeCompare(b.login));
 }
@@ -46,13 +52,30 @@ async function wholeLists(repos) {
 }
 
 /**
+ * Screens of the project, with paths as the context writes them.
+ * @param {object} ctx - Repository or group context.
+ * @returns {{screen: string | null, viewModel: string | null}[]} Units of findScreenUnits().
+ */
+function screensOf(ctx) {
+  if (!ctx.parts) return findScreenUnits(ctx.ownFiles());
+  const within = (repo, path) => path && `${repo}/${path}`;
+  return ctx.parts.flatMap((p) => screensOf(p.ctx).map((u) => ({ screen: within(p.repo, u.screen), viewModel: within(p.repo, u.viewModel) })));
+}
+
+/**
  * Builds the badges section.
  * @param {object} ctx - Repository or group context.
  * @returns {Promise<object>} The section data described above.
  */
 export async function analyze(ctx) {
-  const [all, pulls, issues] = await Promise.all([ctx.commits(), ctx.pulls(), ctx.issues()]);
-  const work = { commits: all.filter((c) => !c.merge).sort((a, b) => a.time - b.time), pulls, issues };
+  const [all, pulls, issues, histories, details, facts] = await Promise.all([ctx.commits(), ctx.pulls(), ctx.issues(), ctx.histories(), ctx.commitDetails(), ctx.itemFacts()]);
+  const ordered = [...all].sort((a, b) => a.time - b.time);
+  const units = screensOf(ctx);
+  const work = {
+    commits: ordered.filter((c) => !c.merge), merges: ordered.filter((c) => c.merge), pulls, issues, details, facts, period: ctx.period,
+    code: { sources: readSources(ctx), histories, screens: units },
+    screens: units.map((u) => histories.get(u.screen)).filter(Boolean).map((h) => ({ login: h.creator, t: h.created })),
+  };
   const whole = await wholeLists(ctx.parts?.map((p) => p.ctx) || [ctx]);
   const live = liveBadges(work, zonedClock(ctx.settings.timezone), ctx.hidden);
   const fixed = fixedBadges(work, whole).filter((b) => !ctx.hidden(b.login));

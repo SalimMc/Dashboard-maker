@@ -9,6 +9,9 @@
 /** Share of the score of each criterion. */
 export const WEIGHTS = { activity: 0.45, uses: 0.3, lines: 0.25 };
 
+/** Authors named for each file; the others are only counted. */
+const MAX_OWNERS = 10;
+
 /** A change counts half as much after this many days. */
 export const HALF_LIFE_DAYS = 30;
 
@@ -91,7 +94,7 @@ export function rankHotspots({ activity, lines, uses, isTest }) {
     const owners = ownersOf(f.a.added);
     return {
       path: f.path, test: f.test, score: Math.round(points / known), commits: f.a.commits, last: f.a.last, activity: Math.round(f.a.heat * 10) / 10,
-      lines: f.lines, uses: f.uses, authors: owners.length, owners: owners.slice(0, 3),
+      lines: f.lines, uses: f.uses, authors: owners.length, owners: owners.slice(0, MAX_OWNERS),
     };
   }).sort((a, b) => b.score - a.score || b.activity - a.activity);
 }
