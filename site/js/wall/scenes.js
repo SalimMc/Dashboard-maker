@@ -81,8 +81,5 @@ function books({ written }) {
     <div class="wall-books" aria-hidden="true">${Array.from({ length: Math.min(novels, MAX_BOOKS) }, (_, i) => spine(i)).join('')}</div>`);
 }
 
-/** A pause for the eyes: 20 seconds, the time of a scene. */
-const breathe = () => scene(t('Rest your eyes'), `<div class="wall-breathe"><div><span>${esc(t('Breathe in'))}</span><span>${esc(t('Breathe out'))}</span></div><p class="muted">${esc(t('Look at something far away until the next scene.'))}</p></div>`);
-
 /** Scenes in the order of the show: what to do first. */
-export const SCENES = { today, reviews, days, race, issues, hours, pulls, record, galaxy, goals, hotspots, year, books, breathe };
+export const SCENES = { today, reviews, days, race, issues, hours, pulls, record, galaxy, goals, hotspots, year, books };

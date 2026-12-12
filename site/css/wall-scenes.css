@@ -1,5 +1,5 @@
 /* Scenes of the second screen that came after the first ones of wall.css: the clock that turns, the last days, the goals, the
-   year, the books and the pause. */
+   year and the books. */
 
 /* Clock: a hand goes round in 24 seconds, one per hour, and each ray jumps when it passes. */
 .wall-clock .hand { fill: var(--accent); opacity: .22; pointer-events: none; animation: turn-hand 24s linear infinite; }
@@ -53,16 +53,8 @@
 .wall-books i::after { content: ""; position: absolute; inset: 44% 18% auto; height: 14%; border-block: 2px solid color-mix(in srgb, white 60%, transparent); }
 @keyframes drop-book { from { opacity: 0; transform: translateY(-60vh) rotate(9deg); } }
 
-/* Pause: four breaths, 5 seconds each */
-.wall-breathe { display: grid; flex: 1; place-content: center; justify-items: center; gap: 4em; font-size: 1.2em; text-align: center; }
-.wall-breathe > div { display: grid; place-items: center; width: min(30vh, 22vw); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 55%, transparent), color-mix(in srgb, var(--accent) 12%, transparent) 70%); box-shadow: 0 0 0 1.6em color-mix(in srgb, var(--accent) 9%, transparent), 0 0 0 3.6em color-mix(in srgb, var(--accent) 5%, transparent); animation: breath 10s ease-in-out infinite; }
-@keyframes breath { 0%, 100% { transform: scale(.72); } 50% { transform: scale(1.12); } }
-.wall-breathe span { grid-area: 1 / 1; font-size: 1.4em; font-weight: 700; animation: breath-in 10s linear infinite; } .wall-breathe span + span { animation-name: breath-out; }
-@keyframes breath-in { 0%, 42% { opacity: 1; } 50%, 92% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes breath-out { 0%, 42% { opacity: 0; } 50%, 92% { opacity: 1; } 100% { opacity: 0; } }
-
 @media (max-width: 620px) {
   .wall-goals li { flex-wrap: wrap; gap: .8em; } .wall-goals .medal { display: none; } .wall-days b { font-size: 1.1em; } .wall-days li { font-size: 1em; }
   .wall-days .today { display: none; } .wall-days .now:has(.today) > span:not(.today) { display: inline; }
-  .wall-breathe > div { width: 170px; } .wall-year i:nth-last-child(n+183) { display: none; }
+  .wall-year i:nth-last-child(n+183) { display: none; }
 }

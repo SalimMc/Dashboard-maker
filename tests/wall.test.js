@@ -54,9 +54,9 @@ test('repositories with the most commits of the period are followed first, then 
   assert.deepEqual(wallRepos({ target: { kind: 'user', login: 'ann' }, sections: [] }), []);
 });
 
-test('a dashboard without sections only has the pause, and one repository turns its folders into planets', () => {
+test('a dashboard without sections has no scene, and one repository turns its folders into planets', () => {
   const empty = wallFacts({ target: { kind: 'repo', repo: 'o/x' }, sections: [] }, '2026-12-12');
-  assert.deepEqual(Object.keys(SCENES).filter((name) => SCENES[name](empty, { people: {}, title: 'x' }, 0)), ['breathe']);
+  assert.deepEqual(Object.keys(SCENES).filter((name) => SCENES[name](empty, { people: {}, title: 'x' }, 0)), []);
   const folders = [{ folder: 'lib', lines: 25 }, { folder: 'app', lines: 100 }, { folder: 'void', lines: 0 }];
   assert.deepEqual(planets({ target: { repo: 'o/x' }, sections: [section('code', { folders })] }).map((p) => [p.name, p.size]), [['app', 1], ['lib', 0.5]]);
   assert.deepEqual(planets({ target: {}, sections: [section('languages', { byBytes: [{ language: 'C', bytes: 4 }] })] }).map((p) => [p.name, p.word]), [['C', 'byte']]);

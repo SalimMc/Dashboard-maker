@@ -195,7 +195,7 @@ holds the section it comes from.
 
 | Part | Shows | From |
 |---|---|---|
-| Scenes, 20 seconds each | today against an ordinary day (average of the days with work among the last 28), pull requests to review (drafts left out), commits per day over the last 7 days, commits per person this period, hours of work, a record to take, projects, folders or languages as planets, hotspots, the lines written as novels (50 lines a page, 300 pages), a pause for the eyes | Trends or Work, Activity, Pull requests, Projects or Code, Badges |
+| Scenes, 20 seconds each | today against an ordinary day (average of the days with work among the last 28), pull requests to review (drafts left out), commits per day over the last 7 days, commits per person this period, hours of work, a record to take, projects, folders or languages as planets, hotspots, the lines written as novels (50 lines a page, 300 pages) | Trends or Work, Activity, Pull requests, Projects or Code, Badges |
 | More scenes for a person | open issues assigned to them, their open pull requests and what each one waits for, the achievements closest to their next level, their year | Issues, Pull requests, Achievements, Contributions or Work |
 | Live on GitHub | commits, pull requests and issues; what is new is announced in large | GitHub API, every minute |
 | Edge of the screen | green, red or orange: last run of the checks on a push, in the most active repository | GitHub API, every two minutes |

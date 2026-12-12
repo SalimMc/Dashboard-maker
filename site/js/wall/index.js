@@ -38,7 +38,7 @@ const frame = () => `<div class="wall"><section class="wall-stage"><div class="w
  * @param {object} facts - Facts (facts.js); read again each time, since the live commits add to them.
  * @param {object} page - Page context.
  * @returns {{move: (by: number) => void, refresh: (changed: string[]) => void, pause: (on: boolean) => void, stop: () => void}} Controls;
- *   `refresh` draws the scene again when it is one of these.
+ *   `refresh` draws the scene again when it is one of these, or when there was none.
  */
 function runShow(wall, facts, page) {
   const dots = $('.wall-dots', wall);
@@ -50,6 +50,12 @@ function runShow(wall, facts, page) {
   const show = (by) => {
     clearTimeout(timer);
     names = Object.keys(SCENES).filter((id) => SCENES[id](facts, page, turn)); // GitHub can give one something to show
+    if (!names.length) { // a profile without activity: the rest of the page still lives
+      name = null;
+      dots.replaceChildren();
+      $('.wall-scene', wall).innerHTML = `<div class="card"><div class="wall-empty"><span class="wall-icon">🌱</span><p>${esc(t('Nothing yet.'))}</p></div></div>`;
+      return;
+    }
     const index = Math.max(0, names.indexOf(name)) + by;
     if (index >= names.length) turn++;
     const at = (index + names.length) % names.length;
@@ -66,7 +72,7 @@ function runShow(wall, facts, page) {
   show(0);
   return {
     move: show,
-    refresh: (changed) => changed.includes(name) && show(0),
+    refresh: (changed) => (!name || changed.includes(name)) && show(0),
     pause: (on) => { paused = on; show(0); },
     stop: () => clearTimeout(timer),
   };
