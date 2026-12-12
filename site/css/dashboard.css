@@ -3,6 +3,18 @@
 .tabs { display: flex; gap: 4px; background: var(--surface2); padding: 4px; border-radius: 12px; flex-wrap: wrap; }
 .tabs a, .tabs button { padding: 7px 14px; border: 0; border-radius: 9px; background: none; color: var(--muted); font: inherit; font-weight: 500; cursor: pointer; }
 .tabs.small button { padding: 5px 11px; }
+/* The top bar keeps to one line: the age takes two, the name is cut, the tabs get closer (data-tight, set by tabs.js), then they scroll. */
+@media (min-width: 901px) {
+  .topbar { flex-wrap: nowrap; }
+  .topbar > .tabs { flex: 0 1 auto; flex-wrap: nowrap; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .topbar > .tabs a { flex: none; white-space: nowrap; }
+  .topbar:has([data-tight]) { gap: 14px; padding-inline: 16px; }
+  .topbar > [data-tight] { gap: 1px; } .topbar > [data-tight] a { padding-inline: 10px; font-size: 13.5px; }
+  .topbar > [data-tight="2"] a { padding-inline: 7px; font-size: 12.5px; }
+  .topbar .brand { flex: 0 30 auto; min-width: 120px; max-width: 300px; }
+  .brand > div { min-width: 0; } .brand :is(h1, a) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .topbar-right { flex: 0 100 auto; } #updated { min-width: 88px; line-height: 1.3; text-align: end; text-wrap: balance; }
+}
 .tabs a:hover, .tabs button:hover:not(:disabled) { text-decoration: none; color: var(--text); }
 .tabs button:disabled { opacity: .35; cursor: default; }
 .tabs a.on, .tabs button[aria-pressed=true] { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }

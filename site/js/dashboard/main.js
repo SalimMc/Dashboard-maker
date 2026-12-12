@@ -28,7 +28,7 @@ import { openWall, WALL } from '../wall/index.js';
 import { updateFor, watchData } from './live.js';
 import { renderSettings, SETTINGS } from './settings.js';
 import { watchSince } from './since.js';
-import { onPage, repoHash, repoNav, resolveHash, tabLinks } from './tabs.js';
+import { fitTabs, onPage, repoHash, repoNav, resolveHash, tabLinks } from './tabs.js';
 
 /** Dictionary files this page needs (site/js/i18n/). */
 const TEXTS = ['common', 'catalog', 'dashboard', 'sections', 'awards', 'records', 'project', 'special', 'wall'];
@@ -91,6 +91,7 @@ function show(data, page, opening) {
   }
   const { tab, section } = settings ? {} : resolveHash(data.sections, location.hash.slice(1));
   $('#tabs').innerHTML = tabLinks(data.sections, tab);
+  fitTabs($('#tabs'));
   $('#settingsBtn').classList.toggle('on', settings);
   if (settings) {
     $('#main').innerHTML = '<section class="stack" id="section"></section>';
@@ -170,6 +171,8 @@ function build(first) {
   showPicture(pictureOf(data.target, data.settings));
   wireLanguage($('#language'), TEXTS, redraw);
   initTheme($('#themeBtn'), redraw); // charts take the colors of the theme
+  window.addEventListener('resize', () => fitTabs($('#tabs')));
+  document.fonts.addEventListener('loadingdone', () => fitTabs($('#tabs')));
   window.addEventListener('hashchange', () => {
     draw(data, true);
     scrollTo(0, 0);

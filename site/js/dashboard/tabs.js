@@ -74,6 +74,19 @@ export function tabLinks(sections, tab) {
 }
 
 /**
+ * Keeps the tabs on one line: gets them closer, in two steps, when the window is too narrow. When that is not enough they
+ * scroll, with the open one in the middle.
+ * @param {HTMLElement} nav - Element holding the tabs.
+ * @returns {void}
+ */
+export function fitTabs(nav) {
+  delete nav.dataset.tight;
+  for (const step of [1, 2]) if (nav.scrollWidth > nav.clientWidth + 1) nav.dataset.tight = step;
+  const [tab, all] = [nav.querySelector('.on'), nav].map((el) => el?.getBoundingClientRect());
+  if (tab) nav.scrollLeft += tab.left + tab.width / 2 - all.left - all.width / 2;
+}
+
+/**
  * Head of the "By repository" tab: the repositories, then the sub-pages of the open one.
  * @param {object[]} sections - data.sections.
  * @param {object} current - Open section (with a `repo`).

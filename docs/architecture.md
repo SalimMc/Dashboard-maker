@@ -62,7 +62,8 @@ The site is static HTML, CSS and native ES modules, plus Chart.js from a CDN. It
 
 - `index.html` + `js/dashboard/main.js`: loads `data.json`; if not configured, redirects to the setup
   page; otherwise shows the section named in the URL hash. Only the open section is in the page. `tabs.js` decides
-  the tabs: one per group-wide section, then "By repository", which gathers the sections carrying a `repo`. `#settings`
+  the tabs: one per group-wide section, then "By repository", which gathers the sections carrying a `repo`. Above 900 px
+  the top bar keeps to one line: the tabs get closer when they do not fit, then scroll. `#settings`
   (`settings.js`) links to the setup page and holds the display choices of the visitor. `#live` (`js/wall/`) is the second screen:
   `facts.js` takes what it shows from `data.json`, `scenes.js` draws it, and `feed.js` reads GitHub every minute. Above the sections, `since.js` says what happened on GitHub since the build. An open page looks for new data every hour at five past and when the visitor comes back to it (`live.js`) and redraws itself in
   place; it reloads when the engine version changed too.
