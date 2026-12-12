@@ -4,7 +4,9 @@
  * shows what is theirs (owner-facts.js). Pure functions.
  */
 
+import { parseAccount } from '../shared/link-lists.js';
 import { dataOf, ownerFacts, ownerOf } from './owner-facts.js';
+import { shownVideos } from './videos/list.js';
 
 /** Days the usual day is computed on. */
 const RECENT_DAYS = 28;
@@ -128,6 +130,8 @@ export function wallFacts(data, today) {
   return {
     me,
     buddies: me && data.settings?.buddies?.length ? { logins: data.settings.buddies, news: [] } : null, // read live (buddies.js)
+    accounts: me && { list: (data.settings?.accounts || []).map(parseAccount).filter(Boolean), state: {}, missing: new Set() }, // read live (accounts/)
+    videos: me && { channels: data.channels || [], list: shownVideos(data.channels || [], {}) }, // then live (videos/)
     today: dayFacts(data, today),
     race: activity?.periods?.at(-1)?.people.slice(0, 6) || [],
     hours: heatmap && [...Array(24).keys()].map((h) => heatmap.reduce((n, day) => n + day[h], 0)),

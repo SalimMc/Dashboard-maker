@@ -88,7 +88,12 @@
 .wall-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; min-height: 0; }
 .wall-time { display: flex; justify-content: flex-end; font-family: var(--title-font); font-size: clamp(54px, 6.6vw, 150px); font-weight: 700; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 [dir=rtl] .wall-time { justify-content: flex-start; }
-.wall-time span { animation: rise-in .5s cubic-bezier(.2, .8, .2, 1) backwards; white-space: pre; }
+.wall-time span { white-space: pre; animation: rise-in .5s cubic-bezier(.2, .8, .2, 1) backwards; }
+/* A digit that changes: the new one rolls in from above, the old one out below */
+.wall-time .rolls { position: relative; animation: roll-window .9s; } .wall-time i { display: block; font-style: normal; animation: roll-in .9s cubic-bezier(.3, 1.2, .5, 1); }
+.wall-time i + i { position: absolute; inset: 0; opacity: 0; text-align: center; animation-name: roll-out; }
+@keyframes roll-window { from, to { clip-path: inset(-.06em -.3em); } }
+@keyframes roll-in { from { transform: translateY(-105%); } } @keyframes roll-out { from { opacity: 1; transform: none; } to { opacity: 1; transform: translateY(105%); } }
 .wall-date { margin-top: .4em; color: var(--muted); font-size: 1.2em; text-align: end; }
 .wall-date::first-letter { text-transform: uppercase; }
 .wall-ci:not([hidden]) { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: .8em; color: var(--state); font-weight: 700; overflow-wrap: anywhere; }
@@ -113,6 +118,7 @@
 .wall-news { position: fixed; z-index: 5; inset: 0; display: grid; place-items: center; pointer-events: none; }
 .wall-news .card { display: flex; align-items: center; gap: 30px; max-width: min(1100px, 86vw); padding: 36px 48px; border: 2px solid var(--accent); background-color: var(--surface); box-shadow: 0 20px 90px color-mix(in srgb, var(--accent) 35%, transparent); animation: news 7s cubic-bezier(.2, 1.2, .4, 1) both; }
 @keyframes news { 0% { opacity: 0; transform: scale(.6) translateY(60px); } 8%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-40px); } }
+.news-picture { width: clamp(90px, 16vw, 300px); max-height: 40vh; border-radius: 14px; object-fit: cover; }
 .wall-news b { color: var(--accent); font-size: 1.2em; } .wall-news h2 { margin: .2em 0 .6em; font-size: 2em; line-height: 1.2; }
 .wall-controls { position: fixed; z-index: 6; inset-block-end: 10px; inset-inline-start: var(--edge); display: flex; align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); transition: opacity .4s, transform .4s; }
 .idle .wall-controls { opacity: 0; transform: translateY(30px); pointer-events: none; }

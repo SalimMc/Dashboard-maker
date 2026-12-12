@@ -1,12 +1,9 @@
 /**
- * @file Buddies: the setting, its card, and their news on the second screen.
+ * @file Buddies: their news on the second screen (the setting is in link-lists.test.js).
  */
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buddiesCard, buddiesProblem } from '../site/js/setup/buddies-card.js';
-import { buildConfig, normalizeConfig } from '../site/js/shared/config.js';
-import { MAX_BUDDIES, parseBuddies } from '../site/js/shared/settings.js';
 import { buddies, buddyEvents, buddyReads, buddyRows } from '../site/js/wall/buddies.js';
 import { wallFacts } from '../site/js/wall/facts.js';
 
@@ -14,27 +11,6 @@ const NOW = Date.parse('2026-12-12T12:00:00Z');
 const target = { kind: 'user', login: 'ann' };
 const item = (number, login, more = {}) => ({ number, title: `item ${number}`, user: { login }, state: 'open', repository_url: 'https://api.github.com/repos/o/a', created_at: '2026-12-11T10:00:00Z', updated_at: '2026-12-12T10:00:00Z', ...more });
 const commit = (sha, login, time = '2026-12-12T09:00:00Z') => ({ sha, commit: { message: `${sha}\n\nbody`, author: { name: 'bob' }, committer: { date: time } }, author: login && { login, avatar_url: 'a.png' }, repository: { full_name: 'o/a' }, parents: [] });
-
-test('buddies are links or logins, each one once', () => {
-  assert.deepEqual(parseBuddies(['https://github.com/Bob', '@cat', 'bob', 'o/a', '?']), { logins: ['bob', 'cat'], wrong: ['o/a', '?'] });
-  assert.match(buddiesProblem({ logins: [], wrong: ['o/a'] }), /o\/a/);
-  assert.match(buddiesProblem({ logins: Array(MAX_BUDDIES + 1).fill('x'), wrong: [] }), /10/);
-  assert.equal(buddiesProblem({ logins: ['bob'], wrong: [] }), '');
-});
-
-test('the config keeps the buddies, and refuses what is not a list of profiles', () => {
-  const config = buildConfig({ target, settings: { buddies: ['bob'] } });
-  assert.deepEqual(config.settings, { buddies: ['bob'] });
-  assert.deepEqual(normalizeConfig(config).config.settings.buddies, ['bob']);
-  assert.equal(buildConfig({ target, settings: { buddies: [] } }).settings, undefined);
-  for (const wrong of [['o/a'], [3], { a: 1 }, Array.from({ length: MAX_BUDDIES + 1 }, (_, i) => `b${i}`)]) assert.equal(normalizeConfig({ target, settings: { buddies: wrong } }).ok, false);
-});
-
-test('the card escapes and lists the buddies', () => {
-  const html = buddiesCard(['bob', 'cat']);
-  assert.match(html, /https:\/\/github\.com\/bob\nhttps:\/\/github\.com\/cat<\/textarea>/);
-  assert.match(html, /cat\.png/);
-});
 
 test('the searches take turns, two a minute, and nobody is forgotten', () => {
   const logins = ['a', 'b', 'c', 'd', 'e'];

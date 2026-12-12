@@ -4,6 +4,7 @@
  */
 
 import { createGitHub } from './github.js';
+import { readChannels } from './channels.js';
 import { createUserContext } from './context.js';
 import { knownFacts } from './known.js';
 import { prepareGroup, runGroupSections } from './group.js';
@@ -11,6 +12,7 @@ import { prepareRepo } from './repo-target.js';
 import { parseHistory } from './snapshots.js';
 import { runSections } from '../analyzers/index.js';
 import { defaultSections } from '../../site/js/shared/sections.js';
+import { accountOf } from '../../site/js/shared/targets.js';
 
 /**
  * Prepares the context of any target.
@@ -55,6 +57,7 @@ export async function buildDashboard(config, { token, workDir, host, engine, his
     sections = await runSections(ids, ctx, detection, log);
   }
   const known = await knownFacts(ctx, detection);
+  const channels = accountOf(config.target, config.settings) ? await readChannels(config.settings.channels, { saved: history.channels, log }) : [];
   log(`${gh.calls()} API calls`);
-  return { ...base, detection, people: ctx.people || {}, sections, known };
+  return { ...base, detection, people: ctx.people || {}, sections, known, ...(channels.length ? { channels } : {}) };
 }

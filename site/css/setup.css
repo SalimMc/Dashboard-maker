@@ -82,9 +82,9 @@ main:has(#config) { max-width: 1440px; }
 }
 @media (max-width: 600px) { .save-bar { position: static; } }
 
-/* Buddies card */
-#buddies { width: 100%; } #buddiesCard .alert { margin-top: 10px; }
-.buddies { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; } .buddies:empty { display: none; }
-.buddy { display: flex; align-items: center; gap: 8px; padding: 5px 14px 5px 6px; border: 1px solid var(--border); border-radius: 99px; color: var(--text); font-weight: 600; }
-.buddy img { width: 30px; height: 30px; border-radius: 50%; }
-.buddy.missing { border-color: var(--bad); color: var(--bad); text-decoration: line-through; } .buddy.missing img { display: none; }
+/* Lists of links: buddies, accounts, channels */
+.links-card textarea { width: 100%; } .links-card .alert { margin-top: 10px; }
+.link-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; } .link-tags:empty { display: none; }
+.link-tag { display: flex; align-items: center; gap: 8px; min-height: 42px; box-sizing: border-box; padding: 5px 14px; border: 1px solid var(--border); border-radius: 99px; color: var(--text); overflow-wrap: anywhere; }
+.link-tag img { width: 30px; height: 30px; margin-inline-start: -8px; border-radius: 50%; }
+.link-tag.missing { border-color: var(--bad); color: var(--bad); text-decoration: line-through; } .link-tag.missing img { display: none; }

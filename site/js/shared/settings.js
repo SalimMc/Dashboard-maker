@@ -3,10 +3,8 @@
  * Shared between the browser and Node: standard JavaScript only.
  */
 
-import { LOGIN_RE, parseTarget } from './targets.js';
-
-/** Most buddies: their commits are searched one person at a time. */
-export const MAX_BUDDIES = 10;
+import { LINK_LISTS, readLinks } from './link-lists.js';
+import { LOGIN_RE } from './targets.js';
 
 /** Days of the week, Monday first: allowed values of `weekStart`, and the row order of the activity heatmap. */
 export const WEEKDAYS = Object.freeze(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']);
@@ -21,10 +19,12 @@ export const CHOICES = Object.freeze({
 
 /**
  * Default settings. `account` is the login whose picture and name a group of picked repositories takes: the group
- * was picked from that profile. `buddies` are the logins whose news the second screen of a person shows.
+ * was picked from that profile. `buddies` (logins), `accounts` and `channels` (links)
+ * are what the second screen of a person follows (link-lists.js).
  */
 export const DEFAULT_SETTINGS = Object.freeze({
-  title: null, timezone: 'UTC', hideBots: true, account: null, period: 'week', weekStart: 'monday', dateFormat: 'day-month', clock: '24h', buddies: Object.freeze([]),
+  title: null, timezone: 'UTC', hideBots: true, account: null, period: 'week', weekStart: 'monday', dateFormat: 'day-month', clock: '24h',
+  buddies: Object.freeze([]), accounts: Object.freeze([]), channels: Object.freeze([]),
 });
 
 /**
@@ -43,17 +43,6 @@ export function isTimeZone(tz) {
 }
 
 /**
- * Reads the profiles of buddies.
- * @param {string[]} links - Links or logins.
- * @returns {{logins: string[], wrong: string[]}} Logins, each one once, and what is not a profile.
- */
-export function parseBuddies(links) {
-  const found = links.map((link) => ({ link, target: parseTarget(link) }));
-  const logins = found.filter(({ target }) => target?.kind === 'user').map(({ target }) => target.login);
-  return { logins: [...new Map(logins.map((l) => [l.toLowerCase(), l])).values()], wrong: found.filter(({ target }) => target?.kind !== 'user').map(({ link }) => String(link)) };
-}
-
-/**
  * Validates the settings of a config and fills in the defaults. Unknown keys are ignored.
  * @param {object | null | undefined} raw - The `settings` value of the file.
  * @param {string[]} errors - Receives a message per invalid value.
@@ -66,10 +55,12 @@ export function readSettings(raw, errors) {
   if (s.timezone != null) isTimeZone(s.timezone) ? (out.timezone = s.timezone) : errors.push(`Unknown time zone "${s.timezone}".`);
   if (s.hideBots != null) out.hideBots = Boolean(s.hideBots);
   if (s.account != null) LOGIN_RE.test(s.account) ? (out.account = s.account) : errors.push('"settings.account" must be a GitHub login.');
-  if (s.buddies != null) {
-    const { logins, wrong } = parseBuddies(Array.isArray(s.buddies) ? s.buddies : [s.buddies]);
-    if (wrong.length || logins.length > MAX_BUDDIES) errors.push(`"settings.buddies" must be a list of ${MAX_BUDDIES} GitHub logins at most.`);
-    else out.buddies = logins;
+  for (const [key, { max }] of Object.entries(LINK_LISTS)) {
+    if (s[key] == null) continue;
+    const { values, wrong } = readLinks(key, [s[key]].flat());
+    if (wrong.length) errors.push(`"settings.${key}" has links that are not recognized: ${wrong.join(', ')}.`);
+    else if (values.length > max) errors.push(`"settings.${key}" must be a list of ${max} links at most.`);
+    else out[key] = values;
   }
   for (const [key, allowed] of Object.entries(CHOICES)) {
     if (s[key] == null) continue;

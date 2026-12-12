@@ -10,9 +10,9 @@ import { nameOf, person } from '../core/ui.js';
 import { buddyEvents, buddyReads } from './buddies.js';
 import { eventLink, KINDS, peopleOf, textOf } from './event-view.js';
 import { commitEvents, itemEvents, itemKey, mergeFeed, mergeOpen, nextReads, openItems, readGitHub, runState } from './github.js';
+import { everyMinute } from './loop.js';
 
 const MINUTE = 60000;
-const NEWS_MS = 7000;
 /** Events of the buddies kept, before those of a same repository are put together. */
 const MAX_NEWS = 200;
 const CHECKS = { ok: later('Checks passed'), bad: later('Checks failed'), pending: later('Checks running') };
@@ -33,29 +33,25 @@ export function eventRow(event, page, fresh) {
 /**
  * Follows the repositories until the page closes.
  * @param {HTMLElement} wall - Page.
- * @param {{repos: string[], facts: object, page: object, since: string, signal: AbortSignal, onChange: (scenes: string[]) => void}} options - Repositories followed,
- *   facts whose count of today goes up with each new commit, page context, date of data.json, what ends it, and what to do when the facts of these scenes changed.
+ * @param {{repos: string[], facts: object, page: object, since: string, signal: AbortSignal, onChange: (scenes: string[]) => void, announce: (news: object) => void}} options - Repositories
+ *   followed, facts whose count of today goes up with each new commit, page context, date of data.json, what ends it, what to do when the facts of
+ *   these scenes changed, and how to announce something (news.js).
  * @returns {void}
  */
-export function followGitHub(wall, { repos, facts, page, since, signal, onChange }) {
+export function followGitHub(wall, { repos, facts, page, since, signal, onChange, announce: tell }) {
   let feed = facts.commits.map((c) => ({ id: c.sha, kind: 'commit', repo: c.repo, sha: c.sha, title: c.subject, login: c.login || page.target.login, time: new Date(c.time * 1000).toISOString() }));
   const seen = new Set(feed.map((e) => e.id));
   const started = Date.now();
   const until = { search: 0, core: 0 }; // when GitHub refuses, per limit
   let checks = null;
-  let newsTimer;
 
   const draw = (fresh = []) => {
     const ids = new Set(fresh.map((e) => e.id));
     $('.wall-feed ol', wall).innerHTML = feed.map((e) => eventRow(e, page, ids)).join('') || `<li class="muted">${esc(t('Nothing yet.'))}</li>`;
   };
   const announce = (event) => {
-    const [mark, , symbols] = KINDS[event.kind];
-    const news = $('.wall-news', wall);
-    news.innerHTML = `<div class="card"><span class="wall-icon">${mark}</span><div><b>${esc(textOf(event))}</b><h2><bdi>${esc(event.title)}</bdi></h2>${person(event.login, peopleOf(event, page))}</div></div>`;
-    if (symbols) burst($('.wall-icon', news), symbols, 22);
-    clearTimeout(newsTimer);
-    newsTimer = setTimeout(() => news.replaceChildren(), NEWS_MS);
+    const [icon, , symbols] = KINDS[event.kind];
+    tell({ icon, label: textOf(event), title: event.title, symbols, by: person(event.login, peopleOf(event, page)) });
   };
   const receive = (events) => {
     const merged = mergeFeed(feed, events.filter((e) => e.time), seen);
@@ -106,11 +102,9 @@ export function followGitHub(wall, { repos, facts, page, since, signal, onChange
     buddyItems: showBuddies('buddyItems'), buddyCommits: showBuddies('buddyCommits'),
   };
 
-  let minute = 0;
-  const read = async () => {
-    if (document.hidden) return;
+  draw();
+  everyMinute(async (minute) => {
     const reads = [...nextReads(minute, repos, since.slice(0, 10), facts.me?.login), ...buddyReads(minute, facts.buddies?.logins || [])];
-    minute++;
     for (const { kind, limit, path } of reads) {
       if (Date.now() < until[limit]) continue;
       const answer = await readGitHub(path);
@@ -120,10 +114,5 @@ export function followGitHub(wall, { repos, facts, page, since, signal, onChange
       $('.live-dot', wall).classList.toggle('off', !answer.data);
     }
     draw(); // the ages go on
-  };
-  draw();
-  read();
-  const timer = setInterval(read, MINUTE);
-  document.addEventListener('visibilitychange', () => minute || read(), { signal }); // opened in a tab nobody looked at yet
-  signal.addEventListener('abort', () => [timer, newsTimer].forEach(clearInterval));
+  }, signal);
 }

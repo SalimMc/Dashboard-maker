@@ -8,10 +8,15 @@ import { fmtLongDay, fmtTime } from '../core/dates.js';
 import { $, esc } from '../core/format.js';
 import { t } from '../core/i18n.js';
 import { enter } from '../core/motion.js';
+import { followAccounts } from './accounts/follow.js';
+import { ACCOUNT_SCENES } from './accounts/scene.js';
+import { showTime } from './clock.js';
 import { dayFacts, wallFacts, wallRepos } from './facts.js';
 import { followGitHub } from './feed.js';
 import { focusHtml, wireFocus } from './focus.js';
+import { createNews } from './news.js';
 import { SCENES } from './scenes.js';
+import { followVideos } from './videos/follow.js';
 
 /** Hash of the page. */
 export const WALL = 'live';
@@ -153,11 +158,7 @@ export function openWall(el, data, page) {
 
   const tick = () => {
     const now = new Date();
-    const time = fmtTime(now);
-    if ($('.wall-time', wall).textContent !== time) {
-      $('.wall-time', wall).innerHTML = [...time].map((c) => `<span>${esc(c)}</span>`).join('');
-      $('.wall-date', wall).textContent = fmtLongDay(now);
-    }
+    if (showTime($('.wall-time', wall), fmtTime(now))) $('.wall-date', wall).textContent = fmtLongDay(now);
     if (day !== utcDay()) { // left open overnight: the count starts again
       day = utcDay();
       facts.today = dayFacts(data, day);
@@ -167,7 +168,12 @@ export function openWall(el, data, page) {
   tick();
   const seconds = setInterval(tick, 1000);
   stayAwake(signal);
-  followGitHub(wall, { repos: wallRepos(data), facts, page, since: data.generatedAt, signal, onChange: show.refresh });
+  const announce = createNews(wall, signal);
+  followGitHub(wall, { repos: wallRepos(data), facts, page, since: data.generatedAt, signal, onChange: show.refresh, announce });
+  if (facts.me) {
+    followAccounts(facts.accounts, { signal, onChange: () => show.refresh(Object.keys(ACCOUNT_SCENES)), announce });
+    followVideos(facts.videos, { signal, onChange: () => show.refresh(['videos']), announce });
+  }
 
   return () => {
     end.abort();

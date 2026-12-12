@@ -9,8 +9,8 @@ import { count, t } from '../core/i18n.js';
 import { defaultTitle, pictureOf, showPicture } from '../core/identity.js';
 import { CONFIG_DIR, newFileUrl } from '../shared/config.js';
 import { PROJECT_TYPES, projectType } from '../shared/project-types.js';
-import { buddiesCard, wireBuddies } from './buddies-card.js';
 import { displayCard, wireDisplay } from './display-card.js';
+import { linkCards, wireLinkCards } from './links-card.js';
 import { detectRepo, MAX_PROBED } from './probe.js';
 import { reposCard, scopeCard, sectionTable } from './repos-view.js';
 import { chosenConfig, chosenSettings, chosenTarget, generalSections, isPerson, maxRepos, profileSections, sectionRows } from './state.js';
@@ -178,7 +178,7 @@ export function drawConfigPage(main, state, actions) {
     ${state.account ? scopeCard(state.scope) : ''}
     ${several ? '<section class="card" id="repos"></section>' : ''}${profileCard(state)}<section class="card" id="sections">${sectionsView(state)}</section>
     ${several ? `<section class="card"><div class="card-head"><div><h3>${esc(t('Each repository on its own'))}</h3><p class="muted small">${esc(t('Pages of the "By repository" tab. Only what was found in the code of a repository is offered.'))}</p></div></div><div id="table"></div></section>` : ''}
-    ${displayCard(state.settings, { title: defaultTitle(target, settings), bots: state.scope !== 'profile' })}${isPerson(state) ? buddiesCard(state.settings.buddies) : ''}
+    ${displayCard(state.settings, { title: defaultTitle(target, settings), bots: state.scope !== 'profile' })}${isPerson(state) ? linkCards(state.settings) : ''}
     <div class="card save-bar"><span id="summary"></span><a class="btn primary" id="save" target="_blank" rel="noopener">${esc(t('Save on GitHub'))}</a></div>
     <details><summary>${esc(t('See the configuration file'))}</summary><p class="muted small">${esc(t('Saved as a new file of {folder}; the newest one is used.', { folder: `${CONFIG_DIR}/` }))}</p>
       <textarea id="output" rows="12" dir="ltr" readonly aria-label="${esc(t('Configuration file'))}"></textarea><button class="btn" id="copy" type="button">${esc(t('Copy'))}</button></details></div>`;
@@ -186,7 +186,7 @@ export function drawConfigPage(main, state, actions) {
   $('#config').addEventListener('change', (e) => change(state, e.target, actions));
   $('#config').addEventListener('click', (e) => click(state, e.target));
   wireDisplay(state.settings, () => drawSave(state));
-  if (isPerson(state)) wireBuddies(state.settings, () => drawSave(state));
+  if (isPerson(state)) wireLinkCards(state.settings, () => drawSave(state));
   if (several) drawRepos(state);
   else drawSave(state);
 }

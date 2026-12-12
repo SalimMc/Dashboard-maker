@@ -32,7 +32,8 @@ next to the site files; both pages read it.
     { "id": "code", "title": "Code", "error": "message" },  // a failed analyzer
     { "id": "screens", "key": "screens--owner--app", "title": "Screens · app", "repo": "owner/app", "data": { … } }
   ],
-  "known": { "repo:owner/name": { … }, … }    // facts for the setup page, see below
+  "known": { "repo:owner/name": { … }, … },   // facts for the setup page, see below
+  "channels": [{ "url", "id": "UC…" | null, "name", "videos": [{ "id", "title", "channel", "time" }] }] // only with settings.channels (a person)
 }
 ```
 
@@ -99,7 +100,8 @@ written by `scripts/lib/snapshots.js`:
 { "version": 1, "target": { "kind": "repo", "repo": "owner/name" },
   "snapshots": [{ "day": "2026-12-12", "stars": 4, "openIssues": 2, "lines": 18583 }],
   "repos": { "owner/name": [{ "day": "2026-12-12", "stars": 4 }] },
-  "achievements": { "login": "octocat", "days": { "commits:0": "2026-09-02" } } }
+  "achievements": { "login": "octocat", "days": { "commits:0": "2026-09-02" } },
+  "channels": [{ "url": "https://www.youtube.com/@name", "id": "UC…", "name": "Name", "videos": [] }] }
 ```
 
 One snapshot per day, sorted, at most 1500. Metric keys are listed in `METRICS` of
@@ -110,6 +112,7 @@ missing keys in old snapshots are simply not drawn. The snapshots of a file whos
 - `repos` (groups): the snapshots of each repository, for the Trends of its own page. They stay when it leaves the dashboard.
 - `achievements` (dashboard of a person): `id:level` (0 to 3) -> first day the level was reached. A level is never removed, and the
   earliest known day wins. They stay when the target changes, as long as the dashboard is about the same person.
+- `channels` (with `settings.channels`): what was read last of each YouTube channel, used again when YouTube refuses.
 
 ## Compatibility
 

@@ -4,6 +4,7 @@
  */
 
 import { buildConfig, DEFAULT_LIMITS } from '../shared/config.js';
+import { LINK_LISTS } from '../shared/link-lists.js';
 import { profileSectionsFor, repoSectionsFor, SECTION_IDS, sectionInfo, sectionsFor, TEAM_SECTIONS } from '../shared/sections.js';
 import { DEFAULT_SETTINGS } from '../shared/settings.js';
 import { mergeRepoSections, savedFor } from './current.js';
@@ -91,11 +92,14 @@ export function chosenTarget(state) {
 export const isPerson = (state) => state.account?.type === 'User';
 
 /**
- * Settings to write: a group picked from a profile keeps its name and picture, and only a person has buddies.
+ * Settings to write: a group picked from a profile keeps its name and picture, and only a person follows buddies, accounts and channels.
  * @param {object} state - Page state.
  * @returns {object} Settings.
  */
-export const chosenSettings = (state) => ({ ...state.settings, account: state.scope === 'pick' ? state.account.login : null, buddies: isPerson(state) ? state.settings.buddies : [] });
+export const chosenSettings = (state) => ({
+  ...state.settings, account: state.scope === 'pick' ? state.account.login : null,
+  ...(isPerson(state) ? {} : Object.fromEntries(Object.keys(LINK_LISTS).map((key) => [key, []]))),
+});
 
 /**
  * Current config when it is about what is being configured.

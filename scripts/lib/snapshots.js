@@ -1,11 +1,11 @@
 /**
  * @file What is kept between builds, in `history.json` on the `data` branch of the dashboard repository: daily snapshots,
- * and the achievements of a person.
+ * the achievements of a person and the YouTube channels they follow.
  *
  * File format (docs/data-format.md#history-file):
  *   { version: 1, target: { kind, repo | login | org }, snapshots: [{ day: "YYYY-MM-DD", <metric>: number, … }],
  *     repos?: { "owner/name": snapshots } (those of each repository of a group),
- *     achievements?: { login, days: { "id:level": "YYYY-MM-DD" } } }
+ *     achievements?: { login, days: { "id:level": "YYYY-MM-DD" } }, channels?: [{ url, id, name, videos }] (channels.js) }
  * Snapshots are sorted by day, one per day (the last build of a day replaces the earlier ones) and capped at
  * MAX_SNAPSHOTS. The snapshots written for another target are ignored, so that retargeting a dashboard starts a new
  * history instead of mixing two projects. Those of `repos` and the achievements name their owner: they always stay.
@@ -46,6 +46,16 @@ function readAchievements(raw) {
 }
 
 /**
+ * Reads the YouTube channels saved in a history file.
+ * @param {unknown} raw - `channels` of the file.
+ * @returns {{channels?: object[]}} The well-formed ones, or nothing without any.
+ */
+function readSavedChannels(raw) {
+  const channels = Array.isArray(raw) ? raw.filter((c) => typeof c?.url === 'string' && Array.isArray(c.videos)) : [];
+  return channels.length ? { channels } : {};
+}
+
+/**
  * Well-formed snapshots of a list.
  * @param {unknown} list - Snapshots of the file.
  * @returns {object[]} Snapshots sorted by day.
@@ -56,7 +66,7 @@ const readSnapshots = (list) => (Array.isArray(list) ? list.filter((s) => s && D
  * Reads the content of a history file, keeping only well-formed entries.
  * @param {string | null} text - Content of history.json, or null when there is none.
  * @param {object} target - Target of the dashboard being built.
- * @returns {{snapshots: object[], repos: Record<string, object[]>, achievements: object | null}} Snapshots sorted by day;
+ * @returns {{snapshots: object[], repos: Record<string, object[]>, achievements: object | null, channels?: object[]}} Snapshots sorted by day;
  *   nothing for a missing or invalid file.
  */
 export function parseHistory(text, target) {
@@ -70,23 +80,25 @@ export function parseHistory(text, target) {
   }
   if (raw?.version !== HISTORY_VERSION) return nothing;
   const repos = Object.fromEntries(Object.entries(raw.repos || {}).map(([repo, list]) => [repo, readSnapshots(list)]));
-  return { snapshots: sameTarget(raw.target, target) ? readSnapshots(raw.snapshots) : [], repos, achievements: readAchievements(raw.achievements) };
+  return { snapshots: sameTarget(raw.target, target) ? readSnapshots(raw.snapshots) : [], repos, achievements: readAchievements(raw.achievements), ...readSavedChannels(raw.channels) };
 }
 
 /**
  * What to store after a build: what it computed, and the rest unchanged.
  * @param {{snapshots: object[], repos: Record<string, object[]>, achievements: object | null}} history - What was stored.
  * @param {object[]} [sections] - Section entries of data.json.
+ * @param {object[]} [channels] - YouTube channels just read; those of before are forgotten when there are none any more.
  * @returns {object | null} New history, or null when the build computed nothing to keep.
  */
-export function nextHistory(history, sections = []) {
+export function nextHistory(history, sections = [], channels = []) {
   const done = (id) => sections.filter((s) => s.id === id && s.data);
   const [trends, achievements] = [done('trends'), done('achievements')];
-  if (!trends.length && !achievements.length) return null;
+  if (!trends.length && !achievements.length && !channels.length) return null;
   return {
     snapshots: trends.find((s) => !s.repo)?.data.snapshots || history.snapshots,
     repos: { ...history.repos, ...Object.fromEntries(trends.filter((s) => s.repo).map((s) => [s.repo, s.data.snapshots])) },
     achievements: achievements[0]?.data.saved || history.achievements,
+    ...(channels.length ? { channels } : {}),
   };
 }
 
@@ -117,10 +129,10 @@ export function readHistoryFile(file, target) {
  * Writes the history file.
  * @param {string} file - Path given with --history.
  * @param {object} target - Target of the dashboard.
- * @param {{snapshots: object[], repos: Record<string, object[]>, achievements: object | null}} history - What to store.
+ * @param {{snapshots: object[], repos: Record<string, object[]>, achievements: object | null, channels?: object[]}} history - What to store.
  * @returns {void}
  */
-export function writeHistoryFile(file, target, { snapshots, repos, achievements }) {
+export function writeHistoryFile(file, target, { snapshots, repos, achievements, channels }) {
   fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
-  fs.writeFileSync(file, `${JSON.stringify({ version: HISTORY_VERSION, target, snapshots, repos: Object.keys(repos).length ? repos : undefined, achievements: achievements || undefined })}\n`);
+  fs.writeFileSync(file, `${JSON.stringify({ version: HISTORY_VERSION, target, snapshots, repos: Object.keys(repos).length ? repos : undefined, achievements: achievements || undefined, channels })}\n`);
 }

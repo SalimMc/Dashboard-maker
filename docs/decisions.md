@@ -251,3 +251,17 @@ a few minutes at most to index a new commit.
 
 **Rejected**: *computing the sections live* (they need a clone and thousands of requests); *the events API* (a day late on busy repositories and for people, and without titles); *more frequent builds* (minutes of Actions for
 pages nobody is looking at).
+
+## 24. Accounts and YouTube channels are read by the visitor's browser
+
+**Decision**: `settings.accounts` and `settings.channels` are read from the public APIs that browsers may call, while the second screen is open. Each
+site has one module with the same facts, its own pace and its own pause when it refuses. The last answers stay in `localStorage`: they tell what changed
+since the last visit, and make reloads and several tabs share the requests. For YouTube, the official player lists the playlist of a channel
+without playing it; the build adds the dates and the identifiers of the channels given by their name.
+
+**Why**: no key, no server and nothing to renew, and a new video or a game is announced within minutes instead of at the next build. A new player is made
+for each reading, because one that is used again answers with the previous list; an empty answer is tried again, because about one in ten comes back empty.
+The playlist without the Shorts (`UULF…`) is not documented by YouTube, so the one with every video (`UU…`) replaces it when it does not answer.
+
+**Rejected**: *the YouTube Data API* (needs a key, which would be public); *the feeds in the browser* (YouTube does not allow it); *subscribers and
+views* (not given without a key); *followers of GitLab* (refused without an account); *X, Instagram, TikTok, LinkedIn* (no public API).

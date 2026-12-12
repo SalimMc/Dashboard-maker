@@ -36,12 +36,12 @@ function countedWords(source) {
 }
 
 /**
- * Texts of the JavaScript files of a folder of the site.
+ * Texts of the JavaScript files of a folder of the site, and of its subfolders.
  * @param {string} folder - Folder of site/js.
  * @returns {string[]} Keys of the dictionaries.
  */
 function folderTexts(folder) {
-  const source = fs.readdirSync(path.join(ROOT, 'site/js', folder)).map((f) => read(`site/js/${folder}/${f}`)).join('\n').replace(/\/\*\*[\s\S]*?\*\//g, '');
+  const source = fs.readdirSync(path.join(ROOT, 'site/js', folder), { recursive: true }).filter((f) => f.endsWith('.js')).map((f) => read(`site/js/${folder}/${f}`)).join('\n').replace(/\/\*\*[\s\S]*?\*\//g, '');
   const periods = (name, word) => all(source, String.raw`\b${name}\(${STRING}`).flatMap((what) => ['week', 'month'].map((p) => `${what} ${word} ${p}`));
   return [...all(source, String.raw`\b(?:t|later)\(\s*${STRING}`), ...countedWords(source).map((w) => `# ${w}`),
     ...periods('perPeriod', 'per'), ...periods('thisPeriod', 'this')];
