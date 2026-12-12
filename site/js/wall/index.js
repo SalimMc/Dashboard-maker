@@ -8,7 +8,7 @@ import { fmtLongDay, fmtTime } from '../core/dates.js';
 import { $, esc } from '../core/format.js';
 import { t } from '../core/i18n.js';
 import { enter } from '../core/motion.js';
-import { wallFacts, wallRepos } from './facts.js';
+import { dayFacts, wallFacts, wallRepos } from './facts.js';
 import { followGitHub } from './feed.js';
 import { focusHtml, wireFocus } from './focus.js';
 import { SCENES } from './scenes.js';
@@ -37,34 +37,39 @@ const frame = () => `<div class="wall"><section class="wall-stage"><div class="w
  * @param {HTMLElement} wall - Page.
  * @param {object} facts - Facts (facts.js); read again each time, since the live commits add to them.
  * @param {object} page - Page context.
- * @returns {{move: (by: number) => void, pause: (on: boolean) => void, stop: () => void}} Controls.
+ * @returns {{move: (by: number) => void, refresh: (changed: string[]) => void, pause: (on: boolean) => void, stop: () => void}} Controls;
+ *   `refresh` draws the scene again when it is one of these.
  */
 function runShow(wall, facts, page) {
-  const names = Object.keys(SCENES).filter((name) => SCENES[name](facts, page, 0));
   const dots = $('.wall-dots', wall);
-  let at = 0;
+  let names = [];
+  let name;
   let turn = 0;
   let timer;
   let paused = false;
-  const show = (index) => {
+  const show = (by) => {
     clearTimeout(timer);
-    if (!names.length) { // a profile without activity: the rest of the page still lives
-      $('.wall-scene', wall).innerHTML = `<div class="card"><div class="wall-empty"><span class="wall-icon">🌱</span><p>${esc(t('Nothing yet.'))}</p></div></div>`;
-      return;
-    }
+    names = Object.keys(SCENES).filter((id) => SCENES[id](facts, page, turn)); // GitHub can give one something to show
+    const index = Math.max(0, names.indexOf(name)) + by;
     if (index >= names.length) turn++;
-    at = (index + names.length) % names.length;
+    const at = (index + names.length) % names.length;
+    name = names[at];
     const el = $('.wall-scene', wall);
-    el.dataset.scene = names[at];
-    el.innerHTML = `<div class="card">${SCENES[names[at]](facts, page, turn)}</div>`;
+    el.dataset.scene = name;
+    el.innerHTML = `<div class="card">${SCENES[name](facts, page, turn)}</div>`;
     enter(el);
     dots.innerHTML = names.map((_, i) => `<button type="button" value="${i}" aria-label="${i + 1} / ${names.length}"${i === at ? ' aria-current="true"' : ''}><i></i></button>`).join('');
-    if (!paused) timer = setTimeout(() => show(at + 1), SCENE_MS);
+    if (!paused) timer = setTimeout(() => show(1), SCENE_MS);
   };
-  dots.addEventListener('click', ({ target }) => target.closest('button') && show(Number(target.closest('button').value)));
+  dots.addEventListener('click', ({ target }) => target.closest('button') && show(Number(target.closest('button').value) - names.indexOf(name)));
   dots.style.setProperty('--scene', `${SCENE_MS}ms`);
   show(0);
-  return { move: (by) => show(at + by), pause: (on) => { paused = on; show(at); }, stop: () => clearTimeout(timer) };
+  return {
+    move: show,
+    refresh: (changed) => changed.includes(name) && show(0),
+    pause: (on) => { paused = on; show(0); },
+    stop: () => clearTimeout(timer),
+  };
 }
 
 /**
@@ -133,7 +138,11 @@ export function openWall(el, data, page) {
     wall.classList.remove('idle');
     idle = setTimeout(() => wall.classList.add('idle'), IDLE_MS);
   };
-  for (const move of ['pointermove', 'pointerdown', 'keydown']) document.addEventListener(move, wake, { signal });
+  for (const act of ['pointerdown', 'keydown']) document.addEventListener(act, wake, { signal });
+  let last = '';
+  document.addEventListener('pointermove', ({ screenX, screenY }) => { // browsers also send one when the page moves under a still pointer
+    if (last !== (last = `${screenX} ${screenY}`)) wake();
+  }, { signal });
   wake();
 
   const tick = () => {
@@ -145,14 +154,14 @@ export function openWall(el, data, page) {
     }
     if (day !== utcDay()) { // left open overnight: the count starts again
       day = utcDay();
-      Object.assign(facts, wallFacts(data, day));
+      facts.today = dayFacts(data, day);
     }
     drawFocus();
   };
   tick();
   const seconds = setInterval(tick, 1000);
   stayAwake(signal);
-  followGitHub(wall, { repos: wallRepos(data), facts, page, since: data.generatedAt, signal, onCount: () => $('[data-scene=today]', wall) && show.move(0) });
+  followGitHub(wall, { repos: wallRepos(data), facts, page, since: data.generatedAt, signal, onChange: show.refresh });
 
   return () => {
     end.abort();

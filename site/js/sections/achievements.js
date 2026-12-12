@@ -25,7 +25,7 @@ const reached = (a) => a.days.filter(Boolean).length;
  * @param {number} level - Level reached, 0 when locked.
  * @returns {string} HTML.
  */
-const medal = (icon, level) => `<span class="medal metal-${level}" aria-hidden="true"><i>${icon}</i></span>`;
+export const medal = (icon, level) => `<span class="medal metal-${level}" aria-hidden="true"><i>${icon}</i></span>`;
 
 /**
  * Card of an achievement.

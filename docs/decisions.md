@@ -242,7 +242,7 @@ changes the numbers (repositories, period, time zone, bots) stays in the config 
 ## 23. Open pages read GitHub for what is new, not for the sections
 
 **Decision**: the page `#live` asks the public API from the visitor's browser: the search of pull requests and issues, and
-that of commits, every minute; the checks every second minute. It stops while the page is hidden or GitHub refuses.
+that of commits, every minute; the checks every second minute. On the dashboard of a person, a third search reads in turn the reviews asked from them and their issues. It stops while the page is hidden or GitHub refuses.
 The other pages make the same two searches every two minutes, for the strip "Since this update".
 
 **Why**: `data.json` is up to two hours old, and a page left open next to the code has to say what is happening now. One search

@@ -1,25 +1,21 @@
 /**
  * @file Scenes of the second screen, shown one after the other on its big part. Each one says a single thing, large enough to be
- * read from the side. A scene is a function of the facts (facts.js) that returns its HTML, or nothing without data.
+ * read from the side. A scene is a function of the facts (facts.js) that returns its HTML, or nothing without data. Those
+ * about what a person has to do or has won are in scenes-owner.js.
  */
 
 import { dayClock, skyline } from '../core/figures.js';
-import { ago, baseName, esc, fmtBytes, fmtNum } from '../core/format.js';
-import { thisPeriod } from '../core/dates.js';
+import { baseName, esc, fmtBytes, fmtNum } from '../core/format.js';
+import { fmtDate, thisPeriod, weekdayName } from '../core/dates.js';
 import { count, t } from '../core/i18n.js';
-import { itemLink } from '../core/links.js';
 import { counter } from '../core/motion.js';
 import { avatar, nameOf, person, repoTag } from '../core/ui.js';
-import { LIVE } from '../sections/awards-live.js';
-import { valueOf, who } from '../sections/ranking.js';
+import { lastDays, orbitsOf } from './facts.js';
+import { scene } from './scene.js';
+import { goals, issues, pulls, record, reviews, year } from './scenes-owner.js';
 
-/**
- * Frame of a scene.
- * @param {string} title - Title (plain text).
- * @param {string} body - Body (HTML).
- * @returns {string} HTML.
- */
-const scene = (title, body) => `<h2>${esc(title)}</h2>${body}`;
+/** Lines on a printed page, pages of a novel, and most books drawn. */
+const [PAGE, NOVEL, MAX_BOOKS] = [50, 300, 60];
 
 /** Today against an ordinary day, the streak and the last half year. */
 function today({ today: day }) {
@@ -32,42 +28,41 @@ function today({ today: day }) {
     ${skyline(day.days, (n) => (day.word === 'commit' ? count(n, 'commit') : count(n, 'contribution')))}`);
 }
 
-/** People of the week, running. */
-function race({ race: people }, page) {
-  if (people.length < 2) return '';
-  const best = people[0][1] || 1;
-  return scene(thisPeriod('Commits'), `<ol class="race">${people.map(([login, n], i) => `<li style="--far:${((n / best) * 100).toFixed(1)}%;--i:${i};--tone:var(--cat-${i + 1})"><span class="race-name"><bdi>${esc(nameOf(login, page.people))}</bdi></span>
-    <span class="race-lane"><i><span class="race-face">${avatar(login, page.people) || esc([...nameOf(login, page.people)][0])}</span></i></span><b>${counter(n)}</b></li>`).join('')}</ol>`);
+/** The last seven days, one column each. */
+function days({ today: day, me }) {
+  if (!day) return '';
+  const now = new Date().toISOString().slice(0, 10);
+  const [before, week] = [lastDays(day, now, 14).slice(0, 7), lastDays(day, now)];
+  const total = (list) => list.reduce((sum, [, n]) => sum + n, 0);
+  if (!total(week)) return '';
+  const best = Math.max(...week.map(([, n]) => n));
+  const say = (n) => (day.word === 'commit' ? count(n, 'commit') : count(n, 'contribution'));
+  return scene(me ? t('Your last 7 days') : t('The last 7 days'), `<p class="wall-sum"><b>${esc(say(total(week)))}</b> <span class="muted">${esc(t('{n} the 7 days before', { n: fmtNum(total(before)) }))}</span></p>
+    <ol class="wall-days">${week.map(([date, n], i) => `<li class="${[n === best && 'best', date === now && 'now'].filter(Boolean).join(' ')}" style="--i:${i};--high:${((n / best) * 100).toFixed(1)}%" title="${esc(`${fmtDate(date)} · ${say(n)}`)}">
+      <div><b>${counter(n)}</b><i></i></div><span>${esc(weekdayName((new Date(date).getUTCDay() + 6) % 7))}</span>${date === now ? `<span class="today">${esc(t('Today'))}</span>` : ''}</li>`).join('')}</ol>`);
 }
 
-/** Pull requests that need somebody, the one that has waited the longest first. */
-function reviews({ waiting }, page) {
-  if (!waiting) return '';
-  if (!waiting.length) return scene(t('To review'), `<div class="wall-empty"><span class="wall-icon">🎉</span><p>${esc(t('No pull request is waiting. Enjoy it.'))}</p></div>`);
-  return scene(t('To review'), `<div class="wall-reviews"><b class="wall-big">${counter(waiting.length)}</b><ul class="list">${waiting.slice(0, 5).map((c, i) => `<li style="--i:${i}">${avatar(c.login, page.people)}${itemLink(page, c)}${repoTag(c.repo)}<span class="muted">${esc(ago(c.updated))}</span></li>`).join('')}</ul></div>`);
+/** People of the week, running. */
+function race({ race: people, me }, page) {
+  if (people.length < 2) return '';
+  const best = people[0][1] || 1;
+  return scene(me ? thisPeriod('Commits in your repositories') : thisPeriod('Commits'), `<ol class="race">${people.map(([login, n], i) => `<li style="--far:${((n / best) * 100).toFixed(1)}%;--i:${i};--tone:var(--cat-${i + 1})"><span class="race-name"><bdi>${esc(nameOf(login, page.people))}</bdi></span>
+    <span class="race-lane"><i><span class="race-face">${avatar(login, page.people) || esc([...nameOf(login, page.people)][0])}</span></i></span><b>${counter(n)}</b></li>`).join('')}</ol>`);
 }
 
 /** The projects, the folders or the languages, turning around the name of the dashboard. */
 function galaxy({ planets }, page) {
   if (planets.length < 3) return '';
   const amount = { commit: (n) => count(n, 'commit'), line: (n) => count(n, 'line'), byte: fmtBytes };
-  const orbit = ({ name, n, word, size }, i) => `<div class="orbit" style="--r:${36 + (i * 62) / Math.max(1, planets.length - 1)}%;--lap:${38 + i * 17}s;--from:${(i * 137.5) % 360}deg;--size:${(1.6 + size * 3.6).toFixed(2)}em;--tone:var(--cat-${(i % 8) + 1})">
+  const placed = orbitsOf(planets);
+  const rings = [...new Set(placed.map((p) => p.far))].map((far) => `<div class="ring-line" style="--far:${far.toFixed(2)}"></div>`);
+  const orbit = ({ name, n, word, far, wide, from, lap }, i) => `<div class="orbit" style="--far:${far.toFixed(2)};--lap:${lap}s;--from:${from.toFixed(1)}deg;--size:${wide.toFixed(2)}cqw;--tone:var(--cat-${(i % 8) + 1})">
     <span class="planet" title="${esc(amount[word](n))}"><i></i><bdi>${esc(baseName(name))}</bdi></span></div>`;
-  return scene(t('Your galaxy'), `<div class="galaxy"><div class="sun"><bdi>${esc(page.title)}</bdi></div>${planets.map(orbit).join('')}</div>`);
+  return scene(t('Your galaxy'), `<div class="galaxy"><div class="sun"><bdi>${esc(page.title)}</bdi></div>${rings.join('')}${placed.map(orbit).join('')}</div>`);
 }
 
-/** A record somebody can take: another one each time the scene comes back. */
-function record({ records }, page, turn) {
-  const known = records.filter((r) => LIVE[r.id]);
-  if (!known.length) return '';
-  const { id, ranking, repo } = known[(turn * 37) % known.length]; // 37: neighbours are about the same thing
-  const [icon, name, rule] = LIVE[id];
-  return scene(t('Who will take it?'), `<div class="wall-record"><span class="wall-icon">${icon}</span><div><h3>${esc(t(name))}</h3><p class="muted">${esc(t(rule))}</p>${repoTag(repo)}
-    <ol>${ranking.slice(0, 3).map((row, i) => `<li class="metal-${3 - i}"><b class="place">${i + 1}</b>${who(row, page)}<b>${esc(valueOf(id, row))}</b></li>`).join('')}</ol></div></div>`);
-}
-
-/** When the commits are written, around a clock of 24 hours. */
-const hours = ({ hours: perHour }) => (perHour?.some(Boolean) ? scene(t('When commits are written'), `<div class="wall-clock">${dayClock(perHour, t('busiest hour'))}</div>`) : '');
+/** When the commits are written, around a clock of 24 hours whose hand goes round. */
+const hours = ({ hours: perHour }) => (perHour?.some(Boolean) ? scene(t('When commits are written'), `<div class="wall-clock">${dayClock(perHour, t('busiest hour'), new Date().getHours())}</div>`) : '');
 
 /** Files to change with care. */
 function hotspots({ hotspots: files }, page) {
@@ -76,5 +71,18 @@ function hotspots({ hotspots: files }, page) {
     ${f.owners?.[0] ? person(f.owners[0].login, page.people) : ''}${repoTag(f.repo)}</li>`).join('')}</ul>`);
 }
 
-/** Scenes in the order of the show. */
-export const SCENES = { today, race, reviews, galaxy, record, hours, hotspots };
+/** The lines written, as books on shelves. */
+function books({ written }) {
+  const pages = Math.round(written / PAGE);
+  const novels = Math.round(pages / NOVEL);
+  if (!novels) return '';
+  const spine = (i) => `<i style="--i:${i};--tone:var(--cat-${(i % 8) + 1});--tall:${72 + ((i * 37) % 28)}%;--wide:${(1.5 + ((i * 13) % 5) / 5).toFixed(1)}em"></i>`;
+  return scene(t('Printed, this code would be…'), `<p class="wall-sum"><b>${esc(count(novels, 'novel'))}</b> <span class="muted">${esc(`${count(written, 'line')} · ${count(pages, 'page')}`)}</span></p>
+    <div class="wall-books" aria-hidden="true">${Array.from({ length: Math.min(novels, MAX_BOOKS) }, (_, i) => spine(i)).join('')}</div>`);
+}
+
+/** A pause for the eyes: 20 seconds, the time of a scene. */
+const breathe = () => scene(t('Rest your eyes'), `<div class="wall-breathe"><div><span>${esc(t('Breathe in'))}</span><span>${esc(t('Breathe out'))}</span></div><p class="muted">${esc(t('Look at something far away until the next scene.'))}</p></div>`);
+
+/** Scenes in the order of the show: what to do first. */
+export const SCENES = { today, reviews, days, race, issues, hours, pulls, record, galaxy, goals, hotspots, year, books, breathe };

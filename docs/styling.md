@@ -10,7 +10,7 @@ How the look of the site is organized, and how to change it without breaking a t
 | `site/css/themes.css` | colors of the themes, for light and dark |
 | `site/css/themes-special.css` | gallery of the settings; fonts, shapes and backgrounds of the themes that have their own |
 | `site/css/motion.css` | movement: cards that appear, answers to the pointer, windows over the page |
-| `site/css/wall.css` | dashboard page only: second screen |
+| `site/css/wall.css`, `wall-scenes.css` | dashboard page only: second screen, and its later scenes |
 | `site/css/boards.css` | dashboard page only: week navigation, pull request board, issues per person, hotspots, settings |
 | `site/css/dashboard.css` | dashboard page only: tabs, KPIs, tables, people, charts, heatmap, calendar |
 | `site/css/profile.css` | dashboard page only: banner of the profile, cards of the work of a person and of the projects of a group, clock of the day |

@@ -10,6 +10,13 @@ const API = 'https://api.github.com';
 const CHECKS_EVERY = 2;
 
 /**
+ * Repository of an item of a search.
+ * @param {{repository_url: string}} item - Item.
+ * @returns {string} "owner/name".
+ */
+const repoOf = (item) => item.repository_url.split('/').slice(-2).join('/');
+
+/**
  * Searches of what happened in repositories.
  * @param {string[]} repos - Repositories.
  * @param {{commits: string, items?: string, max?: number}} options - ISO date or day the commits are read from (GitHub refuses a
@@ -28,13 +35,45 @@ export function searches(repos, { commits, items, max = 20 }) {
  * @param {number} minute - Minutes since the screen opened.
  * @param {string[]} repos - Repositories, the most active first.
  * @param {string} since - Day (YYYY-MM-DD) the commits are read from.
- * @returns {{kind: 'items'|'commits'|'runs', limit: 'search'|'core', path: string}[]} What to read, and the limit it counts for.
+ * @param {string} [login] - Person the dashboard is about: the reviews asked from them and their issues are read too, in turn.
+ * @returns {{kind: 'items'|'commits'|'reviews'|'issues'|'runs', limit: 'search'|'core', path: string}[]} What to read, and the limit it counts for.
  */
-export function nextReads(minute, repos, since) {
+export function nextReads(minute, repos, since, login) {
   if (!repos.length) return [];
   const reads = searches(repos, { commits: since });
+  const open = (kind, query) => ({ kind, limit: 'search', path: `/search/issues?sort=updated&order=asc&per_page=20&q=${encodeURIComponent(`${repos.map((r) => `repo:${r}`).join(' ')} is:open ${query}`)}` });
+  if (login && minute % 2 === 0) reads.push(open('reviews', `is:pr draft:false review-requested:${login}`));
+  if (login && (minute % 2 || !minute)) reads.push(open('issues', `is:issue assignee:${login}`));
   if (minute % CHECKS_EVERY === 0) reads.push({ kind: 'runs', limit: 'core', path: `/repos/${repos[0]}/actions/runs?event=push&per_page=1` });
   return reads;
+}
+
+/**
+ * Open pull requests or issues, as in the sections of data.json.
+ * @param {object[]} items - Items of the search.
+ * @returns {{n: number, title: string, repo: string, login: string, created: string, updated: string}[]} In the same order.
+ */
+export const openItems = (items) => items.map((i) => ({
+  n: i.number, title: i.title, repo: repoOf(i), login: i.user?.login, avatar: i.user?.avatar_url, created: i.created_at, updated: i.updated_at,
+}));
+
+/**
+ * Key of a pull request or an issue.
+ * @param {{repo: string, n: number}} item - Item.
+ * @returns {string} "owner/name#n".
+ */
+export const itemKey = ({ repo, n }) => `${repo}#${n}`;
+
+/**
+ * Replaces the items of the repositories that are read live, and keeps those of the others.
+ * @param {object[] | null} known - Items shown.
+ * @param {object[]} found - Items just read.
+ * @param {string[]} repos - Repositories read.
+ * @returns {{items: object[], changed: boolean}} The items to show, and whether they are not the same ones as before.
+ */
+export function mergeOpen(known, found, repos) {
+  const items = [...found, ...(known || []).filter((i) => i.repo && !repos.includes(i.repo))];
+  return { items, changed: !known || items.map(itemKey).sort().join() !== known.map(itemKey).sort().join() };
 }
 
 /**
@@ -46,7 +85,7 @@ export const itemEvents = (items) => items.map((item) => {
   const merged = item.pull_request?.merged_at;
   const isNew = Math.abs(Date.parse(item.updated_at) - Date.parse(item.created_at)) < 120000;
   const kind = merged ? 'merged' : item.state === 'closed' ? 'closed' : isNew ? 'opened' : 'updated';
-  const repo = item.repository_url.split('/').slice(-2).join('/');
+  const repo = repoOf(item);
   const time = { merged, closed: item.closed_at, opened: item.created_at, updated: item.updated_at }[kind];
   return { id: `${repo}#${item.number}:${kind}`, kind, pull: Boolean(item.pull_request), repo, n: item.number, title: item.title, login: item.user?.login, avatar: item.user?.avatar_url, time };
 });

@@ -55,16 +55,17 @@ function slice(from, to, inner, outer) {
  * Clock of 24 hours: the longer the ray, the more commits.
  * @param {number[]} hours - 24 counts, from midnight.
  * @param {string} title - Text in the middle, under the busiest hour.
+ * @param {number} [now] - Current hour: gives it a mark, and a hand that goes round (css/wall-scenes.css).
  * @returns {string} SVG; the middle is empty without commits.
  */
-export function dayClock(hours, title) {
+export function dayClock(hours, title, now) {
   const max = Math.max(...hours, 1);
   const rays = hours.map((n, h) => {
     const outer = 46 + (n / max) * 52;
-    return `<g><title>${esc(`${fmtHour(h)} · ${count(n, 'commit')}`)}</title><path class="zone" d="${slice(h, h + 1, 46, 98)}"/><path class="ray" d="${slice(h + 0.08, h + 0.92, 46, Math.max(outer, 47.5))}"/></g>`;
+    return `<g style="--i:${h}"${h === now ? ' class="now"' : ''}><title>${esc(`${fmtHour(h)} · ${count(n, 'commit')}`)}</title><path class="zone" d="${slice(h, h + 1, 46, 98)}"/><path class="ray" d="${slice(h + 0.08, h + 0.92, 46, Math.max(outer, 47.5))}"/></g>`;
   });
   const marks = [[0, 0, -104], [6, 112, 4], [12, 0, 113], [18, -112, 4]].map(([h, x, y]) => `<text x="${x}" y="${y}">${h}</text>`);
-  return `<svg class="clock" viewBox="-122 -118 244 236" role="img" aria-label="${esc(title)}">${rays.join('')}${marks.join('')}
+  return `<svg class="clock" viewBox="-122 -118 244 236" role="img" aria-label="${esc(title)}">${rays.join('')}${marks.join('')}${now == null ? '' : `<path class="hand" d="${slice(-1.6, 0, 46, 98)}"/>`}
     ${hours.includes(max) ? `<text class="big" y="4">${esc(fmtHour(hours.indexOf(max)))}</text><text class="note" y="18">${esc(title)}</text>` : ''}</svg>`;
 }
 

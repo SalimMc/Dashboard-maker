@@ -195,12 +195,17 @@ holds the section it comes from.
 
 | Part | Shows | From |
 |---|---|---|
-| Scenes, 20 seconds each | today against an ordinary day (average of the days with work among the last 28), commits per person this period, pull requests to review (drafts left out), projects, folders or languages as planets, a record to take, hours of work, hotspots | Trends or Work, Activity, Pull requests, Projects or Code, Badges |
+| Scenes, 20 seconds each | today against an ordinary day (average of the days with work among the last 28), pull requests to review (drafts left out), commits per day over the last 7 days, commits per person this period, hours of work, a record to take, projects, folders or languages as planets, hotspots, the lines written as novels (50 lines a page, 300 pages), a pause for the eyes | Trends or Work, Activity, Pull requests, Projects or Code, Badges |
+| More scenes for a person | open issues assigned to them, their open pull requests and what each one waits for, the achievements closest to their next level, their year | Issues, Pull requests, Achievements, Contributions or Work |
 | Live on GitHub | commits, pull requests and issues; what is new is announced in large | GitHub API, every minute |
 | Edge of the screen | green, red or orange: last run of the checks on a push, in the most active repository | GitHub API, every two minutes |
 | Focus | 25 minutes of work, 5 of rest; goes on when the page is reloaded | the browser |
 
-Arrows change the scene, space pauses, F is for full screen. The screen does not go to sleep while the page is visible, where the browser
+The dashboard of a person, or of a group with an `account`, only shows what is theirs: the reviews asked from them and not yet given, the records they
+hold or where they are second or third, their own days, hours and projects, and the hotspots they wrote at least a quarter of. Only the race of commits
+compares everybody, in their repositories. Reviews and issues are read again from GitHub every two minutes, in the ten repositories followed live.
+
+The controls leave after three seconds without moving the pointer. Arrows change the scene, space pauses, F is for full screen. The screen does not go to sleep while the page is visible, where the browser
 allows it. See [decision 23](decisions.md).
 
 ## Trends (repositories, groups and profiles)

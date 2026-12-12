@@ -6,9 +6,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { eventsSince } from '../site/js/dashboard/since.js';
 import { places } from '../site/js/sections/ranking.js';
-import { dayFacts, planets, wallFacts, wallRepos } from '../site/js/wall/facts.js';
+import { dayFacts, lastDays, orbitsOf, planets, wallFacts, wallRepos } from '../site/js/wall/facts.js';
 import { clockOf, focusAt } from '../site/js/wall/focus.js';
-import { commitEvents, itemEvents, mergeFeed, nextReads, runState, searches } from '../site/js/wall/github.js';
+import { commitEvents, itemEvents, mergeFeed, mergeOpen, nextReads, openItems, runState, searches } from '../site/js/wall/github.js';
 import { SCENES } from '../site/js/wall/scenes.js';
 
 const MINUTE = 60000;
@@ -24,6 +24,26 @@ test('the day is compared with the days of work before it, and a quiet morning k
   assert.equal(dayFacts({ target: {}, sections: [] }, '2026-12-12'), null);
 });
 
+test('the last days end today, with the live count', () => {
+  assert.deepEqual(lastDays({ days: [['2026-12-10', 4], ['2026-12-12', 1]], n: 3 }, '2026-12-12', 3), [['2026-12-10', 4], ['2026-12-11', 0], ['2026-12-12', 3]]);
+});
+
+test('planets never touch each other nor the sun, and stay in the galaxy', () => {
+  for (let n = 3; n <= 8; n++) {
+    for (const size of [() => 1, (i) => 1 / (i + 1), (i) => (i ? 0.1 : 1)]) {
+      const placed = orbitsOf(Array.from({ length: n }, (_, i) => ({ size: size(i) })));
+      assert.equal(placed.length, n);
+      placed.forEach((a, i) => {
+        assert.ok(a.far - a.wide / 2 > 8.5 && a.far + a.wide / 2 <= 50, `${n} planets: inside`);
+        for (const b of placed.slice(i + 1)) {
+          const apart = a.far === b.far ? 2 * a.far * Math.sin((Math.abs(a.from - b.from) * Math.PI) / 360) : Math.abs(a.far - b.far);
+          assert.ok(apart > (a.wide + b.wide) / 2 + 1, `${n} planets: ${apart}`);
+        }
+      });
+    }
+  }
+});
+
 test('repositories with the most commits of the period are followed first, then the last pushed', () => {
   const data = {
     target: { kind: 'group', repos: ['o/a', 'o/b', 'o/c'] }, known: { 'repo:o/a': { pushed: '2026-01-01' }, 'repo:o/c': { pushed: '2026-02-01' } },
@@ -34,9 +54,9 @@ test('repositories with the most commits of the period are followed first, then 
   assert.deepEqual(wallRepos({ target: { kind: 'user', login: 'ann' }, sections: [] }), []);
 });
 
-test('a dashboard without sections has no scene, and one repository turns its folders into planets', () => {
+test('a dashboard without sections only has the pause, and one repository turns its folders into planets', () => {
   const empty = wallFacts({ target: { kind: 'repo', repo: 'o/x' }, sections: [] }, '2026-12-12');
-  assert.deepEqual(Object.keys(SCENES).filter((name) => SCENES[name](empty, { people: {}, title: 'x' }, 0)), []);
+  assert.deepEqual(Object.keys(SCENES).filter((name) => SCENES[name](empty, { people: {}, title: 'x' }, 0)), ['breathe']);
   const folders = [{ folder: 'lib', lines: 25 }, { folder: 'app', lines: 100 }, { folder: 'void', lines: 0 }];
   assert.deepEqual(planets({ target: { repo: 'o/x' }, sections: [section('code', { folders })] }).map((p) => [p.name, p.size]), [['app', 1], ['lib', 0.5]]);
   assert.deepEqual(planets({ target: {}, sections: [section('languages', { byBytes: [{ language: 'C', bytes: 4 }] })] }).map((p) => [p.name, p.word]), [['C', 'byte']]);
@@ -51,6 +71,14 @@ test('reads stay well under the limits of a connection, and cover every reposito
   }
   assert.match(decodeURIComponent(minutes[1][1].path), /committer-date:>=2026-12-01/);
   assert.equal(nextReads(0, [], '2026-12-01').length, 0);
+});
+
+test('the reviews and the issues of a person are read in turn', () => {
+  const kinds = [0, 1, 2].map((minute) => nextReads(minute, ['o/a'], '2026-12-01', 'ann').map((r) => r.kind));
+  assert.deepEqual(kinds, [['items', 'commits', 'reviews', 'issues', 'runs'], ['items', 'commits', 'issues'], ['items', 'commits', 'reviews', 'runs']]);
+  assert.match(decodeURIComponent(nextReads(0, ['o/a'], '2026-12-01', 'ann')[2].path), /repo:o\/a is:open is:pr draft:false review-requested:ann$/);
+  const [open] = openItems([{ number: 7, title: 'x', user: { login: 'bob' }, repository_url: 'https://api.github.com/repos/o/a', created_at: 'c', updated_at: 'u' }]);
+  assert.deepEqual([open.n, open.repo, open.login, open.updated], [7, 'o/a', 'bob', 'u']);
 });
 
 test('items and commits become events, and only the new ones are news', () => {
@@ -104,4 +132,11 @@ test('the strip of the pages counts what happened after the build only', () => {
   assert.deepEqual(eventsSince({}, since).events, []);
   const paths = searches(['o/a'], { commits: since, items: since, max: 100 }).map((r) => decodeURIComponent(r.path));
   assert.ok(paths.every((path) => path.includes(`:>=${since}`) && path.includes('per_page=100')));
+});
+
+test('items read live replace those of their repositories only', () => {
+  const [a, b, c] = [{ repo: 'o/a', n: 1 }, { repo: 'o/b', n: 2 }, { repo: 'o/a', n: 3 }];
+  assert.deepEqual(mergeOpen([a, b], [c], ['o/a']), { items: [c, b], changed: true });
+  assert.equal(mergeOpen([b, a], [a], ['o/a']).changed, false);
+  assert.deepEqual(mergeOpen(null, [], ['o/a']), { items: [], changed: true });
 });

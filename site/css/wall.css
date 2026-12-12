@@ -62,11 +62,13 @@
 .wall-icon { display: block; font-size: clamp(60px, 9vw, 180px); line-height: 1.1; animation: float 4s ease-in-out infinite; }
 @keyframes float { 50% { transform: translateY(-10px) rotate(4deg); } }
 
-/* Each orbit is a square that turns; its planet turns the other way, so that its name stays level. */
-.galaxy { position: relative; flex: 1; min-height: 0; aspect-ratio: 1; margin: 0 auto; max-width: 100%; }
-.sun { position: absolute; inset: 0; display: grid; place-items: center; width: 6.4em; height: 6.4em; margin: auto; padding: .6em; overflow: hidden; border-radius: 50%; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 70%, var(--surface)), var(--accent)); color: var(--on-accent); font-weight: 700; line-height: 1.1; text-align: center; overflow-wrap: anywhere; box-shadow: 0 0 60px color-mix(in srgb, var(--accent) 55%, transparent); animation: shine 4s ease-in-out infinite; }
+/* Distances come from orbitsOf() (js/wall/facts.js). Each orbit is a square that turns; its planet turns the other way, so that its name stays level. */
+.galaxy { position: relative; container-type: size; flex: 1; min-height: 0; aspect-ratio: 1; margin: 0 auto; max-width: 100%; }
+.sun { position: absolute; inset: 0; display: grid; place-items: center; width: 17cqw; height: 17cqw; margin: auto; padding: .4em; overflow: hidden; border-radius: 50%; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 70%, var(--surface)), var(--accent)); color: var(--on-accent); font-weight: 700; line-height: 1.1; text-align: center; overflow-wrap: anywhere; box-shadow: 0 0 60px color-mix(in srgb, var(--accent) 55%, transparent); animation: shine 4s ease-in-out infinite; }
 @keyframes shine { 50% { box-shadow: 0 0 110px color-mix(in srgb, var(--accent) 75%, transparent); } }
-.orbit { position: absolute; inset: 0; width: var(--r); height: var(--r); margin: auto; border: 1px solid color-mix(in srgb, var(--border) 80%, transparent); border-radius: 50%; rotate: var(--from); animation: turn var(--lap) linear infinite; pointer-events: none; }
+.orbit, .ring-line { position: absolute; inset: 0; width: calc(var(--far) * 2%); height: calc(var(--far) * 2%); margin: auto; border-radius: 50%; }
+.ring-line { border: 1px solid color-mix(in srgb, var(--border) 80%, transparent); }
+.orbit { rotate: var(--from); animation: turn var(--lap) linear infinite; pointer-events: none; }
 .planet { position: absolute; inset-block-start: 0; left: 50%; display: grid; justify-items: center; width: 0; height: 0; rotate: calc(-1 * var(--from)); animation: turn var(--lap) linear infinite reverse; pointer-events: auto; }
 .planet i { position: absolute; width: var(--size); height: var(--size); translate: 0 -50%; border-radius: 50%; background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--tone) 45%, white), var(--tone) 55%, color-mix(in srgb, var(--tone) 55%, black)); }
 .planet bdi { position: absolute; top: calc(var(--size) / 2 + 3px); padding: 1px 8px; border-radius: 99px; background: color-mix(in srgb, var(--surface) 80%, transparent); font-weight: 600; white-space: nowrap; }
@@ -113,7 +115,7 @@
 @keyframes news { 0% { opacity: 0; transform: scale(.6) translateY(60px); } 8%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-40px); } }
 .wall-news b { color: var(--accent); font-size: 1.2em; } .wall-news h2 { margin: .2em 0 .6em; font-size: 2em; line-height: 1.2; }
 .wall-controls { position: fixed; z-index: 6; inset-block-end: 10px; inset-inline-start: var(--edge); display: flex; align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); transition: opacity .4s, transform .4s; }
-.idle .wall-controls:not(:focus-within) { opacity: 0; transform: translateY(30px); pointer-events: none; }
+.idle .wall-controls { opacity: 0; transform: translateY(30px); pointer-events: none; }
 
 @media (max-width: 900px), (orientation: portrait) {
   .wall { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr); font-size: clamp(13px, 1.9vw, 20px); }

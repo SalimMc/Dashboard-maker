@@ -65,7 +65,7 @@ The site is static HTML, CSS and native ES modules, plus Chart.js from a CDN. It
   the tabs: one per group-wide section, then "By repository", which gathers the sections carrying a `repo`. Above 900 px
   the top bar keeps to one line: the tabs get closer when they do not fit, then scroll. `#settings`
   (`settings.js`) links to the setup page and holds the display choices of the visitor. `#live` (`js/wall/`) is the second screen:
-  `facts.js` takes what it shows from `data.json`, `scenes.js` draws it, and `feed.js` reads GitHub every minute. Above the sections, `since.js` says what happened on GitHub since the build. An open page looks for new data every hour at five past and when the visitor comes back to it (`live.js`) and redraws itself in
+  `facts.js` takes what it shows from `data.json` (`owner-facts.js` for what belongs to the person of a profile), `scenes.js` and `scenes-owner.js` draw it, and `feed.js` reads GitHub every minute. Above the sections, `since.js` says what happened on GitHub since the build. An open page looks for new data every hour at five past and when the visitor comes back to it (`live.js`) and redraws itself in
   place; it reloads when the engine version changed too.
 - `setup.html` + `js/setup/main.js`: the setup, in two pages of one document: the links, then `#config`. It reads
   the target with the public GitHub API from the visitor's browser, runs the **same** detection code as the build, and
@@ -113,7 +113,7 @@ the build always detect the same type.
 │   ├── index.html, setup.html, logo.svg, banner.svg (README of the dashboards)
 │   ├── flags/               one picture per language, for the language menu
 │   ├── css/                 base.css (shared), dashboard.css, boards.css, profile.css, awards.css, screens.css,
-│   │                        courses.css, special.css, data-model.css, wall.css, setup.css, themes.css, themes-special.css, motion.css
+│   │                        courses.css, special.css, data-model.css, wall.css, wall-scenes.css, setup.css, themes.css, themes-special.css, motion.css
 │   └── js/
 │       ├── shared/          code shared with the build (see above); rules-apps and rules-content: detection rules
 │       ├── core/            browser helpers: format, ui (HTML pieces), charts, dates (formats of the settings),
@@ -124,7 +124,7 @@ the build always detect the same type.
 │       │                    (activity-period, activity-markdown, pull-board, code-hotspots, trends-daily, profile-figures, awards-catalog, awards-live, ranking, data-diagram, project-report,
 │       │                    screen-card, screen-status, screen-timeline)
 │       ├── dashboard/       dashboard page entry, tabs, settings page, themes (gallery), live (new data in an open page), since (what happened after the build)
-│       ├── wall/            second screen: entry, facts, scenes, feed and github (what happens now), focus (timer)
+│       ├── wall/            second screen: entry, facts and owner-facts, scene (frame), scenes and scenes-owner, feed and github (what happens now), focus (timer)
 │       └── setup/           setup: entry, state and read-target (choices), probe (GitHub reads), memory (what was
 │                            already read), ranking
 │                            (picking repositories), current (reconfiguring), links-page and config-page
@@ -139,6 +139,6 @@ the build always detect the same type.
 | `site/js/shared/` | other shared modules | DOM, Node built-ins, anything else |
 | `site/js/core/` | `shared/` | `sections/`, pages |
 | `site/js/sections/` | `core/`, `shared/` | pages, other sections except their own parts (shared helpers such as `fileLink` live in `core/`) |
-| `site/js/wall/` | `core/`, `shared/`, the catalogs of `sections/` (`awards-live`, `ranking`) | pages |
+| `site/js/wall/` | `core/`, `shared/`, the catalogs and medals of `sections/` (`awards-catalog`, `awards-live`, `ranking`, `achievements`) | pages |
 | `scripts/lib/` | `site/js/shared/`, Node built-ins | `scripts/analyzers/` (except the orchestrators: `dashboard.js`, `group.js`, `group-profile.js`) |
 | `scripts/analyzers/` | `scripts/lib/`, `site/js/shared/` | other analyzers (except exported pure helpers) |
