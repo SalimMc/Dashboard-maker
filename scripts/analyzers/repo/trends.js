@@ -62,13 +62,13 @@ export async function snapshot(ctx) {
 }
 
 /**
- * Dates at which the repository was starred, when there are few enough stars to read them all.
+ * Dates at which the repository was starred, when there are few enough stars to read them all (repositories only).
  * @param {object} ctx - Repository context.
  * @returns {Promise<number[] | null>} Unix seconds, or null when unavailable.
  */
 async function starDates(ctx) {
   const count = ctx.repoInfo.stargazers_count;
-  if (!count || count > MAX_STAR_DATES) return null;
+  if (ctx.kind !== 'repo' || !count || count > MAX_STAR_DATES) return null; // groups: stars come from the snapshots
   const stars = await ctx.gh.rest(`/repos/${ctx.repo}/stargazers?per_page=100`,
     { all: true, maxItems: MAX_STAR_DATES, accept: 'application/vnd.github.star+json' });
   return stars.map((s) => unix(s.starred_at)).filter(Boolean);

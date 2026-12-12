@@ -11,7 +11,10 @@
 /**
  * @typedef {object} SectionInfo
  * @property {string} id - Stable identifier, written in dashboard.config.json.
- * @property {'repo'|'user'|'any'} target - Kind of target the section works on ('any': both).
+ * @property {'repo'|'user'|'group'|'any'} target - Kind of target the section works on ('any': all of them).
+ * @property {'merged'|'per-repo'} [group] - How a repository section joins a group dashboard: 'merged' runs once on
+ *   all the repositories together, 'per-repo' runs for each repository that needs it (one tab per repository).
+ *   Without it, the section is not used in groups.
  * @property {string} title - Tab title.
  * @property {string} description - What the section shows, for the setup page.
  * @property {(detection: object) => boolean} recommended - Whether to tick it by default for this detection.
@@ -24,16 +27,17 @@ const hasRoutes = (d) => ['web-fullstack', 'web-backend'].includes(d.type) || (d
 /** @type {SectionInfo[]} In display order. */
 export const SECTIONS = [
   { id: 'overview', target: 'repo', title: 'Overview', description: 'Repository facts, totals, languages and the detected project type.', recommended: always },
-  { id: 'contributors', target: 'repo', title: 'Contributors', description: 'Commits, lines, pull requests and issues per person, and who is active each week.', recommended: always },
-  { id: 'activity', target: 'repo', title: 'Activity', description: 'Commits and lines per week, when the team commits (weekday × hour) and the latest commits.', recommended: always },
-  { id: 'pull-requests', target: 'repo', title: 'Pull requests', description: 'Open pull requests, merges per week and time to merge.', recommended: always },
-  { id: 'issues', target: 'repo', title: 'Issues', description: 'Open issues, issues opened and closed per week, labels and time to close.', recommended: always },
-  { id: 'code', target: 'repo', title: 'Code', description: 'Lines per language and folder, biggest files and hotspots (files changed often and recently).', recommended: always },
-  { id: 'screens', target: 'repo', title: 'Screens', description: 'UI screens paired with their ViewModels (Android, iOS, Flutter, MVVM projects).', recommended: (d) => ['android', 'ios'].includes(d.type) || d.traits.mvvm },
-  { id: 'routes', target: 'repo', title: 'Routes & API', description: 'Pages of the site and API endpoints, from file-based routing and route declarations.', recommended: hasRoutes },
-  { id: 'data-model', target: 'repo', title: 'Data model', description: 'Database tables, models, collections and migrations.', recommended: (d) => d.traits.database.length > 0 },
-  { id: 'game', target: 'repo', title: 'Game content', description: 'Engine, scenes, scripts and assets (images, sounds, models…).', recommended: (d) => d.type === 'game' },
-  { id: 'notebooks', target: 'repo', title: 'Notebooks', description: 'Jupyter notebooks with their cells, and the data files of the repository.', recommended: (d) => d.type === 'data-science' || d.traits.notebooks > 0 },
+  { id: 'projects', target: 'group', title: 'Projects', description: 'Every repository of the group with its type, activity and open work, and totals.', recommended: always },
+  { id: 'contributors', target: 'repo', group: 'merged', title: 'Contributors', description: 'Commits, lines, pull requests and issues per person, and who is active each week.', recommended: always },
+  { id: 'activity', target: 'repo', group: 'merged', title: 'Activity', description: 'Commits and lines per week, when the team commits (weekday × hour) and the latest commits.', recommended: always },
+  { id: 'pull-requests', target: 'repo', group: 'merged', title: 'Pull requests', description: 'Open pull requests, merges per week and time to merge.', recommended: always },
+  { id: 'issues', target: 'repo', group: 'merged', title: 'Issues', description: 'Open issues, issues opened and closed per week, labels and time to close.', recommended: always },
+  { id: 'code', target: 'repo', group: 'merged', title: 'Code', description: 'Lines per language and folder, biggest files and hotspots (files changed often and recently).', recommended: always },
+  { id: 'screens', target: 'repo', group: 'per-repo', title: 'Screens', description: 'UI screens paired with their ViewModels (Android, iOS, Flutter, MVVM projects).', recommended: (d) => ['android', 'ios'].includes(d.type) || d.traits.mvvm },
+  { id: 'routes', target: 'repo', group: 'per-repo', title: 'Routes & API', description: 'Pages of the site and API endpoints, from file-based routing and route declarations.', recommended: hasRoutes },
+  { id: 'data-model', target: 'repo', group: 'per-repo', title: 'Data model', description: 'Database tables, models, collections and migrations.', recommended: (d) => d.traits.database.length > 0 },
+  { id: 'game', target: 'repo', group: 'per-repo', title: 'Game content', description: 'Engine, scenes, scripts and assets (images, sounds, models…).', recommended: (d) => d.type === 'game' },
+  { id: 'notebooks', target: 'repo', group: 'per-repo', title: 'Notebooks', description: 'Jupyter notebooks with their cells, and the data files of the repository.', recommended: (d) => d.type === 'data-science' || d.traits.notebooks > 0 },
   { id: 'profile', target: 'user', title: 'Profile', description: 'Who the person or organization is, followers and totals.', recommended: always },
   { id: 'repositories', target: 'user', title: 'Repositories', description: 'Most starred and most recently pushed repositories.', recommended: always },
   { id: 'languages', target: 'user', title: 'Languages', description: 'Languages used across the repositories.', recommended: always },
@@ -54,30 +58,40 @@ export function sectionInfo(id) {
 }
 
 /**
- * Whether a section can be used for a kind of target.
+ * Whether a section can be listed in the `sections` of a config for a kind of target. For groups, these are the
+ * group-wide sections; per-repository sections go in `repoSections` (see repoSectionsFor()).
  * @param {SectionInfo} info - Section.
- * @param {'repo'|'user'} kind - Target kind.
- * @returns {boolean} True when the section is for that kind, or for both.
+ * @param {'repo'|'user'|'group'} kind - Target kind.
+ * @returns {boolean} True when the section works on that kind of target.
  */
 export function fitsTarget(info, kind) {
-  return info.target === kind || info.target === 'any';
+  return info.target === kind || info.target === 'any' || (kind === 'group' && info.group === 'merged');
 }
 
 /**
  * Sections available for a target kind, each flagged as recommended or not for a detection.
- * @param {'repo'|'user'} kind - Target kind.
- * @param {object | null} detection - Result of detectProject(), or null for user targets.
+ * @param {'repo'|'user'|'group'} kind - Target kind.
+ * @param {object | null} detection - Result of detectProject(), or null for user and group targets (all recommended).
  * @returns {(SectionInfo & {isRecommended: boolean})[]} Sections in display order.
  */
 export function sectionsFor(kind, detection) {
   return SECTIONS.filter((s) => fitsTarget(s, kind))
-    .map((s) => ({ ...s, isRecommended: kind === 'user' || !detection ? true : s.recommended(detection) }));
+    .map((s) => ({ ...s, isRecommended: kind !== 'repo' || !detection ? true : s.recommended(detection) }));
+}
+
+/**
+ * Per-repository sections of a group, flagged as recommended or not for the detection of one repository.
+ * @param {object} detection - Result of detectProject() for that repository.
+ * @returns {(SectionInfo & {isRecommended: boolean})[]} Sections in display order.
+ */
+export function repoSectionsFor(detection) {
+  return SECTIONS.filter((s) => s.group === 'per-repo').map((s) => ({ ...s, isRecommended: s.recommended(detection) }));
 }
 
 /**
  * Ids of the sections to show when the config does not list them.
- * @param {'repo'|'user'} kind - Target kind.
- * @param {object | null} detection - Result of detectProject(), or null for user targets.
+ * @param {'repo'|'user'|'group'} kind - Target kind.
+ * @param {object | null} detection - Result of detectProject(), or null for user and group targets.
  * @returns {string[]} Recommended section ids, in display order.
  */
 export function defaultSections(kind, detection) {

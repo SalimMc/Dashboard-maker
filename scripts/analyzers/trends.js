@@ -1,5 +1,5 @@
 /**
- * @file "Trends" section, for repositories and profiles: how the key numbers evolve.
+ * @file "Trends" section, for repositories, groups and profiles: how the key numbers evolve.
  *
  * Two sources are combined:
  *   - series rebuilt from past events (commits, pull requests, issues, star dates…), complete from the first build;
@@ -23,7 +23,8 @@ import { isoDay } from '../lib/time.js';
 
 /**
  * Builds the trends section.
- * @param {object} ctx - Repository or user context; `ctx.history` holds the previous snapshots (may be absent).
+ * @param {object} ctx - Repository, group or user context; `ctx.history` holds the previous snapshots (may be absent).
+ *   Groups use the repository part on their merged context.
  * @returns {Promise<object>} The section data described above.
  */
 export async function analyze(ctx) {

@@ -63,12 +63,29 @@ Prisma models, SQL `CREATE TABLE`, Django and SQLAlchemy models, Room and JPA `@
 models. Firestore collections are counted from `collection("name")` calls, including names passed through
 upper-case string constants (`collection(USERS)` with `const val USERS = "users"`).
 
-## Trends (repositories and profiles)
+## Group sections
+
+A group dashboard (several repositories, or every repository of a person or organization) shows:
+
+| Section | Shows | Sources |
+|---|---|---|
+| **Projects** | totals; one row per repository with its detected type, language, commits, people, open PRs and issues, lines and last commit; commits per week stacked by repository; repositories that could not be analyzed and why | each member |
+| **Contributors, Activity, Pull requests, Issues, Code, Trends** | the repository sections above, computed on all members together | every member merged |
+| **Per-repository tabs** | Screens, Routes & API, Data model, Game content, Notebooks of the members that need them, titled "Screens · name" | that member only |
+
+How members are merged (`scripts/lib/group-context.js`): file paths start with their repository
+(`owner/name/src/a.kt`), so hotspots, biggest files and folders compare repositories (the Code folders chart
+usually shows one bar per repository); a person is the same GitHub login in every repository; stars, forks and
+watchers are summed. Each member reads at most 500 commits from the API to link authors to accounts (3000 for
+a single repository) to keep big groups within the API quota. Star dates are not read for groups: the Trends
+stars chart comes from the daily snapshots.
+
+## Trends (repositories, groups and profiles)
 
 | Part | Shows | Sources |
 |---|---|---|
 | **KPIs** | today's value of each metric, with its change over about 30 days | daily snapshots |
-| **Rebuilt series** (repository) | lines of production code and tests per week, open pull requests and issues, contributors so far, stars (up to 1000) | commits, pull requests, issues, star dates |
+| **Rebuilt series** (repository, group) | lines of production code and tests per week, open pull requests and issues, contributors so far, stars (up to 1000) | commits, pull requests, issues, star dates |
 | **Rebuilt series** (profile) | repositories created so far, own and forks | `/users/{login}/repos` |
 | **Snapshot charts** | one chart per metric that changed (watchers, followers…) | `history.json` ([workflows.md](workflows.md#history)) |
 

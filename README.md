@@ -1,6 +1,7 @@
 # Dashboard-maker
 
-Build a dashboard for **any public GitHub repository or profile**, hosted for free on GitHub Pages and
+Build a dashboard for **any public GitHub repository, profile or group of repositories** (a list, or a whole
+organization), hosted for free on GitHub Pages and
 refreshed automatically by GitHub Actions. No server, no database, no secret.
 
 The dashboard adapts to the project: it detects what kind of project the repository is (Android app,
@@ -15,17 +16,17 @@ languages and contribution calendar.
    (**Use this template**, keep it public).
 2. **Settings → Pages → Source: GitHub Actions**.
 3. **Actions → Build dashboard → Run workflow**, then open your site: it shows a setup page.
-4. Paste a repository or profile link, check the sections, click **Create the file on GitHub**, commit.
+4. Paste a repository link, a profile or organization link, or several repository links, check the sections, click **Create the file on GitHub**, commit.
 
 A few minutes later your dashboard is live, and it rebuilds every two hours. Step by step, with
 troubleshooting: [docs/getting-started.md](docs/getting-started.md).
 
 ## What it shows
 
-| For a repository | For a profile |
-|---|---|
-| Overview, Contributors, Activity, Pull requests, Issues, Code (hotspots, languages, folders) | Profile, Repositories, Languages, Contributions |
-| plus, depending on the project: Screens, Routes & API, Data model, Game content, Notebooks | |
+| For a repository | For a group of repositories | For a profile |
+|---|---|---|
+| Overview, Contributors, Activity, Pull requests, Issues, Code (hotspots, languages, folders), Trends | Projects (one row per repository), then Contributors, Activity, Pull requests, Issues, Code and Trends over all of them | Profile, Repositories, Languages, Contributions, Trends |
+| plus, depending on the project: Screens, Routes & API, Data model, Game content, Notebooks | plus those tabs for each repository that needs them | |
 
 Details: [docs/sections.md](docs/sections.md). Configuration reference:
 [docs/configuration.md](docs/configuration.md).

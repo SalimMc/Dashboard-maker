@@ -91,17 +91,22 @@ const lineCache = new WeakMap();
 
 /**
  * Lines of every source file of the repository (known language, notebooks excluded, readable as text).
- * Cached per context, as the Code and Trends sections both need it.
- * @param {object} ctx - Repository context.
+ * Cached per context, as the Code, Trends and Projects sections need it; a group context reuses the counts of
+ * its members (scripts/lib/group-context.js), with prefixed paths, so no file is read twice.
+ * @param {object} ctx - Repository or group context.
  * @returns {Map<string, number>} Path -> lines.
  */
 export function sourceLines(ctx) {
   if (lineCache.has(ctx)) return lineCache.get(ctx);
   const lines = new Map();
-  for (const p of ctx.ownFiles()) {
-    if (!isSourcePath(p)) continue;
-    const text = ctx.readText(p);
-    if (text != null) lines.set(p, countLines(text));
+  if (ctx.parts) {
+    for (const part of ctx.parts) for (const [p, n] of sourceLines(part.ctx)) lines.set(`${part.repo}/${p}`, n);
+  } else {
+    for (const p of ctx.ownFiles()) {
+      if (!isSourcePath(p)) continue;
+      const text = ctx.readText(p);
+      if (text != null) lines.set(p, countLines(text));
+    }
   }
   lineCache.set(ctx, lines);
   return lines;

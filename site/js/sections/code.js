@@ -3,16 +3,9 @@
  */
 
 import { doughnut } from '../core/charts.js';
-import { ago, esc, fmtNum } from '../core/format.js';
+import { ago, fmtNum } from '../core/format.js';
+import { fileLink } from '../core/links.js';
 import { barList, card, chartBox, kpis, table } from '../core/ui.js';
-
-/**
- * Link to a file on GitHub.
- * @param {object} page - Page context (target, detection).
- * @param {string} path - Repository-relative path.
- * @returns {string} HTML.
- */
-export const fileLink = (page, path) => `<a class="mono" href="https://github.com/${esc(page.target.repo)}/blob/HEAD/${esc(path)}" target="_blank" rel="noopener">${esc(path)}</a>`;
 
 /**
  * Renders the section.

@@ -5,7 +5,7 @@
  *   { weeks: [YYYY-MM-DD], commits: [number], added: [number], deleted: [number] (per week, oldest first),
  *     heatmap: number[7][24] (commits per weekday × hour in settings.timezone, Monday first),
  *     busiestDay: { day: YYYY-MM-DD, commits } | null, activeDays: number,
- *     recent: [{ sha, subject, login, time }] (15 latest commits) }
+ *     recent: [{ sha, subject, login, time, repo? }] (15 latest commits; `repo` in group dashboards) }
  * Commits are dated when they were written (author date). Merge commits are left out.
  */
 
@@ -50,6 +50,6 @@ export async function analyze(ctx) {
     heatmap: weekdayHourMatrix(commits.map((c) => c.time), ctx.settings.timezone),
     busiestDay: busiest ? { day: busiest[0], commits: busiest[1] } : null,
     activeDays: perDay.size,
-    recent: commits.slice(0, 15).map((c) => ({ sha: c.sha, subject: c.subject, login: c.login, time: c.time })),
+    recent: commits.slice(0, 15).map((c) => ({ sha: c.sha, subject: c.subject, login: c.login, time: c.time, repo: c.repo })),
   };
 }

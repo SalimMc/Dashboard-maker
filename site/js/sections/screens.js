@@ -5,7 +5,7 @@
 
 import { esc, fmtDate, fmtNum } from '../core/format.js';
 import { card, kpis, person, pill } from '../core/ui.js';
-import { fileLink } from './code.js';
+import { fileLink } from '../core/links.js';
 
 /**
  * One file block of a unit card.

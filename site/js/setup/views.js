@@ -5,6 +5,7 @@
 import { esc, fmtNum } from '../core/format.js';
 import { PROJECT_TYPES } from '../shared/project-types.js';
 import { sectionsFor } from '../shared/sections.js';
+import { targetLabel } from '../shared/targets.js';
 
 /**
  * Card listing the errors of an existing but invalid config.
@@ -24,17 +25,19 @@ export function errorsView(errors) {
  */
 export const targetStep = (value) => `<div class="card step"><div class="step-num">1</div><div>
   <h3>What should the dashboard show?</h3>
-  <p class="muted">Paste the link of a <b>public repository</b> (github.com/owner/name) or of a <b>profile</b> (github.com/name).</p>
-  <form class="target-row" id="targetForm"><input type="text" id="target" placeholder="https://github.com/owner/repository" value="${esc(value)}" autocomplete="off">
+  <p class="muted">Paste the link of a <b>public repository</b> (github.com/owner/name), of a <b>profile or organization</b>
+  (github.com/name), or <b>several repository links</b> separated by spaces to follow them together.</p>
+  <form class="target-row" id="targetForm"><input type="text" id="target" placeholder="https://github.com/owner/repository  https://github.com/owner/other" value="${esc(value)}" autocomplete="off">
   <button class="btn primary" type="submit">Analyze</button></form><div class="status muted" id="status"></div></div></div>`;
 
 /**
  * Summary of what was found.
  * @param {object} target - Parsed target.
- * @param {object} probe - Result of probeRepo() or probeUser().
+ * @param {object} probe - Result of probeRepo(), probeUser() or, for a group of listed repositories, { members }.
  * @returns {string} HTML.
  */
 export function foundView(target, probe) {
+  if (target.kind === 'group') return `<b>${target.repos.length} repositories</b> · ${esc(probe.members.map((m) => `${m.repo.split('/')[1]}: ${m.detection.label}`).join(' · '))}`;
   const i = probe.info;
   if (target.kind === 'user') return `<b>${esc(i.name || i.login)}</b> · ${esc(i.type)} · ${fmtNum(i.public_repos)} public repositories`;
   const d = probe.detection;
@@ -56,9 +59,10 @@ const sectionCheck = (s, checked) => `<label class="check${s.isRecommended ? '' 
  * @param {object} target - Parsed target.
  * @param {object | null} detection - Detection (repositories only), with `type` possibly changed by the person.
  * @param {{title: string, timezone: string, hideBots: boolean}} settings - Current settings.
+ * @param {string} [members] - HTML of the group members (group-views.js), for group targets.
  * @returns {string} HTML.
  */
-export function optionsStep(target, detection, settings) {
+export function optionsStep(target, detection, settings, members = '') {
   const sections = sectionsFor(target.kind, detection);
   const recommended = sections.filter((s) => s.isRecommended);
   const others = sections.filter((s) => !s.isRecommended);
@@ -66,12 +70,13 @@ export function optionsStep(target, detection, settings) {
   return `<div class="card step"><div class="step-num">2</div><div>
     <h3>Choose what to show</h3>
     <div class="settings">${typeSelect}
-      <label>Title (optional)<input type="text" id="title" value="${esc(settings.title)}" placeholder="${esc(target.repo || target.login)}"></label>
+      <label>Title (optional)<input type="text" id="title" value="${esc(settings.title)}" placeholder="${esc(targetLabel(target))}"></label>
       <label>Time zone<input type="text" id="timezone" value="${esc(settings.timezone)}"></label>
-      ${target.kind === 'repo' ? `<label>Bots<span><input type="checkbox" id="hideBots"${settings.hideBots ? ' checked' : ''}> hide bots from rankings</span></label>` : ''}
+      ${target.kind !== 'user' ? `<label>Bots<span><input type="checkbox" id="hideBots"${settings.hideBots ? ' checked' : ''}> hide bots from rankings</span></label>` : ''}
     </div>
     <div class="checks">${recommended.map((s) => sectionCheck(s, true)).join('')}</div>
     ${others.length ? `<p class="muted small">Other sections (probably empty for this project):</p><div class="checks">${others.map((s) => sectionCheck(s, false)).join('')}</div>` : ''}
+    ${members}
   </div></div>`;
 }
 

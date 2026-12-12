@@ -19,3 +19,10 @@
 .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
 .errors { border-color: var(--bad); }
 .errors li { color: var(--bad); }
+.scope { display: grid; gap: 6px; margin-top: 10px; }
+.checks.cols { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.member { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.member:last-child { border-bottom: 0; }
+.inline-checks { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; }
+.inline { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; }
+.step h4 { margin: 16px 0 4px; font-size: 13px; }

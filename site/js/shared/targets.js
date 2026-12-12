@@ -1,8 +1,12 @@
 /**
  * @file Parsing and validation of dashboard targets.
  *
- * A target is what a dashboard is about: either a repository (`{ kind: 'repo', repo: 'owner/name' }`)
- * or a GitHub user / organization profile (`{ kind: 'user', login: 'name' }`).
+ * A target is what a dashboard is about:
+ *   - a repository:              { kind: 'repo', repo: 'owner/name' }
+ *   - a user or organization:    { kind: 'user', login: 'name' }   (its profile)
+ *   - a group of repositories:   { kind: 'group', repos: ['owner/a', 'owner/b'] }
+ *                             or { kind: 'group', org: 'name', exclude?: ['name/old'] } (every public, non-fork,
+ *                                non-archived repository of a user or organization, read again at each build)
  *
  * This module is shared: it runs in the browser (setup page) and in Node (build), so it must only use
  * standard JavaScript, no DOM and no Node built-ins.
@@ -46,19 +50,61 @@ export function parseTarget(input) {
 }
 
 /**
+ * Turns several links or names (separated by spaces, commas or new lines) into one target: a single
+ * repository or profile stays as is, several repositories become a group.
+ * @param {string} input - Free text typed in the setup page.
+ * @returns {object | null} The target, or null when an entry is unusable or profiles are mixed with others.
+ */
+export function parseTargets(input) {
+  const entries = String(input ?? '').split(/[\s,]+/).filter(Boolean).map(parseTarget);
+  if (!entries.length || entries.includes(null)) return null;
+  if (entries.length === 1) return entries[0];
+  if (entries.some((t) => t.kind !== 'repo')) return null;
+  return normalizeGroup({ kind: 'group', repos: entries.map((t) => t.repo) });
+}
+
+/**
+ * Validates a group target, removing duplicates (names compared without case, like GitHub does).
+ * @param {unknown} raw - Candidate group target.
+ * @returns {object | null} { kind: 'group', repos } or { kind: 'group', org, exclude }, or null when invalid.
+ */
+export function normalizeGroup(raw) {
+  if (raw?.kind !== 'group') return null;
+  const unique = (list) => [...new Map(list.map((r) => [r.toLowerCase(), r])).values()];
+  if (typeof raw.org === 'string') {
+    const exclude = raw.exclude ?? [];
+    if (raw.repos !== undefined || !LOGIN_RE.test(raw.org) || !Array.isArray(exclude) || !exclude.every(isRepoFullName)) return null;
+    return exclude.length ? { kind: 'group', org: raw.org, exclude: unique(exclude) } : { kind: 'group', org: raw.org };
+  }
+  if (!Array.isArray(raw.repos) || !raw.repos.length || !raw.repos.every(isRepoFullName) || raw.exclude !== undefined) return null;
+  return { kind: 'group', repos: unique(raw.repos) };
+}
+
+/**
+ * Whether a repository of an organization group joins it: not a fork, not archived and not empty.
+ * @param {{fork: boolean, archived: boolean, size: number}} repo - Repository from GET /users/{login}/repos.
+ * @returns {boolean} True when it is analyzed.
+ */
+export const isGroupCandidate = (repo) => !repo.fork && !repo.archived && repo.size > 0;
+
+/**
  * Short human label of a target, used in titles.
- * @param {{kind: string, repo?: string, login?: string}} target - A target returned by parseTarget().
- * @returns {string} "owner/name" or "@login".
+ * @param {{kind: string, repo?: string, login?: string, org?: string, repos?: string[]}} target - A valid target.
+ * @returns {string} "owner/name", "@login", "@org repositories" or "N repositories".
  */
 export function targetLabel(target) {
-  return target.kind === 'repo' ? target.repo : `@${target.login}`;
+  if (target.kind === 'repo') return target.repo;
+  if (target.kind === 'user') return `@${target.login}`;
+  return target.org ? `@${target.org} repositories` : `${target.repos.length} repositories`;
 }
 
 /**
  * URL of a target on github.com.
- * @param {{kind: string, repo?: string, login?: string}} target - A target returned by parseTarget().
- * @returns {string} The https URL of the repository or profile.
+ * @param {{kind: string, repo?: string, login?: string, org?: string, repos?: string[]}} target - A valid target.
+ * @returns {string} The https URL of the repository, the profile, or the owner of a group.
  */
 export function targetUrl(target) {
-  return `https://github.com/${target.kind === 'repo' ? target.repo : target.login}`;
+  if (target.kind === 'repo') return `https://github.com/${target.repo}`;
+  if (target.kind === 'user') return `https://github.com/${target.login}`;
+  return `https://github.com/${target.org || target.repos[0].split('/')[0]}`;
 }

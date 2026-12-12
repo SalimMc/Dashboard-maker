@@ -2,13 +2,18 @@
  * @file Reads a target from the browser with the public GitHub API (no token, 60 requests per hour per
  * visitor) and runs the shared detection on it. A repository costs 2 API calls (repository + file tree);
  * manifest files are downloaded from raw.githubusercontent.com, which does not count in that limit.
+ * A list of repositories costs 2 calls per repository (MAX_PROBED at most); an organization's list costs 1.
  */
 
 import { detectProject } from '../shared/detect.js';
 import { manifestPaths } from '../shared/frameworks.js';
 import { isIgnoredPath } from '../shared/languages.js';
+import { isGroupCandidate } from '../shared/targets.js';
 
 const API = 'https://api.github.com';
+
+/** Most repositories read one by one in the browser (2 calls each, of the 60 allowed per hour). */
+export const MAX_PROBED = 10;
 
 /**
  * GET a GitHub API path and parse the JSON, with readable errors.
@@ -62,4 +67,27 @@ export async function probeRepo(repo) {
  */
 export async function probeUser(login) {
   return { info: await api(`/users/${login}`) };
+}
+
+/**
+ * Reads several repositories and detects the type of each.
+ * @param {string[]} repos - "owner/name" list.
+ * @returns {Promise<{repo: string, info: object, detection: object}[]>} One entry per repository, in order.
+ */
+export async function probeRepos(repos) {
+  if (repos.length > MAX_PROBED) {
+    throw new Error(`This page reads up to ${MAX_PROBED} repositories (GitHub's anonymous limit). For more, use an organization link or write the config by hand (see the docs).`);
+  }
+  return Promise.all(repos.map(async (repo) => ({ repo, ...(await probeRepo(repo)) })));
+}
+
+/**
+ * Lists the repositories a group made from a user or organization would contain at the next build:
+ * public, not forks, not archived, not empty, most recently pushed first (the first 100).
+ * @param {string} login - GitHub login.
+ * @returns {Promise<{repo: string, description: string | null}[]>} Repositories.
+ */
+export async function probeOrgRepos(login) {
+  const repos = await api(`/users/${login}/repos?type=owner&sort=pushed&per_page=100`);
+  return repos.filter(isGroupCandidate).map((r) => ({ repo: r.full_name, description: r.description }));
 }

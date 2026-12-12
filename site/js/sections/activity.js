@@ -4,7 +4,8 @@
 
 import { barChart, heatmap, lineChart } from '../core/charts.js';
 import { ago, esc, fmtDate, fmtNum } from '../core/format.js';
-import { card, chartBox, kpis, person } from '../core/ui.js';
+import { commitUrl } from '../core/links.js';
+import { card, chartBox, kpis, person, pill } from '../core/ui.js';
 
 /**
  * Renders the section.
@@ -15,8 +16,7 @@ import { card, chartBox, kpis, person } from '../core/ui.js';
  */
 export function render(el, data, page) {
   const total = data.commits.reduce((a, b) => a + b, 0);
-  const commitUrl = (sha) => `https://github.com/${page.target.repo}/commit/${sha}`;
-  const recent = data.recent.map((c) => `<li>${person(c.login, page.people)}<a class="grow" href="${esc(commitUrl(c.sha))}" target="_blank" rel="noopener">${esc(c.subject)}</a>
+  const recent = data.recent.map((c) => `<li>${person(c.login, page.people)}<a class="grow" href="${esc(commitUrl(page, c))}" target="_blank" rel="noopener">${esc(c.subject)}</a>${c.repo ? pill(c.repo.split('/')[1]) : ''}
     <span class="muted small">${ago(c.time)}</span></li>`).join('');
   el.innerHTML = `
     ${kpis([['Commits', total], ['Active days', data.activeDays], ['Weeks', data.weeks.length],

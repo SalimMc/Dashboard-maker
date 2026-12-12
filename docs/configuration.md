@@ -17,7 +17,18 @@ The config file sits at the root of your dashboard repository. It is validated b
   "projectType": "web-fullstack",
   "sections": ["overview", "contributors", "activity", "pull-requests", "issues", "code", "routes", "data-model"],
   "settings": { "title": "My project", "timezone": "Europe/Paris", "hideBots": true },
-  "limits": { "commits": 20000, "pulls": 1000, "issues": 1000, "repoSizeMb": 1500, "repos": 300 }
+  "limits": { "commits": 20000, "pulls": 1000, "issues": 1000, "repoSizeMb": 1500, "repos": 300, "groupRepos": 20 }
+}
+```
+
+A group of repositories:
+
+```json
+{
+  "version": 1,
+  "target": { "kind": "group", "org": "SwEnt-FestivAR", "exclude": ["SwEnt-FestivAR/demos"] },
+  "sections": ["projects", "contributors", "activity", "pull-requests", "issues", "code", "trends"],
+  "repoSections": { "SwEnt-FestivAR/FestivAR": ["screens", "data-model"] }
 }
 ```
 
@@ -30,7 +41,8 @@ More examples: [`examples/`](../examples).
 | `version` | no | `1` | Version of the config format. Only `1` exists. |
 | `target` | **yes** | | What the dashboard is about, see below. |
 | `projectType` | no | detected | Forces the project type (repositories only). One of the ids in [project-types.md](project-types.md). |
-| `sections` | no | recommended | Tabs to show, in this order. Without it, the sections recommended for the detected type are shown. |
+| `sections` | no | recommended | Tabs to show, in this order. Without it, the sections recommended for the detected type are shown. For a group: the group-wide tabs. |
+| `repoSections` | no | recommended | Groups only: per-repository tabs of each member, `{"owner/name": ["screens", …]}`. Members not listed get the sections recommended for their detected type, at every build. |
 | `settings.title` | no | the target | Title in the top bar and the browser tab (120 characters at most). |
 | `settings.timezone` | no | `UTC` | IANA time zone (`Europe/Zurich`) used for "when people commit". |
 | `settings.hideBots` | no | `true` | Leaves bots (Dependabot, Renovate, `*[bot]`) out of rankings and charts. |
@@ -38,18 +50,25 @@ More examples: [`examples/`](../examples).
 | `limits.pulls` | no | `1000` | Most recent pull requests read from the API. |
 | `limits.issues` | no | `1000` | Most recent issues read from the API (the API mixes in pull requests, which are then dropped). |
 | `limits.repoSizeMb` | no | `1500` | Repositories bigger than this are refused instead of cloned. |
-| `limits.repos` | no | `300` | Repositories of a profile read from the API. |
+| `limits.repos` | no | `300` | Repositories of a profile (or of a group's `org`) read from the API. |
+| `limits.groupRepos` | no | `20` | Members of a group analyzed (each one is cloned). With `org`, the most recently pushed ones. The other limits apply to each member. |
 
 Unknown keys in `settings` are ignored; unknown keys in `limits` are errors (they usually are typos).
 
 ## `target`
 
-Two forms are accepted:
+Four forms are accepted:
 
 ```json
 { "target": { "kind": "repo", "repo": "owner/name" } }
 { "target": { "kind": "user", "login": "name" } }
+{ "target": { "kind": "group", "repos": ["owner/a", "owner/b"] } }
+{ "target": { "kind": "group", "org": "name", "exclude": ["name/old"] } }
 ```
+
+A **group** follows several repositories together. With `repos`, exactly those; with `org` (a person or an
+organization), every public repository that is not a fork, archived or empty, read again at each build, so new
+repositories join by themselves; `exclude` leaves some out.
 
 or simply a link or name, parsed like the setup page does:
 
@@ -58,7 +77,7 @@ or simply a link or name, parsed like the setup page does:
 { "target": "octocat" }
 ```
 
-`user` works for people and organizations. The target must be public: the build reads it with the
+`user` works for people and organizations. Every target must be public: the build reads it with the
 automatic `GITHUB_TOKEN`, which cannot see private repositories of other accounts.
 
 ## `sections`
@@ -67,5 +86,7 @@ automatic `GITHUB_TOKEN`, which cannot see private repositories of other account
 |---|---|
 | `repo` | `overview`, `contributors`, `activity`, `pull-requests`, `issues`, `code`, `screens`, `routes`, `data-model`, `game`, `notebooks`, `trends` |
 | `user` | `profile`, `repositories`, `languages`, `contributions`, `trends` |
+| `group` (`sections`) | `projects`, `contributors`, `activity`, `pull-requests`, `issues`, `code`, `trends` |
+| `group` (`repoSections`) | `screens`, `routes`, `data-model`, `game`, `notebooks` |
 
 A section of the wrong target kind is an error. What each one shows: [sections.md](sections.md).

@@ -26,9 +26,11 @@ yet, the site shows the **setup page**.
 
 ## 4. Configure it on the setup page
 
-1. Paste the link of a public repository (`https://github.com/owner/name`) or of a profile
-   (`https://github.com/name`) and click **Analyze**. The page reads the repository with the public GitHub
-   API and detects what kind of project it is.
+1. Paste the link of a public repository (`https://github.com/owner/name`), of a profile or organization
+   (`https://github.com/name`), or several repository links separated by spaces (up to 10 here), and click
+   **Analyze**. The page reads them with the public GitHub API and detects what kind of project each one is.
+   For a profile or organization, choose between its **profile** and **all its repositories** together; in the
+   second case, untick the repositories to leave out.
 2. Check the project type and the sections. The sections that fit the project are ticked; the others are
    listed below in case you want them anyway.
 3. Click **Create the file on GitHub**. GitHub opens its editor with `dashboard.config.json` filled in:

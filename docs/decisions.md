@@ -105,3 +105,18 @@ rule 1 (each dashboard owns everything about itself).
 **Rejected**: *committing to `main`* (a push per build would retrigger the build workflow and fill the log);
 *keeping history in the Pages artifact* (artifacts expire and cannot be read back reliably); *GitHub Actions
 cache* (evicted after 7 days without use).
+
+## 12. Groups: one merged context instead of group-specific analyzers
+
+**Decision**: a group dashboard prepares each member like a repository, then wraps them in one context whose
+paths are prefixed with the repository and whose commits, pull requests and issues are concatenated. The
+existing analyzers run on it unchanged; only "Projects" is specific to groups. Sections that only make sense
+inside one project (screens, routes, data model…) run per member, as their own tabs.
+
+**Why**: no second implementation of contributors, activity, code or trends to keep in sync, and every future
+improvement of a repository section reaches groups for free. Prefixed paths keep files of different
+repositories apart and let links find their repository.
+
+**Rejected**: *merging the outputs of per-repository analyses* (one merge function per section, easy to get
+wrong for medians, rankings and hotspots); *one dashboard per repository linked together* (no shared view of
+the people and the work, which is the point of a group).

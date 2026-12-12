@@ -1,45 +1,28 @@
 /**
- * @file Builds the data of a configured dashboard: prepares the target (clone or profile), detects the
+ * @file Builds the data of a configured dashboard: prepares the target (clone, profile or group), detects the
  * project type, picks the sections and runs their analyzers.
  */
 
-import path from 'node:path';
-import { cloneRepo } from './git.js';
 import { createGitHub } from './github.js';
-import { createRepoContext, createUserContext } from './context.js';
+import { createUserContext } from './context.js';
+import { prepareGroup, runGroupSections } from './group.js';
+import { prepareRepo } from './repo-target.js';
 import { runSections } from '../analyzers/index.js';
-import { detectProject } from '../../site/js/shared/detect.js';
-import { manifestPaths } from '../../site/js/shared/frameworks.js';
-import { isIgnoredPath } from '../../site/js/shared/languages.js';
-import { projectType } from '../../site/js/shared/project-types.js';
 import { defaultSections } from '../../site/js/shared/sections.js';
 
 /**
- * Prepares a repository target: checks it, clones it and detects its type.
+ * Prepares the context of any target.
  * @param {object} config - Normalized config.
  * @param {object} gh - GitHub client.
- * @param {string} workDir - Working folder for the clone.
+ * @param {string} workDir - Working folder for clones.
  * @param {(m: string) => void} log - Logger.
- * @returns {Promise<{ctx: object, detection: object}>} Context and detection (type forced by the config if set).
+ * @returns {Promise<{ctx: object, detection: object | null}>} Context, and the detection of a repository target.
  */
-async function prepareRepo(config, gh, workDir, log) {
-  const { repo } = config.target;
-  const repoInfo = await gh.rest(`/repos/${repo}`);
-  const sizeMb = Math.round(repoInfo.size / 1024);
-  if (sizeMb > config.limits.repoSizeMb) {
-    throw new Error(`${repo} is ${sizeMb} MB, over the ${config.limits.repoSizeMb} MB limit (raise "limits.repoSizeMb" to allow it).`);
-  }
-  const dir = path.join(workDir, 'repos', repo.replace('/', '__'));
-  log(`Cloning ${repo} (${sizeMb} MB)…`);
-  cloneRepo(repo, dir);
-  const ctx = createRepoContext({ config, dir, gh, repoInfo });
-  const paths = ctx.files();
-  const manifests = Object.fromEntries(manifestPaths(paths, isIgnoredPath).map((p) => [p, ctx.readText(p) || '']));
-  const detected = detectProject({ paths, manifests });
-  log(`Detected: ${detected.label} (${detected.confidence} confidence)`);
-  const forced = config.projectType && config.projectType !== detected.type;
-  const detection = forced ? { ...detected, detectedType: detected.type, type: config.projectType, label: projectType(config.projectType).label } : detected;
-  return { ctx, detection };
+async function prepare(config, gh, workDir, log) {
+  const { target } = config;
+  if (target.kind === 'repo') return prepareRepo(config, gh, workDir, log);
+  if (target.kind === 'group') return { ctx: await prepareGroup(config, gh, workDir, log), detection: null };
+  return { ctx: createUserContext({ config, gh, user: await gh.rest(`/users/${target.login}`) }), detection: null };
 }
 
 /**
@@ -53,17 +36,20 @@ export async function buildDashboard(config, { token, workDir, host, engine, his
   const gh = createGitHub({ token });
   const base = { configured: true, engine, host, generatedAt: new Date().toISOString(), target: config.target, settings: config.settings };
   let ctx;
-  let detection = null;
+  let detection;
   try {
-    if (config.target.kind === 'repo') ({ ctx, detection } = await prepareRepo(config, gh, workDir, log));
-    else ctx = createUserContext({ config, gh, user: await gh.rest(`/users/${config.target.login}`) });
+    ({ ctx, detection } = await prepare(config, gh, workDir, log));
   } catch (err) {
     return { ...base, fatal: err.message };
   }
   ctx.history = history;
-  const ids = config.sections || defaultSections(config.target.kind, detection);
-  log(`Sections: ${ids.join(', ')}`);
-  const sections = await runSections(ids, ctx, detection, log);
+  let sections;
+  if (config.target.kind === 'group') sections = await runGroupSections(config, ctx, log);
+  else {
+    const ids = config.sections || defaultSections(config.target.kind, detection);
+    log(`Sections: ${ids.join(', ')}`);
+    sections = await runSections(ids, ctx, detection, log);
+  }
   log(`${gh.calls()} API calls`);
   return { ...base, detection, people: ctx.people || {}, sections };
 }

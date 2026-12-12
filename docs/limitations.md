@@ -13,4 +13,6 @@
 | **Profile contributions** show public contributions only, and without a token only 90 days of events | That is what the GitHub API exposes. | — |
 | **Setup page** can make 60 API calls per hour per visitor | Anonymous GitHub API limit. | Write the config by hand from [the examples](../examples). |
 | **Snapshot metrics start at the first build** (watchers, followers…) | GitHub does not publish their past values. Lines, open issues, contributors and stars are rebuilt from history instead. | — |
+| **Groups cost one clone per member** and more API calls | Each member is cloned and read. | `limits.groupRepos` (20) caps the members; lower the other limits for big organizations. |
+| **The setup page reads at most 10 listed repositories** | 2 anonymous API calls each, of 60 per hour. | Use an organization link, or write the config by hand. |
 | **Star dates** are read only up to 1000 stars | One API call per 100 stars. | Snapshots take over from the first build. |

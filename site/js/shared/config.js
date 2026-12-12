@@ -7,8 +7,8 @@
  */
 
 import { PROJECT_TYPE_IDS } from './project-types.js';
-import { fitsTarget, sectionInfo } from './sections.js';
-import { isRepoFullName, LOGIN_RE, parseTarget } from './targets.js';
+import { fitsTarget, sectionInfo, SECTIONS } from './sections.js';
+import { isRepoFullName, LOGIN_RE, normalizeGroup, parseTarget } from './targets.js';
 
 /** Name of the config file at the root of a dashboard repository. */
 export const CONFIG_FILE = 'dashboard.config.json';
@@ -17,7 +17,7 @@ export const CONFIG_FILE = 'dashboard.config.json';
 export const CONFIG_VERSION = 1;
 
 /** Default limits, chosen so that a large repository still builds in a few minutes. */
-export const DEFAULT_LIMITS = Object.freeze({ commits: 20000, pulls: 1000, issues: 1000, repoSizeMb: 1500, repos: 300 });
+export const DEFAULT_LIMITS = Object.freeze({ commits: 20000, pulls: 1000, issues: 1000, repoSizeMb: 1500, repos: 300, groupRepos: 20 });
 
 /** Default settings. */
 export const DEFAULT_SETTINGS = Object.freeze({ title: null, timezone: 'UTC', hideBots: true });
@@ -46,8 +46,11 @@ export function isTimeZone(tz) {
 function readTarget(raw, errors) {
   const target = typeof raw === 'string' ? parseTarget(raw)
     : raw?.kind === 'repo' && isRepoFullName(raw.repo) ? { kind: 'repo', repo: raw.repo }
-      : raw?.kind === 'user' && LOGIN_RE.test(raw.login || '') ? { kind: 'user', login: raw.login } : null;
-  if (!target) errors.push('"target" must be {"kind": "repo", "repo": "owner/name"} or {"kind": "user", "login": "name"}.');
+      : raw?.kind === 'user' && LOGIN_RE.test(raw.login || '') ? { kind: 'user', login: raw.login } : normalizeGroup(raw);
+  if (!target) {
+    errors.push('"target" must be {"kind": "repo", "repo": "owner/name"}, {"kind": "user", "login": "name"}, '
+      + '{"kind": "group", "repos": ["owner/a", "owner/b"]} or {"kind": "group", "org": "name", "exclude": [...]}.');
+  }
   return target;
 }
 
@@ -73,6 +76,34 @@ function readSections(raw, kind, errors) {
   }
   return ok;
 }
+
+/**
+ * Reads the per-repository sections of a group: repository -> list of per-repository section ids.
+ * @param {unknown} raw - The `repoSections` value of the file.
+ * @param {string | undefined} kind - Target kind (the key is only allowed for groups).
+ * @param {string[]} errors - Receives a message per invalid entry.
+ * @returns {Record<string, string[]> | null} The validated map, or null when absent (recommended sections are used).
+ */
+function readRepoSections(raw, kind, errors) {
+  if (raw == null) return null;
+  if (kind !== 'group' || typeof raw !== 'object' || Array.isArray(raw)) {
+    errors.push('"repoSections" must be an object {"owner/name": ["screens", …]} and is only used by group targets.');
+    return null;
+  }
+  const out = {};
+  for (const [repo, ids] of Object.entries(raw)) {
+    if (!isRepoFullName(repo) || !Array.isArray(ids)) errors.push(`"repoSections" entry "${repo}" must map a repository to a list of section ids.`);
+    else if (ids.some((id) => sectionInfo(id)?.group !== 'per-repo')) errors.push(`"repoSections.${repo}" may only list ${perRepoIds().join(', ')}.`);
+    else out[repo] = [...new Set(ids)];
+  }
+  return out;
+}
+
+/**
+ * Ids of the sections that run per repository in groups, for messages.
+ * @returns {string[]} Section ids.
+ */
+const perRepoIds = () => SECTIONS.filter((x) => x.group === 'per-repo').map((x) => x.id);
 
 /**
  * Merges numeric overrides into defaults, rejecting anything that is not a positive integer.
@@ -106,6 +137,7 @@ export function normalizeConfig(raw) {
   const target = readTarget(raw.target, errors);
   if (raw.projectType != null && !PROJECT_TYPE_IDS.includes(raw.projectType)) errors.push(`Unknown "projectType" "${raw.projectType}".`);
   const sections = readSections(raw.sections, target?.kind, errors);
+  const repoSections = readRepoSections(raw.repoSections, target?.kind, errors);
   const s = raw.settings || {};
   const settings = { ...DEFAULT_SETTINGS };
   if (s.title != null) settings.title = String(s.title).slice(0, 120);
@@ -113,18 +145,20 @@ export function normalizeConfig(raw) {
   if (s.hideBots != null) settings.hideBots = Boolean(s.hideBots);
   const limits = readLimits(DEFAULT_LIMITS, raw.limits, 'limits', errors);
   if (errors.length) return { ok: false, errors, config: null };
-  return { ok: true, errors, config: { version: CONFIG_VERSION, target, projectType: raw.projectType ?? null, sections, settings, limits } };
+  return { ok: true, errors, config: { version: CONFIG_VERSION, target, projectType: raw.projectType ?? null, sections, repoSections, settings, limits } };
 }
 
 /**
  * Creates the config object written by the setup page, with a stable key order and no default noise.
- * @param {{target: object, projectType?: string | null, sections?: string[], settings?: object}} choices - What the person picked.
+ * @param {{target: object, projectType?: string | null, sections?: string[], repoSections?: Record<string, string[]>,
+ *   settings?: object}} choices - What the person picked (`repoSections` for groups only).
  * @returns {object} A config object that normalizeConfig() accepts.
  */
-export function buildConfig({ target, projectType = null, sections, settings = {} }) {
+export function buildConfig({ target, projectType = null, sections, repoSections, settings = {} }) {
   const config = { version: CONFIG_VERSION, target };
   if (projectType) config.projectType = projectType;
   if (sections) config.sections = [...sections];
+  if (repoSections && Object.keys(repoSections).length) config.repoSections = repoSections;
   const kept = Object.fromEntries(Object.entries(settings).filter(([k, v]) => v != null && v !== '' && v !== DEFAULT_SETTINGS[k]));
   if (Object.keys(kept).length) config.settings = kept;
   return config;

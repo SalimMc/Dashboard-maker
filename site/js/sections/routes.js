@@ -4,7 +4,7 @@
 
 import { esc, fmtDate } from '../core/format.js';
 import { card, kpis, person, pill, table } from '../core/ui.js';
-import { fileLink } from './code.js';
+import { fileLink } from '../core/links.js';
 
 /** Pill color per HTTP method. */
 const TONE = { GET: 'ok', POST: 'info', PUT: 'warn', PATCH: 'warn', DELETE: 'bad' };

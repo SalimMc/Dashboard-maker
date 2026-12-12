@@ -30,18 +30,22 @@ export function once(load) {
   };
 }
 
+/** API commits read to link git authors to GitHub accounts (100 per call): for one repository, and per group member. */
+export const IDENTITY_SAMPLE = { repo: 3000, member: 500 };
+
 /**
  * Creates the context of a repository target.
- * @param {{config: object, dir: string, gh: object, repoInfo: object}} options - Normalized config, clone
- *   folder, GitHub client and the already fetched GET /repos/{repo} response.
+ * @param {{config: object, dir: string, gh: object, repoInfo: object, repo?: string}} options - Normalized config,
+ *   clone folder, GitHub client, the already fetched GET /repos/{repo} response, and the repository ("owner/name";
+ *   defaults to the config target, set for each repository of a group, which also reads fewer API commits).
  * @returns {object} The context (see docs/analyzers.md for the full list of members).
  */
-export function createRepoContext({ config, dir, gh, repoInfo }) {
-  const repo = config.target.repo;
+export function createRepoContext({ config, dir, gh, repoInfo, repo = config.target.repo }) {
   const { limits, settings } = config;
   const ids = createIdentities();
 
-  const apiCommits = once(() => gh.rest(`/repos/${repo}/commits?per_page=100`, { all: true, maxItems: Math.min(limits.commits, 3000) }));
+  const sample = config.target.kind === 'group' ? IDENTITY_SAMPLE.member : IDENTITY_SAMPLE.repo;
+  const apiCommits = once(() => gh.rest(`/repos/${repo}/commits?per_page=100`, { all: true, maxItems: Math.min(limits.commits, sample) }));
   const files = once(() => listFiles(dir));
   const ownFiles = once(() => files().filter((p) => !isIgnoredPath(p)));
 

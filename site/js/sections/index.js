@@ -19,10 +19,11 @@ import * as repositories from './repositories.js';
 import * as languages from './languages.js';
 import * as contributions from './contributions.js';
 import * as trends from './trends.js';
+import * as projects from './projects.js';
 
 /** @type {Record<string, {render: (el: HTMLElement, data: object, page: object) => void}>} */
 export const RENDERERS = {
-  overview, contributors, activity, 'pull-requests': pullRequests, issues, code,
+  overview, projects, contributors, activity, 'pull-requests': pullRequests, issues, code,
   screens, routes, 'data-model': dataModel, game, notebooks,
   profile, repositories, languages, contributions, trends,
 };

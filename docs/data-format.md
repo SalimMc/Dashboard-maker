@@ -27,10 +27,17 @@ next to the site files; both pages read it.
   "people": { "<login>": { "login", "name", "avatar", "url", "bot" } },
   "sections": [
     { "id": "overview", "title": "Overview", "data": { … } },
-    { "id": "code", "title": "Code", "error": "message" }   // a failed analyzer
+    { "id": "code", "title": "Code", "error": "message" },  // a failed analyzer
+    { "id": "screens", "key": "screens--owner--app", "title": "Screens · app", "repo": "owner/app", "data": { … } }
   ]
 }
 ```
+
+In a **group** dashboard, `target` is the group (`{ "kind": "group", "org": … }` or `{ … "repos": [ … ] }`),
+`detection` is null (each member's type is in the Projects section), and per-repository tabs carry `repo` and a
+unique `key`. The site uses `key || id` for the tab and the URL hash, `id` to pick the renderer, and renders
+the tab as if the dashboard were about `repo`. File paths in group-wide sections start with their repository
+(`owner/name/path`), and recent commits carry `repo`.
 
 ### `detection`
 
@@ -60,7 +67,8 @@ Each analyzer documents its output at the top of its file, under "Output":
 | overview, contributors, activity, pull-requests, issues, code | `scripts/analyzers/repo/<id>.js` |
 | screens, routes, data-model, game, notebooks | `scripts/analyzers/repo/<id>.js` |
 | profile, repositories, languages, contributions | `scripts/analyzers/user/<id>.js` |
-| trends (both kinds) | `scripts/analyzers/trends.js`, with `repo/trends.js` and `user/trends.js` |
+| trends (every kind) | `scripts/analyzers/trends.js`, with `repo/trends.js` (repositories and groups) and `user/trends.js` |
+| projects (groups) | `scripts/analyzers/group/projects.js` |
 
 Conventions: timestamps are unix seconds unless the field holds an ISO string from the API (`created`,
 `pushed`…); weekly series are parallel arrays (`weeks[i]` is the Monday of `values[i]`).

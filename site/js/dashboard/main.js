@@ -6,6 +6,8 @@
  *   - fatal error     -> shows it (repository not found, too big…);
  *   - otherwise       -> builds one tab per section and renders a section the first time its tab opens
  *                        (charts need a visible canvas). The open tab is kept in the URL hash (#code).
+ * Per-repository tabs of a group dashboard have a `key` (unique) and a `repo`: they are rendered as if the
+ * dashboard were about that repository.
  */
 
 import { RENDERERS } from '../sections/index.js';
@@ -17,19 +19,34 @@ import { targetLabel, targetUrl } from '../shared/targets.js';
 const rendered = new Set();
 
 /**
+ * Unique key of a section entry, used for its tab, its element and the URL hash.
+ * @param {object} section - Entry of data.sections.
+ * @returns {string} The key.
+ */
+const keyOf = (section) => section.key || section.id;
+
+/**
+ * Page context of a section: per-repository tabs of a group see their own repository as the target.
+ * @param {object} section - Entry of data.sections.
+ * @param {object} page - Page context of the dashboard.
+ * @returns {object} Page context for the renderer.
+ */
+const pageFor = (section, page) => (section.repo ? { ...page, target: { kind: 'repo', repo: section.repo } } : page);
+
+/**
  * Renders one section into its element, catching renderer errors so one bad section never blanks the page.
  * @param {object} section - Entry of data.sections.
  * @param {object} page - Page context.
  * @returns {void}
  */
 function renderSection(section, page) {
-  const el = document.getElementById(`tab-${section.id}`);
+  const el = document.getElementById(`tab-${keyOf(section)}`);
   if (section.error) {
     el.innerHTML = errorCard(`${section.title} could not be built`, section.error);
     return;
   }
   try {
-    RENDERERS[section.id].render(el, section.data, page);
+    RENDERERS[section.id].render(el, section.data, pageFor(section, page));
   } catch (err) {
     console.error(err);
     el.innerHTML = errorCard(`${section.title} could not be displayed`, err.message);
@@ -44,13 +61,13 @@ function renderSection(section, page) {
  */
 function showTab(data, page) {
   const wanted = location.hash.slice(1);
-  const current = data.sections.find((s) => s.id === wanted) || data.sections[0];
+  const current = data.sections.find((s) => keyOf(s) === wanted) || data.sections[0];
   for (const s of data.sections) {
-    document.getElementById(`tab-${s.id}`).hidden = s !== current;
-    document.querySelector(`#tabs a[href="#${s.id}"]`).classList.toggle('on', s === current);
+    document.getElementById(`tab-${keyOf(s)}`).hidden = s !== current;
+    document.querySelector(`#tabs a[href="#${CSS.escape(keyOf(s))}"]`).classList.toggle('on', s === current);
   }
-  if (current && !rendered.has(current.id)) {
-    rendered.add(current.id);
+  if (current && !rendered.has(keyOf(current))) {
+    rendered.add(keyOf(current));
     renderSection(current, page);
   }
 }
@@ -72,8 +89,8 @@ function build(data) {
     return;
   }
   const page = { target: data.target, host: data.host, settings: data.settings, detection: data.detection, people: data.people || {} };
-  $('#tabs').innerHTML = data.sections.map((s) => `<a href="#${esc(s.id)}">${esc(s.title)}</a>`).join('');
-  $('#main').innerHTML = data.sections.map((s) => `<section class="tab stack" id="tab-${esc(s.id)}" hidden></section>`).join('');
+  $('#tabs').innerHTML = data.sections.map((s) => `<a href="#${esc(keyOf(s))}">${esc(s.title)}</a>`).join('');
+  $('#main').innerHTML = data.sections.map((s) => `<section class="tab stack" id="tab-${esc(keyOf(s))}" hidden></section>`).join('');
   window.addEventListener('hashchange', () => showTab(data, page));
   initTheme($('#themeBtn'), () => {
     rendered.clear(); // redraw with the new theme colors

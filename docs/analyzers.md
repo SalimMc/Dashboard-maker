@@ -48,6 +48,7 @@ Repository context (`createRepoContext`):
 
 | Member | Type | Content |
 |---|---|---|
+| `kind` | string | `'repo'` (`'group'` for a group context, below) |
 | `repo`, `dir` | string | `owner/name`, clone folder |
 | `settings`, `limits` | object | normalized config values |
 | `repoInfo` | object | `GET /repos/{repo}` response |
@@ -60,6 +61,12 @@ Repository context (`createRepoContext`):
 | `hidden(login)` | boolean | true for bots when `hideBots` |
 | `history` | `object[]` | previous daily snapshots, for the Trends section (`scripts/lib/snapshots.js`); `[]` without `--history` |
 | `readText(path)`, `fileSize(path)` | | safe file access |
+
+Group context (`createGroupContext`, `scripts/lib/group-context.js`): the same members as a repository context,
+merged over every member (paths prefixed with `owner/name/`, items carrying `repo`), with `kind: 'group'`,
+`repo: null`, summed `repoInfo`, and `parts` (`[{ repo, ctx, detection }]`, each member's own context). An
+analyzer listed with `group: 'merged'` in the catalog must work on it: use only context members, never `ctx.repo`
+or `ctx.dir`. Per-repository sections (`group: 'per-repo'`) always receive a repository context.
 
 User context (`createUserContext`): `login`, `user` (`GET /users/{login}`), `gh`, `settings`, `limits`,
 `repos()` (owned repositories, most recently pushed first), `history` (as above).

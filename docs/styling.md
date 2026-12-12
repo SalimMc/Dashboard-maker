@@ -10,6 +10,7 @@ How the look of the site is organized, and how to change it without breaking a t
 | `site/css/dashboard.css` | dashboard page only: tabs, KPIs, tables, people, charts, heatmap, calendar, screen units |
 | `site/css/setup.css` | setup page only |
 | `site/js/core/ui.js` | HTML building blocks: `card`, `kpis`, `table`, `pill`, `person`, `barList`, `chartBox`… |
+| `site/js/core/links.js` | links to files and commits on GitHub, for repository and group dashboards (`fileLink`, `commitUrl`) |
 | `site/js/core/charts.js` | every chart: Chart.js defaults (grid, ticks, legend), `lineChart`, `barChart`, `doughnut`, `heatmap`, `calendar` |
 | `site/js/core/theme.js` | the theme button (`<html data-theme>`) |
 

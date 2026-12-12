@@ -4,7 +4,7 @@
 
 import { ago, esc, fmtBytes, fmtNum } from '../core/format.js';
 import { card, kpis, person, table } from '../core/ui.js';
-import { fileLink } from './code.js';
+import { fileLink } from '../core/links.js';
 
 /**
  * Renders the section.

@@ -40,7 +40,11 @@ site. The engine repository never runs anything for others. See [decisions.md](d
 4. **Prepare the target** (`scripts/lib/dashboard.js`):
    - repository: check its size, clone it (`scripts/lib/git.js`), detect its type
      (`site/js/shared/detect.js`) from its paths and manifest files;
-   - profile: read the user.
+   - profile: read the user;
+   - group (`scripts/lib/group.js`): list the members (`repos`, or the live repositories of `org`), prepare each
+     one like a repository (`scripts/lib/repo-target.js`), and merge them into one context
+     (`scripts/lib/group-context.js`) on which the group-wide analyzers run unchanged; per-repository sections
+     run on each member's own context.
 5. **Create the context** (`scripts/lib/context.js`): lazy, cached loaders for commits, pull requests,
    issues, file histories…
 6. **Run the analyzers** of the selected sections (`scripts/analyzers/index.js`). Each returns plain JSON;
@@ -80,20 +84,21 @@ the build always detect the same type.
 │   ├── serve.js             local static server
 │   ├── lib/                 infrastructure: args, git, git log, GitHub client, identities, context,
 │   │   │                    file histories, time helpers, output, snapshots (history.json),
-│   │   │                    trends (weekly series rebuilt from past events)
+│   │   │                    trends (weekly series rebuilt from past events), repo-target (clone + detect
+│   │   │                    one repository), group and group-context (group targets)
 │   │   ├── routes/          readers of file-based routes and endpoint declarations
 │   │   └── schema/          readers of SQL / Prisma schemas and ORM models
 │   └── analyzers/           one module per section: repo/*.js and user/*.js, registry in index.js;
-│                            trends.js serves both kinds (repo/trends.js, user/trends.js)
+│                            trends.js serves every kind (repo/trends.js, user/trends.js); group/ for groups
 ├── site/                    published as is
 │   ├── index.html, setup.html, logo.svg
 │   ├── css/                 base.css (shared), dashboard.css, setup.css
 │   └── js/
 │       ├── shared/          code shared with the build (see above)
-│       ├── core/            browser helpers: format, ui (HTML pieces), charts, theme
+│       ├── core/            browser helpers: format, ui (HTML pieces), charts, links (files, commits), theme
 │       ├── sections/        one renderer per section, registry in index.js
 │       ├── dashboard/       dashboard page entry
-│       └── setup/           setup page: entry, probe (GitHub reads), views (HTML)
+│       └── setup/           setup page: entry, probe (GitHub reads), views and group-views (HTML)
 └── tests/                   node:test suites, including the code-rule checks
 ```
 
@@ -103,6 +108,6 @@ the build always detect the same type.
 |---|---|---|
 | `site/js/shared/` | other shared modules | DOM, Node built-ins, anything else |
 | `site/js/core/` | `shared/` | `sections/`, pages |
-| `site/js/sections/` | `core/`, `shared/` | pages, other sections (except small helpers such as `fileLink`) |
+| `site/js/sections/` | `core/`, `shared/` | pages, other sections (shared helpers such as `fileLink` live in `core/`) |
 | `scripts/lib/` | `site/js/shared/`, Node built-ins | `scripts/analyzers/` (except `dashboard.js`, the orchestrator) |
 | `scripts/analyzers/` | `scripts/lib/`, `site/js/shared/` | other analyzers (except exported pure helpers) |

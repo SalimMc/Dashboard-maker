@@ -21,11 +21,12 @@ import * as repositories from './user/repositories.js';
 import * as languages from './user/languages.js';
 import * as contributions from './user/contributions.js';
 import * as trends from './trends.js';
+import * as projects from './group/projects.js';
 import { sectionInfo } from '../../site/js/shared/sections.js';
 
 /** @type {Record<string, {analyze: (ctx: object, detection: object | null) => Promise<object>}>} */
 export const ANALYZERS = {
-  overview, contributors, activity, 'pull-requests': pullRequests, issues, code,
+  overview, projects, contributors, activity, 'pull-requests': pullRequests, issues, code,
   screens, routes, 'data-model': dataModel, game, notebooks,
   profile, repositories, languages, contributions, trends,
 };
