@@ -1,5 +1,6 @@
 /**
- * @file Keeps an open dashboard up to date: looks for a newer data.json once an hour, at five past (10:05, 11:05…).
+ * @file Keeps an open dashboard up to date: looks for a newer data.json once an hour, at five past (10:05, 11:05…),
+ * and when the visitor comes back to the tab.
  */
 
 /** Minute of each hour at which the page looks for new data. */
@@ -35,8 +36,13 @@ export function updateFor(shown, found) {
  * @returns {void}
  */
 export function watchData(read, onData) {
-  setTimeout(() => {
-    read().then(onData, () => {}); // offline, or being deployed
-    watchData(read, onData);
+  const check = () => read().then(onData, () => {}); // offline, or being deployed
+  const plan = () => setTimeout(() => {
+    check();
+    plan();
   }, untilNextCheck(new Date()));
+  plan();
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) check();
+  });
 }
