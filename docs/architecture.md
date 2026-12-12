@@ -103,11 +103,12 @@ the build always detect the same type.
 │                            trends.js serves every kind (repo/trends.js, user/trends.js); group/ for groups
 ├── site/                    published as is
 │   ├── index.html, setup.html, logo.svg
+│   ├── flags/               one picture per language, for the language menu
 │   ├── css/                 base.css (shared), dashboard.css, boards.css, setup.css
 │   └── js/
 │       ├── shared/          code shared with the build (see above); rules-apps and rules-content: detection rules
 │       ├── core/            browser helpers: format, ui (HTML pieces), charts, dates (formats of the settings),
-│       │                    identity (name and picture), links (files, commits, items), theme, i18n (languages),
+│       │                    identity (name and picture), links (files, commits, items), theme, i18n (languages), language-menu,
 │       │                    metric-chart, fold, choices, preferences (of the visitor)
 │       ├── i18n/            one folder per language: common, catalog, dashboard, sections, setup
 │       ├── sections/        one renderer per section, registry in index.js; parts of the big ones next to them

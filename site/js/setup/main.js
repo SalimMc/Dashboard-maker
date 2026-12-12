@@ -8,7 +8,8 @@
  */
 
 import { $, esc } from '../core/format.js';
-import { loadLanguage, t, translatePage, wireLanguage } from '../core/i18n.js';
+import { loadLanguage, t, translatePage } from '../core/i18n.js';
+import { wireLanguage } from '../core/language-menu.js';
 import { LOGO, showPicture } from '../core/identity.js';
 import { initTheme } from '../core/theme.js';
 import { parseTargets } from '../shared/targets.js';

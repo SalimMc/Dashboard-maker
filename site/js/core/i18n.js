@@ -105,20 +105,14 @@ export function useDictionary(id, dictionary) {
 }
 
 /**
- * Fills a language selector and applies the choices made in it.
- * @param {HTMLSelectElement} select - Selector.
- * @param {string[]} parts - Dictionary files of the page.
- * @param {() => void} onChange - Redraws the page.
- * @returns {void}
+ * Changes the language and remembers it.
+ * @param {string[]} parts - See loadLanguage().
+ * @param {string} id - Language.
+ * @returns {Promise<void>} Resolves when t() uses it.
  */
-export function wireLanguage(select, parts, onChange) {
-  select.innerHTML = LANGUAGES.map((l) => `<option value="${l.id}" lang="${l.id}">${l.name}</option>`).join('');
-  select.value = current.id;
-  select.addEventListener('change', async () => {
-    localStorage.setItem(KEY, select.value);
-    await loadLanguage(parts, select.value);
-    onChange();
-  });
+export function chooseLanguage(parts, id) {
+  localStorage.setItem(KEY, id);
+  return loadLanguage(parts, id);
 }
 
 /**

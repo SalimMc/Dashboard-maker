@@ -8,6 +8,7 @@ import { fmtDateTime } from '../core/dates.js';
 import { ago, esc } from '../core/format.js';
 import { count, language, LANGUAGES, t } from '../core/i18n.js';
 import { labelOf } from '../core/identity.js';
+import { flag } from '../core/language-menu.js';
 import { readPreferences, savePreference } from '../core/preferences.js';
 import { setTheme, themeChoice } from '../core/theme.js';
 import { card, link } from '../core/ui.js';
@@ -32,7 +33,7 @@ function settingsHtml(data) {
       <p class="muted small"><bdi>${esc(facts.filter(Boolean).join(' · '))}</bdi></p></div>
       <a class="btn primary" href="setup.html">${esc(t('Reconfigure'))}</a></div>
     ${card(t('Display'), `<div class="fields">
-      ${choice('language', t('Language'), LANGUAGES.map((l) => [l.id, l.name]), language().id)}
+      ${choice('language', t('Language'), LANGUAGES.map((l) => [l.id, l.name, flag(l.id)]), language().id)}
       ${choice('theme', t('Theme'), [['auto', t('Automatic')], ['light', t('Light')], ['dark', t('Dark')]], themeChoice())}
       ${choice('dateFormat', t('Dates are written'), orDefault('dateFormat').filter(([id]) => id !== 'week-number' || settings.period === 'week'), mine.dateFormat || '')}
       ${choice('clock', t('Hours'), orDefault('clock'), mine.clock || '')}</div>`, t('only for you, in this browser'))}

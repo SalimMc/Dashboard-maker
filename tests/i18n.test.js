@@ -3,7 +3,10 @@
  */
 
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { test } from 'node:test';
+import { ENGINE_ROOT } from '../scripts/lib/output.js';
 import { count, isRtl, LANGUAGES, pickLanguage, t, useDictionary } from '../site/js/core/i18n.js';
 import { typeName } from '../site/js/core/identity.js';
 import { pageTexts } from './helpers/texts.js';
@@ -65,4 +68,9 @@ test('a project known by its language only has a translated name', () => {
   useDictionary('fr', { '{language} project': 'Projet {language}', Monorepo: 'Monorepo', 'Other project': 'Autre projet' });
   assert.deepEqual(['Rust project', 'Other project', 'Monorepo'].map(typeName), ['Projet Rust', 'Autre projet', 'Monorepo']);
   useDictionary('en', {});
+});
+
+test('every language has a flag', () => {
+  const flags = fs.readdirSync(path.join(ENGINE_ROOT, 'site', 'flags')).sort();
+  assert.deepEqual(flags, LANGUAGES.map((l) => `${l.id}.svg`).sort());
 });

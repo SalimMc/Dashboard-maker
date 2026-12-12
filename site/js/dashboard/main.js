@@ -15,8 +15,9 @@ import { RENDERERS } from '../sections/index.js';
 import { drawIn } from '../core/charts.js';
 import { fmtDateTime, setDateStyle } from '../core/dates.js';
 import { $, ago, esc } from '../core/format.js';
-import { loadLanguage, t, translatePage, wireLanguage } from '../core/i18n.js';
+import { loadLanguage, t, translatePage } from '../core/i18n.js';
 import { defaultTitle, labelOf, pictureOf, showPicture } from '../core/identity.js';
+import { wireLanguage } from '../core/language-menu.js';
 import { readPreferences } from '../core/preferences.js';
 import { initTheme } from '../core/theme.js';
 import { errorCard } from '../core/ui.js';
@@ -82,13 +83,12 @@ function show(data, page) {
 }
 
 /**
- * Changes the language with the selector of the top bar, which redraws the page.
+ * Changes the language with the menu of the top bar, which redraws the page.
  * @param {string} id - Language.
  * @returns {void}
  */
 function setLanguage(id) {
-  $('#language').value = id;
-  $('#language').dispatchEvent(new Event('change'));
+  $(`#language button[value="${id}"]`).click();
 }
 
 /**

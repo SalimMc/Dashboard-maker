@@ -24,9 +24,9 @@ export const settingOptions = (key) => ({
  * The field.
  * @param {string} name - Name of its inputs.
  * @param {string} legend - Text above (plain text).
- * @param {[string, string][]} options - [value, text].
+ * @param {[string, string, string?][]} options - [value, text, picture before it (HTML)].
  * @param {string} value - Current value.
  * @returns {string} HTML.
  */
 export const choice = (name, legend, options, value) => `<fieldset class="field" data-field="${esc(name)}"><legend>${esc(legend)}</legend><div class="segments">
-  ${options.map(([id, text]) => `<label><input type="radio" name="${esc(name)}" value="${esc(id)}"${id === value ? ' checked' : ''}><span>${esc(text)}</span></label>`).join('')}</div></fieldset>`;
+  ${options.map(([id, text, picture = '']) => `<label><input type="radio" name="${esc(name)}" value="${esc(id)}"${id === value ? ' checked' : ''}><span>${picture}${esc(text)}</span></label>`).join('')}</div></fieldset>`;

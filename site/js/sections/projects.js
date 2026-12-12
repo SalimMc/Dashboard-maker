@@ -18,7 +18,7 @@ const TONE = { high: 'ok', medium: 'info', low: 'warn' };
  * @returns {string[]} Cell HTML.
  */
 const row = (r, short) => [
-  `${link(r.url, short ? baseName(r.repo) : r.repo)}${r.description ? `<div class="muted small" dir="auto">${esc(r.description)}</div>` : ''}`,
+  `<div class="wide">${link(r.url, short ? baseName(r.repo) : r.repo)}${r.description ? `<div class="muted small" dir="auto">${esc(r.description)}</div>` : ''}</div>`,
   pill(typeName(r.label), TONE[r.confidence] || ''), esc(r.language || '—'), fmtNum(r.commits), fmtNum(r.contributors),
   fmtNum(r.openPulls), fmtNum(r.openIssues), fmtNum(r.lines), lineChange(r.add, r.del), r.lastCommit ? ago(r.lastCommit) : '—',
 ];

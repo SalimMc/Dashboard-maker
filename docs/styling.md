@@ -55,4 +55,5 @@ How the look of the site is organized, and how to change it without breaking a t
 1. Add it to `LANGUAGES` in `site/js/core/i18n.js` (`rtl: true` when it reads from right to left).
 2. Copy `site/js/i18n/fr/` to `site/js/i18n/<id>/` and translate the values; keep the keys and the `{values}`. An entry starting
    with `#` holds one form per plural category of the language.
-3. Run `npm test`: it lists what is missing.
+3. Draw its flag in `site/flags/<id>.svg` (60 × 40): the language menu shows it next to the code of the language.
+4. Run `npm test`: it lists what is missing.
