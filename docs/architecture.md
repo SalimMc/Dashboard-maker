@@ -63,7 +63,7 @@ The site is static HTML, CSS and native ES modules, plus Chart.js from a CDN. It
 - `index.html` + `js/dashboard/main.js`: loads `data.json`; if not configured, redirects to the setup
   page; otherwise shows the section named in the URL hash. Only the open section is in the page. `tabs.js` decides
   the tabs: one per group-wide section, then "By repository", which gathers the sections carrying a `repo`. `#settings`
-  (`settings.js`) links to the setup page and holds the display choices of the visitor. An open page looks for new data every five minutes (`live.js`) and redraws itself in
+  (`settings.js`) links to the setup page and holds the display choices of the visitor. An open page looks for new data every hour at five past (`live.js`) and redraws itself in
   place; it reloads when the engine version changed too.
 - `setup.html` + `js/setup/main.js`: the setup, in two pages of one document: the links, then `#config`. It reads
   the target with the public GitHub API from the visitor's browser, runs the **same** detection code as the build, and

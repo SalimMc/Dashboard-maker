@@ -99,10 +99,10 @@ test('the sections of each repository are gathered in one tab', () => {
   assert.match(nav, /href="#overview--o--b"/);
 });
 
-test('an open page checks every five minutes of the clock, and only changes with new data', () => {
-  const at = (time) => Date.parse(`2026-12-12T${time}Z`);
-  assert.equal(untilNextCheck(at('10:04:00')), 60000);
-  assert.equal(untilNextCheck(at('10:05:00')), 300000);
+test('an open page checks every hour at five past, and only changes with new data', () => {
+  assert.equal(untilNextCheck(new Date(2026, 11, 12, 10, 4)), 60000);
+  assert.equal(untilNextCheck(new Date(2026, 11, 12, 10, 5)), 3600000);
+  assert.equal(untilNextCheck(new Date(2026, 11, 12, 10, 35)), 1800000);
   const shown = { configured: true, engine: '1.0.0', generatedAt: 'a' };
   assert.equal(updateFor(shown, { ...shown }), 'keep');
   assert.equal(updateFor(shown, { ...shown, generatedAt: 'b' }), 'draw');

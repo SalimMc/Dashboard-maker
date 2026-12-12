@@ -1,16 +1,21 @@
 /**
- * @file Keeps an open dashboard up to date: looks for a newer data.json at every round five minutes of the clock
- * (10:00, 10:05…), and when the visitor comes back to the tab. Nothing is asked while the tab is hidden.
+ * @file Keeps an open dashboard up to date: looks for a newer data.json once an hour, at five past (10:05, 11:05…).
  */
 
-const STEP_MS = 5 * 60000;
+/** Minute of each hour at which the page looks for new data. */
+const MINUTE = 5;
 
 /**
  * Time left before the next check.
- * @param {number} now - Milliseconds since the epoch.
- * @returns {number} Milliseconds until the next round five minutes, never 0.
+ * @param {Date} now - Current time.
+ * @returns {number} Milliseconds until the visitor's clock is at MINUTE again, never 0.
  */
-export const untilNextCheck = (now) => STEP_MS - (now % STEP_MS);
+export function untilNextCheck(now) {
+  const next = new Date(now);
+  next.setMinutes(MINUTE, 0, 0);
+  const left = next - now;
+  return left > 0 ? left : left + 3600000;
+}
 
 /**
  * What to do with the data just read.
@@ -30,11 +35,8 @@ export function updateFor(shown, found) {
  * @returns {void}
  */
 export function watchData(read, onData) {
-  const check = () => (document.hidden ? null : read().then(onData, () => {})); // offline, or being deployed
-  const plan = () => setTimeout(() => {
-    check();
-    plan();
-  }, untilNextCheck(Date.now()));
-  plan();
-  document.addEventListener('visibilitychange', check);
+  setTimeout(() => {
+    read().then(onData, () => {}); // offline, or being deployed
+    watchData(read, onData);
+  }, untilNextCheck(new Date()));
 }

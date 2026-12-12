@@ -51,7 +51,7 @@ The commit starts a new build. Two to five minutes later, reload your site: the 
 
 The starter includes a **Refresh dashboard** workflow that rebuilds every two hours. It starts on the first
 push; you can also start it by hand from the Actions tab. See [workflows.md](workflows.md#refresh-loop).
-An open dashboard updates itself within five minutes of a build: no need to reload the page.
+An open dashboard takes the new data by itself every hour at five past: no need to reload the page.
 
 ## Changing the configuration later
 
