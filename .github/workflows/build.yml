@@ -64,24 +64,28 @@ jobs:
           node-version: 24
 
       - name: Read the history (data branch)
+        id: history
         env:
           TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
           mkdir -p history
-          curl -fsSL -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github.raw" \
-            "https://api.github.com/repos/$REPO/contents/history.json?ref=data" -o history/history.json \
-            || { rm -f history/history.json; echo "No history yet: this build starts it."; }
+          status=$(curl -sSL --retry 4 -w '%{http_code}' -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github.raw" \
+            "https://api.github.com/repos/$REPO/contents/history.json?ref=data" -o history/history.json) || status=0
+          if [ "$status" != 200 ]; then rm -f history/history.json; fi
+          if [ "$status" = 200 ] || [ "$status" = 404 ]; then echo "known=true" >> "$GITHUB_OUTPUT"
+          else echo "::warning title=Dashboard::The history could not be read ($status): this build does not save it, so that nothing is lost."; fi
 
       - name: Build the dashboard
         id: build
         env:
           GITHUB_TOKEN: ${{ github.token }} # created by GitHub for this run: read-only here, on every repository
           CONFIG_PATH: host/${{ inputs.config-path }}
+          HISTORY_KNOWN: ${{ steps.history.outputs.known }}
           HOST_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
         run: |
           node engine/scripts/build.js --out public --work .work --history history/history.json
-          if [ -f history/history.json ]; then echo "history=true" >> "$GITHUB_OUTPUT"; fi
+          if [ -f history/history.json ] && [ "$HISTORY_KNOWN" = true ]; then echo "history=true" >> "$GITHUB_OUTPUT"; fi
 
       - name: Upload the history
         if: steps.build.outputs.history == 'true'

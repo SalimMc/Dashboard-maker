@@ -47,18 +47,20 @@ export function isoDay(t) {
 }
 
 /**
- * Creates a function giving the weekday (0 = Monday) and hour of a timestamp in a time zone.
- * The formatter is built once, because creating one per call is slow on thousands of commits.
+ * Creates a function giving the weekday (0 = Monday), hour and minute of a timestamp in a time zone.
+ * The formatter is built once and the answers are kept: formatting is slow on thousands of commits.
  * @param {string} timeZone - IANA time zone, e.g. "Europe/Zurich".
- * @returns {(t: number) => {weekday: number, hour: number}} The converter.
+ * @returns {(t: number) => {weekday: number, hour: number, minute: number}} The converter.
  */
 export function zonedClock(timeZone) {
-  const fmt = new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', hour: 'numeric', hourCycle: 'h23' });
-  return (t) => {
+  const fmt = new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' });
+  const known = new Map();
+  const read = (t) => {
     const parts = fmt.formatToParts(new Date(t * 1000));
     const get = (type) => parts.find((p) => p.type === type).value;
-    return { weekday: WEEKDAY_INDEX[get('weekday')], hour: Number(get('hour')) % 24 };
+    return { weekday: WEEKDAY_INDEX[get('weekday')], hour: Number(get('hour')) % 24, minute: Number(get('minute')) };
   };
+  return (t) => known.get(t) || known.set(t, read(t)).get(t);
 }
 
 /**

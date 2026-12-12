@@ -17,12 +17,14 @@ import { isSourcePath } from '../scripts/lib/sources.js';
 const repo = { kind: 'repo', repo: 'o/app' };
 const file = (snapshots, target = repo) => JSON.stringify({ version: 1, target, snapshots });
 
+const NOTHING = { snapshots: [], repos: {}, achievements: null };
+
 test('parseHistory keeps valid snapshots of the same target, sorted', () => {
-  assert.deepEqual(parseHistory(file([{ day: '2026-02-01', stars: 2 }, { day: 'bad' }, { day: '2026-01-01', stars: 1 }]), repo).map((s) => s.day), ['2026-01-01', '2026-02-01']);
-  assert.deepEqual(parseHistory(file([{ day: '2026-01-01' }]), { kind: 'repo', repo: 'O/APP' }).length, 1); // names are case-insensitive
-  assert.deepEqual(parseHistory(file([{ day: '2026-01-01' }], { kind: 'repo', repo: 'o/other' }), repo), []);
-  assert.deepEqual(parseHistory('{not json', repo), []);
-  assert.deepEqual(parseHistory(null, repo), []);
+  assert.deepEqual(parseHistory(file([{ day: '2026-02-01', stars: 2 }, { day: 'bad' }, { day: '2026-01-01', stars: 1 }]), repo).snapshots.map((s) => s.day), ['2026-01-01', '2026-02-01']);
+  assert.deepEqual(parseHistory(file([{ day: '2026-01-01' }]), { kind: 'repo', repo: 'O/APP' }).snapshots.length, 1); // names are case-insensitive
+  assert.deepEqual(parseHistory(file([{ day: '2026-01-01' }], { kind: 'repo', repo: 'o/other' }), repo), NOTHING);
+  assert.deepEqual(parseHistory('{not json', repo), NOTHING);
+  assert.deepEqual(parseHistory(null, repo), NOTHING);
   assert.ok(!sameTarget(repo, { kind: 'user', login: 'o/app' }));
 });
 
@@ -38,10 +40,11 @@ test('mergeSnapshot replaces the same day and caps the list', () => {
 
 test('history files round-trip', () => {
   const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'hist-')), 'sub', 'history.json');
-  assert.deepEqual(readHistoryFile(f, repo), []);
-  writeHistoryFile(f, repo, [{ day: '2026-01-01', stars: 4 }]);
-  assert.deepEqual(readHistoryFile(f, repo), [{ day: '2026-01-01', stars: 4 }]);
-  assert.deepEqual(readHistoryFile(null, repo), []);
+  assert.deepEqual(readHistoryFile(f, repo), NOTHING);
+  const history = { snapshots: [{ day: '2026-01-01', stars: 4 }], repos: { 'o/b': [{ day: '2026-01-01', stars: 1 }] }, achievements: { login: 'ann', days: { 'commits:0': '2026-01-01' } } };
+  writeHistoryFile(f, repo, { ...history, achievements: { login: 'ann', days: { ...history.achievements.days, 'bad key': 'x' } } });
+  assert.deepEqual(readHistoryFile(f, repo), history);
+  assert.deepEqual(readHistoryFile(null, repo), NOTHING);
 });
 
 const weeks = periodGrid(unix('2026-01-05T00:00:00Z'), unix('2026-01-21T00:00:00Z')); // Mondays Jan 5, 12, 19

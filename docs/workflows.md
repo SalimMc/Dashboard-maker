@@ -61,20 +61,21 @@ repository needs no permission at all: it is public and only read.
 
 ### History
 
-The Trends section saves one snapshot per day (stars, open issues, lines of code, followers…) in
-`history.json` on a `data` branch **of the dashboard repository**, created by the first build. Nothing is
+The Trends section saves one snapshot per day (stars, open issues, lines of code, followers…) for the whole dashboard and
+for each repository, and the Achievements section the day of each level reached, in `history.json` on a `data` branch **of the dashboard repository**, created by the first build. Nothing is
 written to the engine, to the starter or to the analyzed repository.
 
-- *Read* (build job): `history.json` of the `data` branch through the contents API; none on the first build.
+- *Read* (build job): `history.json` of the `data` branch through the contents API; none on the first build. When GitHub
+  answers with an error, the dashboard is built without history and nothing is saved, so that the file is never replaced by an empty one.
 - *Build*: `--history history/history.json` reads the previous snapshots and writes them back with today's
-  (the last build of a day replaces the earlier one). A file written for another target is ignored.
+  (the last build of a day replaces the earlier one). The snapshots of another target are ignored.
 - *Save* (save-history job): fetch `data` (or start an orphan branch), replace `history.json`, commit as
   `github-actions[bot]` and push, only when the file changed. The push is never forced; when it fails (missing
   `contents: write`, or a concurrent push) the dashboard is deployed anyway, a warning explains it, and the next
   build tries again.
 
 The token is passed per command with `http.extraheader`, never stored in `.git/config`. Pushes made with
-the automatic token start no workflow, so saving the history cannot loop. Without the Trends section, no
+the automatic token start no workflow, so saving the history cannot loop. Without the Trends and Achievements sections, no
 branch is created. Format of the file: [data-format.md](data-format.md#history-file).
 
 ## `refresh.yml`: rebuild loop

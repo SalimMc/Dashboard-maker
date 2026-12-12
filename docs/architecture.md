@@ -98,7 +98,8 @@ the build always detect the same type.
 │   │   │                    targets), period-values (numbers of the charts per week),
 │   │   │                    sources, references and hotspots (risky files), reviews, review-effort and
 │   │   │                    pull-board (pull requests), period-details (Activity), daily (series per
-│   │   │                    day), items
+│   │   │                    day), items, commit-facts, badges-live and badges-fixed (Badges), milestones
+│   │   │                    (Achievements)
 │   │   ├── routes/          readers of file-based routes and endpoint declarations
 │   │   └── schema/          readers of SQL / Prisma schemas and ORM models
 │   └── analyzers/           one module per section: repo/*.js and user/*.js, registry in index.js;
@@ -106,15 +107,15 @@ the build always detect the same type.
 ├── site/                    published as is
 │   ├── index.html, setup.html, logo.svg
 │   ├── flags/               one picture per language, for the language menu
-│   ├── css/                 base.css (shared), dashboard.css, boards.css, setup.css
+│   ├── css/                 base.css (shared), dashboard.css, boards.css, profile.css, awards.css, setup.css
 │   └── js/
 │       ├── shared/          code shared with the build (see above); rules-apps and rules-content: detection rules
 │       ├── core/            browser helpers: format, ui (HTML pieces), charts, dates (formats of the settings),
 │       │                    identity (name and picture), links (files, commits, items), theme, i18n (languages), language-menu,
-│       │                    metric-chart, period-chart, filters, fold, choices, preferences (of the visitor)
-│       ├── i18n/            one folder per language: common, catalog, dashboard, sections, setup
+│       │                    metric-chart, period-chart, filters, fold, figures (small drawings), tint (colors of a picture), choices, preferences (of the visitor)
+│       ├── i18n/            one folder per language: common, catalog, dashboard, sections, awards, setup
 │       ├── sections/        one renderer per section, registry in index.js; parts of the big ones next to them
-│       │                    (activity-period, activity-markdown, pull-board, code-hotspots, trends-daily)
+│       │                    (activity-period, activity-markdown, pull-board, code-hotspots, trends-daily, profile-figures, awards-catalog)
 │       ├── dashboard/       dashboard page entry, tabs, settings page, live (new data in an open page)
 │       └── setup/           setup: entry, state and read-target (choices), probe (GitHub reads), memory (what was
 │                            already read), ranking

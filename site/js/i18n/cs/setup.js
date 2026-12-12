@@ -103,4 +103,6 @@ export default {
   'Contribution calendar of the last year and totals per kind.': 'Kalendář příspěvků za poslední rok a součty podle druhu.',
   'How stars, open issues, code size, contributors (or followers) evolve, rebuilt from history and saved at every build.': 'Jak se vyvíjejí hvězdy, otevřené issues, velikost kódu a přispěvatelé (nebo sledující), zrekonstruováno z historie a ukládáno při každém sestavení.',
   'Commits, lines, pull requests, issues, languages and rhythm of this person in the repositories of the dashboard.': 'Commity, řádky, pull requesty, issues, jazyky a rytmus této osoby v repozitářích dashboardu.',
+  'Who holds which record (most commits, night owl, fastest merge…), and who was there for the great moments.': 'Kdo drží který rekord (nejvíc commitů, noční sova, nejrychlejší sloučení…) a kdo byl u velkých okamžiků.',
+  'Levels this person reaches one after the other, with their date. They are saved and never lost.': 'Úrovně, kterých tato osoba postupně dosahuje, s datem. Ukládají se a nikdy se neztratí.',
 };

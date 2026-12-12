@@ -12,7 +12,7 @@ import { createGroupContext } from './group-context.js';
 import { runProfile } from './group-profile.js';
 import { createIdentities } from './identities.js';
 import { runSections } from '../analyzers/index.js';
-import { defaultSections, repoSectionsFor, sectionInfo } from '../../site/js/shared/sections.js';
+import { defaultSections, repoSectionsFor, sectionInfo, TEAM_SECTIONS } from '../../site/js/shared/sections.js';
 import { reposPath } from '../../site/js/shared/github-facts.js';
 import { isGroupCandidate } from '../../site/js/shared/targets.js';
 
@@ -87,7 +87,7 @@ export function memberSections(config, part) {
  */
 export async function runGroupSections(config, ctx, log) {
   const { sections: profile, person } = await runProfile(config, ctx, log);
-  const ids = (config.sections || defaultSections('group', null)).filter((id) => !person || id !== 'contributors'); // their own work is on the Profile page
+  const ids = (config.sections || defaultSections('group', null)).filter((id) => !person || !TEAM_SECTIONS.includes(id));
   log(`Sections: ${ids.join(', ')}`);
   const out = [...profile, ...await runSections(ids, ctx, null, log)];
   const alone = ctx.parts.length === 1;

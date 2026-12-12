@@ -20,6 +20,8 @@ import * as profile from './user/profile.js';
 import * as repositories from './user/repositories.js';
 import * as languages from './user/languages.js';
 import * as contributions from './user/contributions.js';
+import * as achievements from './user/achievements.js';
+import * as badges from './repo/badges.js';
 import * as work from './user/work.js';
 import * as trends from './trends.js';
 import * as projects from './group/projects.js';
@@ -29,7 +31,7 @@ import { sectionInfo } from '../../site/js/shared/sections.js';
 export const ANALYZERS = {
   overview, projects, contributors, activity, 'pull-requests': pullRequests, issues, code,
   screens, routes, 'data-model': dataModel, game, notebooks,
-  profile, repositories, languages, contributions, work, trends,
+  profile, repositories, languages, contributions, work, achievements, badges, trends,
 };
 
 /**

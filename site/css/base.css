@@ -7,6 +7,7 @@
   --ok: #1f9d55; --warn: #d97706; --bad: #dc2626; --info: #2563eb;
   --cat-1: #4f7cf0; --cat-2: #e8833a; --cat-3: #2fa37a; --cat-4: #d6457a; --cat-5: #8b62d9;
   --cat-6: #c9a227; --cat-7: #20a5c4; --cat-8: #b5603b;
+  --gold: #e2b53e; --gold-2: #b98a1f; --silver: #bcc3d1; --silver-2: #8b93a5; --bronze: #c98a52; --bronze-2: #93592b; --diamond: #7fd6f2; --diamond-2: #a78bfa; --on-metal: #1d1608;
   --shadow: 0 1px 2px rgba(20, 24, 40, .05), 0 4px 16px rgba(20, 24, 40, .05);
   --radius: 14px; color-scheme: light;
 }

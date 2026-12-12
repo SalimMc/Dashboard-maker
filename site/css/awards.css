@@ -1,0 +1,61 @@
+/* Achievements (medals from bronze to diamond) and badges (podium, records, moments). A level is a class: metal-1 bronze,
+   metal-2 silver, metal-3 gold, metal-4 diamond, metal-0 not reached. */
+.metal-0 { --metal: var(--border); --metal-2: var(--surface2); }
+.metal-1 { --metal: var(--bronze); --metal-2: var(--bronze-2); } .metal-2 { --metal: var(--silver); --metal-2: var(--silver-2); }
+.metal-3 { --metal: var(--gold); --metal-2: var(--gold-2); } .metal-4 { --metal: var(--diamond); --metal-2: var(--diamond-2); }
+.medal { display: grid; place-items: center; flex: none; width: 66px; aspect-ratio: 1; clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%); background: linear-gradient(150deg, var(--metal), var(--metal-2) 48%, var(--metal)); }
+.medal i { display: grid; place-items: center; width: 54px; aspect-ratio: 1; clip-path: inherit; background: color-mix(in srgb, var(--metal) 22%, var(--surface)); font-size: 25px; font-style: normal; }
+.medal.metal-0 i { filter: grayscale(1); opacity: .5; }
+.dot { display: inline-block; width: 9px; height: 9px; margin-inline-end: 6px; border-radius: 50%; background: var(--metal); }
+
+/* Achievements */
+.collection { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 1.5fr); gap: 28px; align-items: center; }
+.collection-total { display: flex; align-items: center; gap: 22px; }
+.collection-total p { margin: 6px 0 12px; }
+.ring { display: grid; place-content: center; flex: none; width: 116px; aspect-ratio: 1; border-radius: 50%; text-align: center; background: radial-gradient(closest-side, var(--surface) 82%, transparent 83%), conic-gradient(var(--gold) var(--part), var(--surface2) 0); }
+.ring b { font-size: 32px; line-height: 1; letter-spacing: -.03em; }
+.latest { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; text-align: center; }
+.latest li { display: grid; justify-items: center; align-content: start; gap: 4px; font-size: 13px; }
+.awards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 14px; }
+.award { position: relative; display: flex; gap: 16px; align-items: center; }
+.award > div { flex: 1; min-width: 0; }
+.award p { margin: 2px 0 10px; }
+.award-value { display: flex; align-items: center; gap: 5px; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.award.locked { border-style: dashed; box-shadow: none; }
+.progress { height: 6px; overflow: hidden; border-radius: 99px; background: var(--surface2); }
+.progress i { display: block; height: 100%; border-radius: 99px; background: var(--metal); }
+.steps { display: flex; gap: 4px; margin: 0; margin-inline-start: auto; padding: 0; list-style: none; }
+.steps li { width: 10px; height: 10px; border-radius: 50%; background: var(--metal); }
+.new { position: absolute; inset-block-start: -9px; inset-inline-end: 14px; padding: 2px 9px; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; }
+
+/* Badges */
+.podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 12px; max-width: 660px; margin: 8px auto 22px; }
+.spot { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; grid-row: 1; }
+.podium:not(:has(.spot-3)) { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 440px; }
+.podium:not(:has(.spot-2)) { grid-template-columns: 1fr; max-width: 220px; }
+.spot-1 { grid-column: 2; } .spot-1:only-child { grid-column: 1; } .spot-2 { grid-column: 1; } .spot-3 { grid-column: 3; }
+.spot b { max-width: 100%; margin-top: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spot strong { font-size: 30px; letter-spacing: -.02em; }
+.crown { width: 46px; margin-bottom: -7px; z-index: 1; fill: var(--metal); stroke: var(--metal-2); stroke-width: 2; stroke-linejoin: round; }
+.spot-1 .crown { width: 64px; }
+.spot-face { display: grid; width: 64px; aspect-ratio: 1; border: 3px solid var(--metal); border-radius: 50%; background: var(--surface2); }
+.spot-1 .spot-face { width: 84px; }
+.spot-face .avatar { width: 100%; height: 100%; }
+.step { width: 100%; height: 48px; margin-top: 10px; padding-top: 8px; border-radius: 12px 12px 0 0; background: linear-gradient(var(--metal), var(--metal-2)); color: var(--on-metal); font-size: 24px; font-weight: 700; }
+.spot-1 .step { height: 100px; } .spot-2 .step { height: 72px; }
+.tallies { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 12px; }
+.tally { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; }
+.tally strong { font-size: 24px; } .tally .small { grid-column: 1 / -1; }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 14px; }
+.badge, .badge > summary { display: flex; gap: 14px; }
+details.badge { display: block; }
+.badge > summary { cursor: pointer; list-style: none; }
+.badge > summary::-webkit-details-marker { display: none; }
+details.badge:hover { border-color: var(--accent); }
+.badge-icon { font-size: 34px; line-height: 1.1; }
+.badge p { margin: 2px 0 10px; } .badge .person { margin-inline-end: 8px; vertical-align: middle; } .badge .pill { vertical-align: middle; }
+.badge ol { display: grid; gap: 8px; margin: 14px 0 0; padding: 12px 0 0 22px; border-top: 1px solid var(--border); }
+[dir=rtl] .badge ol { padding: 12px 22px 0 0; }
+.badge ol .small { float: inline-end; line-height: 26px; }
+@media (max-width: 900px) { .collection { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .collection-total { flex-direction: column; align-items: flex-start; } }

@@ -1,11 +1,14 @@
 /**
- * @file Daily snapshots kept between builds, in `history.json` on the `data` branch of the dashboard repository.
+ * @file What is kept between builds, in `history.json` on the `data` branch of the dashboard repository: daily snapshots,
+ * and the achievements of a person.
  *
  * File format (docs/data-format.md#history-file):
- *   { version: 1, target: { kind, repo | login }, snapshots: [{ day: "YYYY-MM-DD", <metric>: number, … }] }
+ *   { version: 1, target: { kind, repo | login | org }, snapshots: [{ day: "YYYY-MM-DD", <metric>: number, … }],
+ *     repos?: { "owner/name": snapshots } (those of each repository of a group),
+ *     achievements?: { login, days: { "id:level": "YYYY-MM-DD" } } }
  * Snapshots are sorted by day, one per day (the last build of a day replaces the earlier ones) and capped at
- * MAX_SNAPSHOTS. A file written for another target is ignored, so that retargeting a dashboard starts a new
- * history instead of mixing two projects.
+ * MAX_SNAPSHOTS. The snapshots written for another target are ignored, so that retargeting a dashboard starts a new
+ * history instead of mixing two projects. Those of `repos` and the achievements name their owner: they always stay.
  */
 
 import fs from 'node:fs';
@@ -20,33 +23,71 @@ export const MAX_SNAPSHOTS = 1500;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
- * Whether two targets designate the same repository or profile (case-insensitive, like GitHub names).
+ * Whether two targets designate the same repository, profile or organization (case-insensitive, like GitHub names). All the
+ * lists of repositories are the same target: adding a repository does not start a new history.
  * @param {object | undefined} a - Target.
  * @param {object | undefined} b - Target.
  * @returns {boolean} True when they are the same.
  */
 export function sameTarget(a, b) {
   if (!a || !b || a.kind !== b.kind) return false;
-  const key = (t) => String(t.kind === 'repo' ? t.repo : t.login).toLowerCase();
+  const key = (t) => String({ repo: t.repo, user: t.login, group: t.org }[t.kind]).toLowerCase();
   return key(a) === key(b);
 }
 
 /**
- * Reads the snapshots of a history file's content, keeping only well-formed entries.
+ * Reads the achievements saved in a history file, keeping only well-formed days.
+ * @param {object} raw - `achievements` of the file.
+ * @returns {{login: string, days: Record<string, string>} | null} The achievements, or null.
+ */
+function readAchievements(raw) {
+  if (typeof raw?.login !== 'string' || !raw.days) return null;
+  return { login: raw.login, days: Object.fromEntries(Object.entries(raw.days).filter(([key, day]) => /^[a-z]+:\d$/.test(key) && DAY_RE.test(day))) };
+}
+
+/**
+ * Well-formed snapshots of a list.
+ * @param {unknown} list - Snapshots of the file.
+ * @returns {object[]} Snapshots sorted by day.
+ */
+const readSnapshots = (list) => (Array.isArray(list) ? list.filter((s) => s && DAY_RE.test(s.day)).sort((a, b) => a.day.localeCompare(b.day)) : []);
+
+/**
+ * Reads the content of a history file, keeping only well-formed entries.
  * @param {string | null} text - Content of history.json, or null when there is none.
  * @param {object} target - Target of the dashboard being built.
- * @returns {object[]} Snapshots sorted by day; empty for a missing, invalid or foreign file.
+ * @returns {{snapshots: object[], repos: Record<string, object[]>, achievements: object | null}} Snapshots sorted by day;
+ *   nothing for a missing or invalid file.
  */
 export function parseHistory(text, target) {
-  if (!text) return [];
+  const nothing = { snapshots: [], repos: {}, achievements: null };
+  if (!text) return nothing;
   let raw;
   try {
     raw = JSON.parse(text);
   } catch {
-    return [];
+    return nothing;
   }
-  if (raw?.version !== HISTORY_VERSION || !sameTarget(raw.target, target) || !Array.isArray(raw.snapshots)) return [];
-  return raw.snapshots.filter((s) => s && DAY_RE.test(s.day)).sort((a, b) => a.day.localeCompare(b.day));
+  if (raw?.version !== HISTORY_VERSION) return nothing;
+  const repos = Object.fromEntries(Object.entries(raw.repos || {}).map(([repo, list]) => [repo, readSnapshots(list)]));
+  return { snapshots: sameTarget(raw.target, target) ? readSnapshots(raw.snapshots) : [], repos, achievements: readAchievements(raw.achievements) };
+}
+
+/**
+ * What to store after a build: what it computed, and the rest unchanged.
+ * @param {{snapshots: object[], repos: Record<string, object[]>, achievements: object | null}} history - What was stored.
+ * @param {object[]} [sections] - Section entries of data.json.
+ * @returns {object | null} New history, or null when the build computed nothing to keep.
+ */
+export function nextHistory(history, sections = []) {
+  const done = (id) => sections.filter((s) => s.id === id && s.data);
+  const [trends, achievements] = [done('trends'), done('achievements')];
+  if (!trends.length && !achievements.length) return null;
+  return {
+    snapshots: trends.find((s) => !s.repo)?.data.snapshots || history.snapshots,
+    repos: { ...history.repos, ...Object.fromEntries(trends.filter((s) => s.repo).map((s) => [s.repo, s.data.snapshots])) },
+    achievements: achievements[0]?.data.saved || history.achievements,
+  };
 }
 
 /**
@@ -66,21 +107,20 @@ export function mergeSnapshot(snapshots, snapshot) {
  * Reads the history file of the build, if any.
  * @param {string | null} file - Path given with --history, or null.
  * @param {object} target - Target of the dashboard.
- * @returns {object[]} Previous snapshots (empty without a file).
+ * @returns {object} What earlier builds saved (see parseHistory()), nothing without a file.
  */
 export function readHistoryFile(file, target) {
-  if (!file || !fs.existsSync(file)) return [];
-  return parseHistory(fs.readFileSync(file, 'utf8'), target);
+  return parseHistory(file && fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null, target);
 }
 
 /**
  * Writes the history file.
  * @param {string} file - Path given with --history.
  * @param {object} target - Target of the dashboard.
- * @param {object[]} snapshots - Snapshots to store.
+ * @param {{snapshots: object[], repos: Record<string, object[]>, achievements: object | null}} history - What to store.
  * @returns {void}
  */
-export function writeHistoryFile(file, target, snapshots) {
+export function writeHistoryFile(file, target, { snapshots, repos, achievements }) {
   fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
-  fs.writeFileSync(file, `${JSON.stringify({ version: HISTORY_VERSION, target, snapshots })}\n`);
+  fs.writeFileSync(file, `${JSON.stringify({ version: HISTORY_VERSION, target, snapshots, repos: Object.keys(repos).length ? repos : undefined, achievements: achievements || undefined })}\n`);
 }

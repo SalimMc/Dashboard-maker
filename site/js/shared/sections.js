@@ -36,6 +36,7 @@ export const SECTIONS = [
   { id: 'pull-requests', target: 'repo', group: 'merged', title: 'Pull requests', description: 'Open pull requests, merges per week and time to merge.', recommended: always },
   { id: 'issues', target: 'repo', group: 'merged', title: 'Issues', description: 'Open issues, issues opened and closed per week, labels and time to close.', recommended: always },
   { id: 'code', target: 'repo', group: 'merged', title: 'Code', description: 'Lines per language and folder, biggest files and hotspots (files changed often and recently).', recommended: always },
+  { id: 'badges', target: 'repo', group: 'merged', title: 'Badges', description: 'Who holds which record (most commits, night owl, fastest merge…), and who was there for the great moments.', recommended: always },
   { id: 'screens', target: 'repo', group: 'per-repo', title: 'Screens', description: 'UI screens paired with their ViewModels (Android, iOS, Flutter, MVVM projects).', recommended: (d) => inFamily(d, 'mobile') || d.traits.mvvm },
   { id: 'routes', target: 'repo', group: 'per-repo', title: 'Routes & API', description: 'Pages of the site and API endpoints, from file-based routing and route declarations.', recommended: hasRoutes },
   { id: 'data-model', target: 'repo', group: 'per-repo', title: 'Data model', description: 'Database tables, models, collections and migrations.', recommended: (d) => d.traits.database.length > 0 },
@@ -46,11 +47,15 @@ export const SECTIONS = [
   { id: 'languages', target: 'user', title: 'Languages', description: 'Languages used across the repositories.', recommended: always },
   { id: 'contributions', target: 'user', title: 'Contributions', description: 'Contribution calendar of the last year and totals per kind.', recommended: always },
   { id: 'work', target: 'person', title: 'Work in the repositories', description: 'Commits, lines, pull requests, issues, languages and rhythm of this person in the repositories of the dashboard.', recommended: always },
-  { id: 'trends', target: 'any', title: 'Trends', description: 'How stars, open issues, code size, contributors (or followers) evolve, rebuilt from history and saved at every build.', recommended: always },
+  { id: 'achievements', target: 'person', title: 'Achievements', description: 'Levels this person reaches one after the other, with their date. They are saved and never lost.', recommended: always },
+  { id: 'trends', target: 'any', group: 'merged', title: 'Trends', description: 'How stars, open issues, code size, contributors (or followers) evolve, rebuilt from history and saved at every build.', recommended: always },
 ];
 
 /** Profile sections, in their order on the Profile page of a group made from an account (`profileSections` of the config). */
-export const PROFILE_SECTIONS = ['profile', 'work', 'contributions', 'languages', 'repositories'];
+export const PROFILE_SECTIONS = ['profile', 'achievements', 'work', 'contributions', 'languages', 'repositories'];
+
+/** General sections about everybody: on the dashboard of a person, their work and their achievements replace them. */
+export const TEAM_SECTIONS = ['contributors', 'badges'];
 
 /**
  * Sections of the Profile page of an account.

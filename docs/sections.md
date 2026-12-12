@@ -27,11 +27,21 @@ Common rules:
 | **Pull requests** | open / draft / merged / closed counts, median time to merge, opened and merged per week or per day, open PRs, top mergers; then the **board**, see below | `GET /pulls`, GraphQL |
 | **Issues** | open / completed / not planned, median time to close, opened and closed per week or per day, labels, open issues; per person: issues assigned now and closed this week | `GET /issues` |
 | **Code** | source files and lines, share of test code, lines per language and per folder (per repository in a group, where a filter shows everything for one repository), biggest files, **hotspots** | clone, git log |
+| **Badges** | podium of the people with the most badges; records (most commits, night owl, fastest merge…) with their ranking; moments (first commit, 1,000th commit, 100th pull request…), see below | git log, pull requests, issues |
 | **Screens** | screen + ViewModel units grouped by feature, with creator, size, commits and tests | clone, git log |
 | **Routes & API** | pages and API routes from file-based routing, endpoints declared in code | clone |
 | **Data model** | database technologies, entities with fields, Firestore collections, migrations over time | clone, git log |
 | **Game content** | engine, scenes, scripts per language, assets per category with sizes | clone, git log |
 | **Notebooks** | notebooks with their cells and kernel, data files per format | clone, git log |
+
+### Badges
+
+- **Records** (`scripts/lib/badges-live.js`) belong to the person with the best value today: anybody can take them. People with
+  the same value all hold the badge. A click shows the ranking.
+- **Moments** (`scripts/lib/badges-fixed.js`) never change hands. Those about a beginning (first commit, jubilees) are left out
+  when `limits` cut the history, because the real first one is then unknown.
+- Icons, names, rules and units: `site/js/sections/awards-catalog.js`, shared with the [achievements](#achievements). Hours are
+  in `settings.timezone`. Commits written by a script count like the others.
 
 ### Hotspots
 
@@ -85,14 +95,15 @@ A group dashboard (several repositories, or every repository of a person or orga
 |---|---|---|
 | **Profile** | first tab of a group made from an account: the [profile sections](#profile-sections) of the person or organization, and for a person their **work in the repositories**, see below | the account, every member |
 | **Projects** | totals; one row per repository with its detected type, language, commits, people, open PRs and issues, lines and last commit; commits, merged PRs or lines added and deleted per week, stacked by repository; repositories that could not be analyzed and why | each member |
-| **Contributors, Activity, Pull requests, Issues, Code, Trends** | the repository sections above, computed on all members together | every member merged |
-| **By repository** | one page per repository, with its own sub-pages: Overview, Contributors, Activity, Pull requests, Issues, Code, and Screens, Routes & API, Data model, Game content or Notebooks when it has some | that member only |
+| **Contributors, Activity, Pull requests, Issues, Code, Badges, Trends** | the repository sections above, computed on all members together | every member merged |
+| **By repository** | one page per repository, with its own sub-pages: Overview, Contributors, Activity, Pull requests, Issues, Code, Badges, Trends, and Screens, Routes & API, Data model, Game content or Notebooks when it has some | that member only |
 
 **The dashboard of a person is about them**: on the Profile tab, *Work in the repositories* shows their commits (and share of
-the commits of everybody), lines, PRs merged, issues solved, median time to merge, active days, longest streak, activity per
-week and repository, languages written, weekday × hour heatmap, latest commits and pull requests
-(`scripts/analyzers/user/work.js`). It replaces the group-wide Contributors tab. The other tabs and the page of each
-repository still show the whole team. The dashboard of an organization keeps its Contributors tab.
+the commits of everybody), lines, PRs merged, issues solved, median time to merge, active days, longest streak, one card per
+repository, activity per week, languages written, a clock of their hours, latest commits and pull requests
+(`scripts/analyzers/user/work.js`). It replaces the group-wide Contributors tab, and their
+[achievements](#achievements) replace the Badges tab. The other tabs and the page of each
+repository still show the whole team. The dashboard of an organization keeps both tabs.
 
 Which sub-pages a repository has is set by `repoSections` ([configuration.md](configuration.md#keys)), by default the
 ones recommended for its type. Switching to another repository keeps the same sub-page open. When a group has a single
@@ -123,7 +134,16 @@ ones. Snapshot metrics start at the first build that includes the section.
 
 | Section | Shows | Sources |
 |---|---|---|
-| **Profile** | avatar, bio, company, location, followers, public repositories, stars and forks earned | `GET /users`, `/users/{login}/repos` |
+| **Profile** | banner in the colors of the picture, with the numbers of the person and one bar per active day; avatar, bio, company, location, followers, public repositories, stars and forks earned | `GET /users`, `/users/{login}/repos` |
+| **Achievements** | people only: medals from bronze to diamond with the day each level was reached, the latest ones, and how far the next level is, see below | git log, pull requests, issues of the members, the account |
 | **Repositories** | most starred (forks excluded), recently pushed, repositories created per year, topics | `/users/{login}/repos` |
 | **Languages** | main language of every repository; bytes per language of the 15 most recently pushed | `/repos/{repo}/languages` |
 | **Contributions** | contribution calendar of the last year, totals per kind, streaks | GraphQL `contributionsCollection` (public events of the last 90 days without a token) |
+
+### Achievements
+
+Only on the dashboard of a person. Each achievement has four levels: bronze, silver, gold, diamond
+(`scripts/lib/milestones.js`). The build replays the commits, pull requests and issues of the person to date each level, and
+saves the result in `history.json` ([workflows.md](workflows.md#history)): a level reached stays, even when its repository
+leaves the dashboard or its commits go over `limits.commits`. Followers and stars have no past: their levels are dated from the
+first build that saw them.

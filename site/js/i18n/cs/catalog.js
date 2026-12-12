@@ -94,4 +94,6 @@ export default {
   'C / C++ library': 'Knihovna C / C++',
   'Project template': 'Šablona projektu',
   'Other project': 'Jiný projekt',
+  'Badges': 'Odznaky',
+  'Achievements': 'Úspěchy',
 };

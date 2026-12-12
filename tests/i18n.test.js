@@ -12,7 +12,7 @@ import { typeName } from '../site/js/core/identity.js';
 import { pageTexts } from './helpers/texts.js';
 
 /** Dictionary files loaded by each page (TEXTS in js/dashboard/main.js and js/setup/main.js). */
-const FILES = { dashboard: ['common', 'catalog', 'dashboard', 'sections'], setup: ['common', 'catalog', 'setup'] };
+const FILES = { dashboard: ['common', 'catalog', 'dashboard', 'sections', 'awards'], setup: ['common', 'catalog', 'setup'] };
 const values = (text) => (text.match(/\{\w+\}/g) || []).sort();
 
 for (const { id, locale } of LANGUAGES.slice(1)) {

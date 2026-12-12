@@ -94,4 +94,6 @@ export default {
   'C / C++ library': 'Biblioteca C / C++',
   'Project template': 'Plantilla de proyecto',
   'Other project': 'Otro proyecto',
+  'Badges': 'Insignias',
+  'Achievements': 'Logros',
 };

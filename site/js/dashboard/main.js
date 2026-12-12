@@ -27,7 +27,7 @@ import { renderSettings, SETTINGS } from './settings.js';
 import { onPage, repoNav, resolveHash, tabLinks } from './tabs.js';
 
 /** Dictionary files this page needs (site/js/i18n/). */
-const TEXTS = ['common', 'catalog', 'dashboard', 'sections'];
+const TEXTS = ['common', 'catalog', 'dashboard', 'sections', 'awards'];
 
 /**
  * Repositories of a group, for the filters.
@@ -86,8 +86,9 @@ function show(data, page) {
   }
   const shown = onPage(data.sections, section);
   $('#main').innerHTML = `${section.repo ? `<div class="repo-nav">${repoNav(data.sections, section)}</div>` : ''}<div class="stack">${shown.map((s, i) => `${i ? `<h2 class="part">${esc(t(s.title))}</h2>` : ''}<section class="stack"></section>`).join('')}</div>`;
+  const together = Object.fromEntries(shown.map((s) => [s.id, s.data]));
   drawIn($('#main'));
-  $$('section', $('#main')).forEach((el, i) => renderSection(el, shown[i], page));
+  $$('section', $('#main')).forEach((el, i) => renderSection(el, shown[i], { ...page, together }));
 }
 
 /**

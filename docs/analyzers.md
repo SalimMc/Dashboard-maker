@@ -60,7 +60,7 @@ Repository context (`createRepoContext`):
 | `period` | `Period` | week or month of the charts: pass it to the helpers of `time.js` and `trends.js` |
 | `people` | object | identities seen so far |
 | `hidden(login)` | boolean | true for bots when `hideBots` |
-| `history` | `object[]` | previous daily snapshots, for the Trends section (`scripts/lib/snapshots.js`); `[]` without `--history` |
+| `history` | `object[]` | previous daily snapshots, for the Trends section (`scripts/lib/snapshots.js`); `[]` without `--history`. Members of a group have their own |
 | `readText(path)`, `fileSize(path)` | | safe file access |
 
 Group context (`createGroupContext`, `scripts/lib/group-context.js`): the same members as a repository context,

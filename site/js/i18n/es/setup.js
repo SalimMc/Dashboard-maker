@@ -103,4 +103,6 @@ export default {
   'Contribution calendar of the last year and totals per kind.': 'Calendario de contribuciones del último año y totales por tipo.',
   'How stars, open issues, code size, contributors (or followers) evolve, rebuilt from history and saved at every build.': 'Cómo evolucionan las estrellas, las issues abiertas, el tamaño del código y los colaboradores (o seguidores), reconstruido a partir del historial y guardado en cada construcción.',
   'Commits, lines, pull requests, issues, languages and rhythm of this person in the repositories of the dashboard.': 'Commits, líneas, pull requests, issues, lenguajes y ritmo de esta persona en los repositorios del dashboard.',
+  'Who holds which record (most commits, night owl, fastest merge…), and who was there for the great moments.': 'Quién tiene cada récord (más commits, ave nocturna, fusión más rápida…) y quién estuvo en los grandes momentos.',
+  'Levels this person reaches one after the other, with their date. They are saved and never lost.': 'Niveles que esta persona alcanza uno tras otro, con su fecha. Se guardan y nunca se pierden.',
 };

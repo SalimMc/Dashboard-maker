@@ -4,7 +4,7 @@
  */
 
 import { buildConfig, DEFAULT_LIMITS } from '../shared/config.js';
-import { profileSectionsFor, repoSectionsFor, SECTION_IDS, sectionInfo, sectionsFor } from '../shared/sections.js';
+import { profileSectionsFor, repoSectionsFor, SECTION_IDS, sectionInfo, sectionsFor, TEAM_SECTIONS } from '../shared/sections.js';
 import { DEFAULT_SETTINGS } from '../shared/settings.js';
 import { mergeRepoSections, savedFor } from './current.js';
 import { MAX_PROBED } from './probe.js';
@@ -108,8 +108,8 @@ export function currentConfig(state) {
 export function generalSections(state) {
   const kind = { repo: 'repo', profile: 'user' }[state.scope] || 'group';
   const ids = state.sections ?? currentConfig(state)?.sections;
-  const person = state.account?.type === 'User'; // their own work replaces the list of contributors
-  return sectionsFor(kind, state.detection).filter((s) => !person || s.id !== 'contributors').map((s) => ({ ...s, on: ids ? ids.includes(s.id) : s.isRecommended }));
+  const person = state.account?.type === 'User';
+  return sectionsFor(kind, state.detection).filter((s) => !person || !TEAM_SECTIONS.includes(s.id)).map((s) => ({ ...s, on: ids ? ids.includes(s.id) : s.isRecommended }));
 }
 
 /**

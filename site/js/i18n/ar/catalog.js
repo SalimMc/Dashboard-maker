@@ -94,4 +94,6 @@ export default {
   'C / C++ library': 'مكتبة C / C++‎',
   'Project template': 'قالب مشروع',
   'Other project': 'مشروع آخر',
+  'Badges': 'الشارات',
+  'Achievements': 'الإنجازات',
 };

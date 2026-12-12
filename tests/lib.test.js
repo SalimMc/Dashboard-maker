@@ -86,7 +86,7 @@ test('time helpers', () => {
   const s = periodSeries([{ t: Date.UTC(2026, 0, 5) / 1000 }, { t: Date.UTC(2026, 0, 20) / 1000, v: 3 }]);
   assert.deepEqual(s, [{ start: '2026-01-05', v: 1 }, { start: '2026-01-12', v: 0 }, { start: '2026-01-19', v: 3 }]);
   assert.deepEqual(periodSeries([]), []);
-  assert.deepEqual(zonedClock('Europe/Zurich')(Date.UTC(2026, 6, 5, 22, 30) / 1000), { weekday: 0, hour: 0 }); // Monday 00:30 summer time
+  assert.deepEqual(zonedClock('Europe/Zurich')(Date.UTC(2026, 6, 5, 22, 30) / 1000), { weekday: 0, hour: 0, minute: 30 }); // Monday 00:30 summer time
   assert.equal(median([5, 1, 3]), 3);
   assert.equal(median([1, 2, 3, 4]), 2.5);
   assert.equal(median([]), null);

@@ -9,6 +9,8 @@ How the look of the site is organized, and how to change it without breaking a t
 | `site/css/base.css` | design tokens (colors, radius, shadow) for light and dark themes; elements shared by both pages: top bar, cards, grids, pills, buttons |
 | `site/css/boards.css` | dashboard page only: week navigation, pull request board, issues per person, hotspots, settings |
 | `site/css/dashboard.css` | dashboard page only: tabs, KPIs, tables, people, charts, heatmap, calendar, screen units |
+| `site/css/profile.css` | dashboard page only: banner of the profile, cards of the work of a person, clock of the day |
+| `site/css/awards.css` | dashboard page only: medals, podium, badges; the classes `metal-0` … `metal-4` give the metal of a level |
 | `site/css/setup.css` | setup page only: links, cells to tick, section table, display card |
 | `site/logo.svg` | generic logo: top bar and browser tab of dashboards about repositories |
 | `site/js/core/identity.js` | name and picture: the GitHub picture of the profile or organization, the logo otherwise |
@@ -22,6 +24,8 @@ How the look of the site is organized, and how to change it without breaking a t
 | `site/js/core/choices.js`, `preferences.js` | choices drawn as segments; display preferences of the visitor |
 | `site/js/core/links.js` | links to files, commits, pull requests and issues on GitHub, for repository and group dashboards (`fileLink`, `commitUrl`, `itemLink`) |
 | `site/js/core/charts.js` | every chart: Chart.js defaults (grid, ticks, legend), `lineChart`, `barChart`, `doughnut`, `heatmap`, `calendar` |
+| `site/js/core/figures.js` | small drawings without Chart.js: skyline, sparkline, clock of 24 hours, bar of shares |
+| `site/js/core/tint.js` | colors taken from a picture, to tint the banner of the profile |
 | `site/js/core/theme.js` | the theme button (`<html data-theme>`); the new theme spreads in a circle from the button (View Transitions), or changes at once where that is not supported or motion is reduced |
 
 ## Rules

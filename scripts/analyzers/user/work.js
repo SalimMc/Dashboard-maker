@@ -4,7 +4,8 @@
  * Output:
  *   { commits, merges, add, del, first: unix | null, last: unix | null, prsOpened, prsMerged, prsOpen, issuesOpened, issuesSolved
  *       (see ../repo/contributors.js), allCommits (of everybody), medianHoursToMerge: number | null, activeDays, longestStreak,
- *     repos: [{ repo, commits, allCommits, add, del, prsMerged, issuesSolved, last }] (those they worked on, most commits first),
+ *     days: [[YYYY-MM-DD, commits]] (every day from the first commit to today),
+ *     repos: [{ repo, description, commits, allCommits, add, del, prsMerged, issuesSolved, last }] (those they worked on, most commits first),
  *     languages: [{ language, lines }] (lines they added in source files, most first),
  *     weeks: [YYYY-MM-DD], perRepo: [{ repo, commits, merged, added, deleted }] (one number per period, until today),
  *     heatmap: number[7][24] (commits per weekday × hour, Monday first),
@@ -56,19 +57,20 @@ export async function analyze(ctx, _detection, now = Math.floor(Date.now() / 100
   const within = (list, repo) => list.filter((x) => x.repo === repo);
   const countOwn = (list) => list.filter((c) => !c.merge).length;
 
-  const repos = group.parts.map(({ repo }) => {
+  const repos = group.parts.map(({ repo, ctx: member }) => {
     const { commits, add, del, prsOpened, prsMerged, issuesSolved, last } = totals(within(all, repo), within(allPulls, repo), within(issues, repo));
-    return { repo, commits, allCommits: countOwn(within(all, repo)), add, del, prsOpened, prsMerged, issuesSolved, last };
+    return { repo, description: member.repoInfo.description, commits, allCommits: countOwn(within(all, repo)), add, del, prsOpened, prsMerged, issuesSolved, last };
   }).filter((r) => r.commits || r.prsOpened || r.issuesSolved).sort((a, b) => b.commits - a.commits);
 
   const dates = [...own.map((c) => c.time), ...pulls.filter((p) => p.merged_at).map((p) => unix(p.merged_at))];
   const range = dates.length ? { from: dates.reduce((a, b) => Math.min(a, b)), to: now } : {};
   const perDay = new Map();
   for (const c of own) perDay.set(isoDay(c.time), (perDay.get(isoDay(c.time)) || 0) + 1);
+  const days = daysBetween(own.length ? new Map([...perDay, [isoDay(now), perDay.get(isoDay(now)) || 0]]) : perDay);
   const { login: _, ...numbers } = totals(all, allPulls, issues);
   return {
     ...numbers, allCommits: countOwn(all), medianHoursToMerge: medianHoursToMerge(pulls),
-    activeDays: perDay.size, longestStreak: streaks(daysBetween(perDay)).longest,
+    activeDays: perDay.size, longestStreak: streaks(days).longest, days,
     repos, languages: languagesWritten(own),
     weeks: periodSeries([], range, group.period).map((p) => p.start),
     perRepo: repos.map(({ repo }) => ({ repo, ...periodValues({ commits: within(own, repo), pulls: within(pulls, repo) }, range, group.period) })),

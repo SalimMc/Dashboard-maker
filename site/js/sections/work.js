@@ -1,24 +1,19 @@
 /**
- * @file Renderer of the "Work" section of a profile (data: scripts/analyzers/user/work.js): what a person did in the
- * repositories of the dashboard.
+ * @file Renderer of the "Work" section of a profile (data: scripts/analyzers/user/work.js): how a person works in the
+ * repositories of the dashboard, what they write and where.
  */
 
-import { doughnut, heatmap } from '../core/charts.js';
-import { fmtDate } from '../core/dates.js';
+import { fmtDate, weekdayOrder } from '../core/dates.js';
+import { dayClock, shareBar, sparkline } from '../core/figures.js';
 import { ago, baseName, esc, fmtNum } from '../core/format.js';
 import { count, t } from '../core/i18n.js';
 import { commitUrl, itemLink } from '../core/links.js';
 import { drawMetrics, metricCard } from '../core/metric-chart.js';
-import { card, chartBox, kpis, lineChange, pill, repoTag, table } from '../core/ui.js';
-import { fmtHours } from './pull-requests.js';
+import { barList, card, lineChange, link, pill, repoTag } from '../core/ui.js';
+import { share, workFigures } from './profile-figures.js';
 
-/**
- * Part of a total.
- * @param {number} n - Count.
- * @param {number} all - Total.
- * @returns {string} For example "42%".
- */
-const share = (n, all) => `${all ? Math.round((n / all) * 100) : 0}%`;
+/** Languages with their own color; the others are added up. */
+const LANGUAGES = 6;
 
 /**
  * State of a pull request.
@@ -26,6 +21,44 @@ const share = (n, all) => `${all ? Math.round((n / all) * 100) : 0}%`;
  * @returns {string} HTML.
  */
 const stateTag = (p) => (p.merged ? pill(t('merged'), 'ok') : p.state === 'open' ? pill(t('open'), 'info') : pill(t('closed'), 'bad'));
+
+/**
+ * When the person works: clock of the hours, days of the week, best day.
+ * @param {object} data - Section data.
+ * @param {object} page - Page context.
+ * @returns {string} HTML of two cards.
+ */
+function rhythm(data, page) {
+  const hours = Array.from({ length: 24 }, (_, h) => data.heatmap.reduce((sum, row) => sum + row[h], 0));
+  const week = weekdayOrder().map(({ index, name }) => ({ name, value: data.heatmap[index].reduce((a, b) => a + b, 0) }));
+  const best = data.days.reduce((top, d) => (d[1] > top[1] ? d : top), ['', 0]);
+  return card(t('When they work'), `<div class="rhythm">${dayClock(hours, t('busiest hour'))}<div>${barList(week)}</div></div>`, page.settings.timezone)
+    + `<div class="stack">${best[1] ? `<div class="record"><span>${esc(t('Best day'))}</span><b>${esc(fmtDate(best[0]))}</b><p>${esc(count(best[1], 'commit'))} · ${esc(t('{n} per active day on average', { n: fmtNum(Math.round(data.commits / data.activeDays)) }))}</p></div>` : ''}
+      ${card(t('Languages written'), languages(data.languages), t('lines added'))}</div>`;
+}
+
+/**
+ * Share of each language in the lines added.
+ * @param {{language: string, lines: number}[]} list - Languages, most lines first.
+ * @returns {string} HTML.
+ */
+function languages(list) {
+  const rest = list.slice(LANGUAGES).reduce((sum, l) => sum + l.lines, 0);
+  const parts = list.slice(0, LANGUAGES).map((l) => ({ name: l.language, value: l.lines }));
+  return parts.length ? shareBar(rest ? [...parts, { name: t('Other'), value: rest }] : parts, (n) => count(n, 'line')) : `<p class="empty">${esc(t('Nothing yet.'))}</p>`;
+}
+
+/**
+ * Card of a repository: what the person did there, and its curve.
+ * @param {object} r - Row of `data.repos`.
+ * @param {number[]} commits - Their commits per period.
+ * @returns {string} HTML.
+ */
+const project = (r, commits) => `<article class="card project"><header><h3>${link(`https://github.com/${r.repo}`, baseName(r.repo))}</h3><span class="muted small">${r.last ? esc(ago(r.last)) : ''}</span></header>
+  ${r.description ? `<p class="muted small" dir="auto">${esc(r.description)}</p>` : ''}${sparkline(commits)}
+  <div class="project-share" title="${esc(t('share: commits of this person among those of the repository'))}"><i style="width:${share(r.commits, r.allCommits)}"></i></div>
+  <p class="small"><b>${share(r.commits, r.allCommits)}</b> <span class="muted">${esc(t('of the commits'))}</span></p>
+  <footer>${pill(count(r.commits, 'commit'), 'info')}${pill(t('{n} PRs merged', { n: fmtNum(r.prsMerged) }))}${r.issuesSolved ? pill(t('{n} issues solved', { n: fmtNum(r.issuesSolved) })) : ''}${lineChange(r.add, r.del)}</footer></article>`;
 
 /**
  * Renders the section.
@@ -36,25 +69,16 @@ const stateTag = (p) => (p.merged ? pill(t('merged'), 'ok') : p.state === 'open'
  */
 export function render(el, data, page) {
   const list = (items, empty) => `<ul class="list scroll">${items.map((i) => `<li>${i}</li>`).join('') || `<li class="empty">${esc(empty)}</li>`}</ul>`;
-  const commits = data.recent.map((c) => `<a class="grow" href="${esc(commitUrl(page, c))}" target="_blank" rel="noopener"><bdi>${esc(c.subject)}</bdi></a>${repoTag(c.repo)}<span class="muted small">${esc(ago(c.time))}</span>`);
+  const commits = data.recent.map((c) => `<a class="grow item" href="${esc(commitUrl(page, c))}" target="_blank" rel="noopener"><bdi>${esc(c.subject)}</bdi></a>${repoTag(c.repo)}<span class="muted small">${esc(ago(c.time))}</span>`);
   const pulls = data.pulls.map((p) => `${itemLink(page, p)}${repoTag(p.repo)}${stateTag(p)}<span class="muted small">${esc(ago(p.merged || p.created))}</span>`);
-  const rows = data.repos.map((r) => [repoTag(r.repo), fmtNum(r.commits), share(r.commits, r.allCommits), lineChange(r.add, r.del), fmtNum(r.prsMerged), fmtNum(r.issuesSolved), r.last ? esc(ago(r.last)) : '—']);
   el.innerHTML = `
-    ${kpis([[t('Commits'), data.commits, t('{percent} of the commits of the team', { percent: share(data.commits, data.allCommits) })],
-    [t('Lines changed'), data.add + data.del, `\u200E+${fmtNum(data.add)} −${fmtNum(data.del)}`],
-    [t('PRs merged'), data.prsMerged, t('{n} opened', { n: fmtNum(data.prsOpened) })], [t('Median time to merge'), fmtHours(data.medianHoursToMerge)],
-    [t('Issues solved'), data.issuesSolved, t('{n} opened', { n: fmtNum(data.issuesOpened) })],
-    [t('Active days'), data.activeDays, data.first ? t('since {date}', { date: fmtDate(data.first) }) : ''], [t('Longest streak'), count(data.longestStreak, 'day')]])}
+    ${page.together?.profile ? '' : `<div class="hero">${workFigures(data)}</div>`}
+    <div class="projects">${data.repos.map((r, i) => project(r, data.perRepo[i].commits)).join('')}</div>
+    <div class="grid2">${rhythm(data, page)}</div>
     ${metricCard('work-metrics')}
-    ${card(t('By repository'), table([{ label: t('Repository') }, { label: t('Commits'), num: true }, { label: t('Share'), num: true }, { label: t('Lines'), num: true },
-    { label: t('PRs merged'), num: true }, { label: t('Issues solved'), num: true }, { label: t('Last commit'), num: true }], rows), t('share: commits of this person among those of the repository'))}
     <div class="grid2">
-      ${card(t('Languages written'), chartBox('work-languages', true), t('lines added'))}
-      ${card(t('When commits are written'), heatmap(data.heatmap), t('weekday × hour, {zone}', { zone: page.settings.timezone }))}
       ${card(t('Latest commits'), list(commits, t('No commits.')))}
       ${card(t('Latest pull requests'), list(pulls, t('No pull request.')))}
     </div>`;
   drawMetrics(el, 'work-metrics', data.weeks, data.perRepo.map((p) => ({ ...p, label: baseName(p.repo) })));
-  const top = data.languages.slice(0, 8);
-  doughnut('work-languages', top.map((l) => l.language), top.map((l) => l.lines));
 }

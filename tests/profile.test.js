@@ -10,6 +10,8 @@ import { runGroupSections } from '../scripts/lib/group.js';
 import { onPage, resolveHash, tabLinks } from '../site/js/dashboard/tabs.js';
 import { normalizeConfig } from '../site/js/shared/config.js';
 import { createPeriod } from '../site/js/shared/period.js';
+import { dayClock, shareBar, skyline, sparkline } from '../site/js/core/figures.js';
+import { huesOf } from '../site/js/core/tint.js';
 import { PROFILE_SECTIONS, profileSectionsFor } from '../site/js/shared/sections.js';
 
 const NOW = Date.parse('2026-12-11T12:00:00Z') / 1000;
@@ -25,7 +27,7 @@ const period = createPeriod({ period: 'week', weekStart: 'monday' });
  * @returns {object} Group context, without members of its own.
  */
 const groupWith = (gh) => ({
-  gh, period, settings: { timezone: 'UTC' }, parts: [{ repo: 'o/a' }, { repo: 'o/b' }, { repo: 'o/c' }], hidden: () => false,
+  gh, period, settings: { timezone: 'UTC' }, parts: ['o/a', 'o/b', 'o/c'].map((repo) => ({ repo, ctx: { repoInfo: { description: 'Notes' } } })), hidden: () => false,
   commits: async () => [commit('o/a', 'Ann', '2026-12-09', 10), commit('o/a', 'Ann', '2026-12-08', 5), commit('o/b', 'bob', '2026-12-08', 70), commit('o/b', 'Ann', '2026-12-01', 2), commit('o/b', 'Ann', '2026-12-01', 0, true)],
   pulls: async () => [pull, { ...pull, login: 'bob', repo: 'o/c' }], issues: async () => [],
 });
@@ -36,6 +38,7 @@ test('the work of a person counts only theirs, in each repository', async () => 
   assert.deepEqual(data.repos.map((r) => [r.repo, r.commits, r.allCommits]), [['o/a', 2, 2], ['o/b', 1, 2]]);
   assert.deepEqual(data.perRepo[0].commits.slice(-2), [0, 2]);
   assert.equal(data.perRepo[0].commits.length, data.weeks.length);
+  assert.deepEqual([data.days[0], data.days.at(-1), data.days.length], [['2026-12-01', 1], ['2026-12-11', 0], 11]);
   assert.deepEqual([data.recent.length, data.pulls.length, data.login], [3, 1, undefined]);
   const nobody = await analyze({ login: 'zoe', group: groupWith(), settings: { timezone: 'UTC' } }, null, NOW);
   assert.deepEqual([nobody.commits, nobody.merges, nobody.prsMerged, nobody.repos, nobody.medianHoursToMerge], [0, 0, 0, [], null]);
@@ -73,4 +76,18 @@ test('the profile sections are one tab', () => {
   assert.equal(resolveHash(sections, 'work').tab, 'profile');
   assert.deepEqual(onPage(sections, sections[1]).map((s) => s.id), ['profile', 'work']);
   assert.equal(tabLinks(sections, 'profile').match(/<a /g).length, 2);
+});
+
+test('the banner takes the two strongest colors of the picture', () => {
+  const [red, blue, grey] = [[255, 0, 0, 255], [0, 0, 255, 255], [120, 120, 120, 255]];
+  assert.deepEqual(huesOf([...red, ...blue, ...blue, ...grey]).map((h) => Math.round(h / 60) % 6), [4, 0]);
+  assert.deepEqual(huesOf(grey), []);
+});
+
+test('drawings keep to their box, also without data', () => {
+  assert.equal(skyline([['2026-12-01', 0]], String), '');
+  assert.match(skyline([['2026-12-01', 5], ['2026-12-02', 0]], (n) => `${n} <b>`), /5 &lt;b&gt;"><i style="height:100\.0%;--i:0"/);
+  assert.match(sparkline([0, 4]), /points="0\.00,30\.00 100\.00,2\.00"/);
+  assert.equal(dayClock(new Array(24).fill(0), 'x').match(/class="ray"/g).length, 24);
+  assert.match(shareBar([{ name: 'A', value: 3 }, { name: 'B', value: 1 }]), /A · 75%/);
 });

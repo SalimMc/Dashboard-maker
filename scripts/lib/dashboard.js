@@ -8,6 +8,7 @@ import { createUserContext } from './context.js';
 import { knownFacts } from './known.js';
 import { prepareGroup, runGroupSections } from './group.js';
 import { prepareRepo } from './repo-target.js';
+import { parseHistory } from './snapshots.js';
 import { runSections } from '../analyzers/index.js';
 import { defaultSections } from '../../site/js/shared/sections.js';
 
@@ -29,11 +30,11 @@ async function prepare(config, gh, workDir, log) {
 /**
  * Builds the full data.json content of a configured dashboard.
  * @param {object} config - Normalized config (shared/config.js).
- * @param {{token: string | null, workDir: string, host: object, engine: string, history?: object[],
- *   log?: (m: string) => void}} options - Build options; `history` holds the previous snapshots (scripts/lib/snapshots.js).
+ * @param {{token: string | null, workDir: string, host: object, engine: string, history?: object,
+ *   log?: (m: string) => void}} options - Build options; `history`: what earlier builds saved (parseHistory() in scripts/lib/snapshots.js).
  * @returns {Promise<object>} The dashboard data (see docs/data-format.md).
  */
-export async function buildDashboard(config, { token, workDir, host, engine, history = [], log = () => {} }) {
+export async function buildDashboard(config, { token, workDir, host, engine, history = parseHistory(null), log = () => {} }) {
   const gh = createGitHub({ token });
   const base = { configured: true, engine, host, generatedAt: new Date().toISOString(), config, target: config.target, settings: config.settings };
   let ctx;
@@ -43,7 +44,9 @@ export async function buildDashboard(config, { token, workDir, host, engine, his
   } catch (err) {
     return { ...base, fatal: err.message };
   }
-  ctx.history = history;
+  ctx.history = history.snapshots;
+  ctx.saved = history.achievements;
+  for (const part of ctx.parts || []) part.ctx.history = history.repos[part.repo];
   let sections;
   if (config.target.kind === 'group') sections = await runGroupSections(config, ctx, log);
   else {

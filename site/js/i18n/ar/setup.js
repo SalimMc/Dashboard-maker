@@ -103,4 +103,6 @@ export default {
   'Contribution calendar of the last year and totals per kind.': 'تقويم مساهمات السنة الأخيرة والمجاميع حسب النوع.',
   'How stars, open issues, code size, contributors (or followers) evolve, rebuilt from history and saved at every build.': 'تطور النجوم والمشكلات المفتوحة وحجم الكود والمساهمين (أو المتابِعين)، مستخرج من السجل ومحفوظ عند كل بناء.',
   'Commits, lines, pull requests, issues, languages and rhythm of this person in the repositories of the dashboard.': 'إيداعات هذا الشخص وأسطره وطلبات السحب والمشكلات واللغات والإيقاع في مستودعات لوحة المتابعة.',
+  'Who holds which record (most commits, night owl, fastest merge…), and who was there for the great moments.': 'من يحمل كل رقم قياسي (أكثر الإيداعات، بومة الليل، أسرع دمج…) ومن حضر اللحظات الكبرى.',
+  'Levels this person reaches one after the other, with their date. They are saved and never lost.': 'المستويات التي يبلغها هذا الشخص واحدًا تلو الآخر مع تواريخها. تُحفظ ولا تضيع أبدًا.',
 };

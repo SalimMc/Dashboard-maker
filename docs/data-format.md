@@ -79,9 +79,9 @@ Each analyzer documents its output at the top of its file, under "Output":
 
 | Section | File |
 |---|---|
-| overview, contributors, activity, pull-requests, issues, code | `scripts/analyzers/repo/<id>.js` |
+| overview, contributors, activity, pull-requests, issues, code, badges | `scripts/analyzers/repo/<id>.js` |
 | screens, routes, data-model, game, notebooks | `scripts/analyzers/repo/<id>.js` |
-| profile, work, repositories, languages, contributions | `scripts/analyzers/user/<id>.js` |
+| profile, achievements, work, repositories, languages, contributions | `scripts/analyzers/user/<id>.js` |
 | trends (every kind) | `scripts/analyzers/trends.js`, with `repo/trends.js` (repositories and groups) and `user/trends.js` |
 | projects (groups) | `scripts/analyzers/group/projects.js` |
 
@@ -97,13 +97,19 @@ written by `scripts/lib/snapshots.js`:
 
 ```json
 { "version": 1, "target": { "kind": "repo", "repo": "owner/name" },
-  "snapshots": [{ "day": "2026-12-12", "stars": 4, "openIssues": 2, "lines": 18583 }] }
+  "snapshots": [{ "day": "2026-12-12", "stars": 4, "openIssues": 2, "lines": 18583 }],
+  "repos": { "owner/name": [{ "day": "2026-12-12", "stars": 4 }] },
+  "achievements": { "login": "octocat", "days": { "commits:0": "2026-09-02" } } }
 ```
 
 One snapshot per day, sorted, at most 1500. Metric keys are listed in `METRICS` of
 `scripts/analyzers/repo/trends.js` and `scripts/analyzers/user/trends.js`. New keys may be added in v1;
-missing keys in old snapshots are simply not drawn. A file whose `target` differs from the config is ignored
+missing keys in old snapshots are simply not drawn. The snapshots of a file whose `target` differs from the config are ignored
 (and replaced), so retargeting a dashboard starts a new history.
+
+- `repos` (groups): the snapshots of each repository, for the Trends of its own page. They stay when it leaves the dashboard.
+- `achievements` (dashboard of a person): `id:level` (0 to 3) -> first day the level was reached. A level is never removed, and the
+  earliest known day wins. They stay when the target changes, as long as the dashboard is about the same person.
 
 ## Compatibility
 
