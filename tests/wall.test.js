@@ -38,6 +38,7 @@ test('a dashboard without sections has no scene, and one repository turns its fo
   assert.deepEqual(Object.keys(SCENES).filter((name) => SCENES[name](empty, { people: {}, title: 'x' }, 0)), []);
   const folders = [{ folder: 'lib', lines: 25 }, { folder: 'app', lines: 100 }, { folder: 'void', lines: 0 }];
   assert.deepEqual(planets({ target: { repo: 'o/x' }, sections: [section('code', { folders })] }).map((p) => [p.name, p.size]), [['app', 1], ['lib', 0.5]]);
+  assert.deepEqual(planets({ target: {}, sections: [section('languages', { byBytes: [{ language: 'C', bytes: 4 }] })] }).map((p) => [p.name, p.word]), [['C', 'byte']]);
 });
 
 test('reads stay under the 60 requests per hour of a connection', () => {
@@ -54,9 +55,14 @@ test('items and commits become events, and only the new ones are news', () => {
   assert.deepEqual(events.map((e) => [e.n, e.kind, e.pull, e.repo]), [[7, 'updated', false, 'o/a'], [8, 'closed', false, 'o/a'], [9, 'merged', true, 'o/a'], [10, 'opened', false, 'o/a']]);
   const [commit] = commitEvents([{ sha: 's1', commit: { message: 'Fix\n\nWhy', author: { name: 'Ann' }, committer: { date: '2026-12-02T12:00:00Z' } }, author: null }], 'o/a');
   assert.deepEqual([commit.title, commit.login, commit.kind], ['Fix', 'Ann', 'commit']);
-  const { feed, fresh } = mergeFeed(events.slice(0, 2), [...events, commit], 3);
+  assert.equal(commitEvents([{ sha: 'm', parents: [{}, {}] }], 'o/a').length, 0); // a merge commit
+  const seen = new Set(events.slice(0, 2).map((e) => e.id));
+  const { feed, fresh } = mergeFeed(events.slice(0, 2), [...events, commit], seen, 3);
   assert.deepEqual(fresh.map((e) => e.id), ['s1', 'o/a#9:merged', 'o/a#10:opened']);
   assert.deepEqual(feed.map((e) => e.id), ['s1', 'o/a#9:merged', 'o/a#7:updated']);
+  assert.deepEqual(mergeFeed(feed, events, seen, 3).fresh, []); // also those that left the feed
+  const again = mergeFeed(feed, [{ ...events[0], time: '2026-12-03T10:00:00Z' }], seen, 3);
+  assert.deepEqual([again.fresh.length, again.feed[0].id, again.feed.length], [0, 'o/a#7:updated', 3]);
 });
 
 test('the checks are passed, failed or running; a cancelled run says nothing', () => {
@@ -66,6 +72,7 @@ test('the checks are passed, failed or running; a cancelled run says nothing', (
 
 test('the focus timer alternates 25 minutes of work and 5 of rest', () => {
   assert.equal(focusAt(null, 5).phase, 'idle');
+  assert.equal(focusAt(1, 9 * 60 * MINUTE).phase, 'idle'); // forgotten the day before
   const at = (minutes) => focusAt(1, 1 + minutes * MINUTE);
   assert.deepEqual([at(10).phase, at(10).left / MINUTE, at(10).part, at(10).round], ['work', 15, 0.4, 0]);
   assert.deepEqual([at(26).phase, at(26).left / MINUTE, at(26).round], ['rest', 4, 1]);

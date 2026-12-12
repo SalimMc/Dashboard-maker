@@ -63,7 +63,6 @@
 :root[data-palette="forest"] body { background: radial-gradient(60vw 60vh at 85% -10%, color-mix(in srgb, var(--warn) 20%, transparent), transparent 70%), radial-gradient(70vw 60vh at 0 100%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%), var(--bg); background-attachment: fixed; }
 :root[data-palette="forest"] .topbar { border-bottom: 0; }
 :root[data-palette="forest"] .topbar::after { content: ""; position: absolute; inset: auto 0 -7px; height: 7px; background: var(--wood); }
-:root[data-palette="forest"] :is(.card, .kpi) { position: relative; }
 :root[data-palette="forest"] :is(.card-head, .wall-scene h2)::before { content: ""; order: -1; flex: none; width: 14px; height: 14px; border-radius: 0 100% 0 100%; background: var(--accent); }
 :root[data-palette="forest"] .card-head { justify-content: flex-start; } :root[data-palette="forest"] .card-head > :last-child:not(h3) { margin-inline-start: auto; }
 :root[data-palette="forest"] .wall-scene h2 { display: flex; align-items: center; gap: 14px; }

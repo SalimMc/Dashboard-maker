@@ -10,14 +10,14 @@ const FOLLOWED = 4;
 
 /**
  * Requests of one minute: pull requests and issues every time, commits and checks every third minute each (40 per hour, which
- * leaves some for the setup page).
+ * leaves some for the setup page). The first minute already reads the commits of the first repository.
  * @param {number} minute - Minutes since the screen opened.
  * @param {string[]} repos - Repositories, the most active first.
  * @returns {{kind: 'items'|'commits'|'runs', repo?: string, path: string}[]} What to read.
  */
 export function nextReads(minute, repos) {
   if (!repos.length) return [];
-  const turn = Math.floor(minute / 3);
+  const turn = Math.ceil(minute / 3);
   const repo = repos[turn % Math.min(FOLLOWED, repos.length)];
   const reads = [{ kind: 'items', path: `/search/issues?q=${encodeURIComponent(repos.map((r) => `repo:${r}`).join(' '))}&sort=updated&per_page=20` }];
   if (minute % 3 === 0) reads.push({ kind: 'runs', repo: repos[0], path: `/repos/${repos[0]}/actions/runs?event=push&per_page=1` });
@@ -40,12 +40,12 @@ export const itemEvents = (items) => items.map((item) => {
 });
 
 /**
- * Commits of the default branch.
+ * Commits of the default branch. Merge commits are left out, as in data.json.
  * @param {object[]} commits - Commits of the API.
  * @param {string} repo - "owner/name".
  * @returns {object[]} Events of kind "commit", with their `sha`.
  */
-export const commitEvents = (commits, repo) => commits.map(({ sha, commit, author }) => ({
+export const commitEvents = (commits, repo) => commits.filter((c) => !(c.parents?.length > 1)).map(({ sha, commit, author }) => ({
   id: sha, kind: 'commit', repo, sha, title: commit.message.split('\n')[0], login: author?.login || commit.author?.name, avatar: author?.avatar_url, time: commit.committer.date,
 }));
 
@@ -63,17 +63,19 @@ export function runState({ workflow_runs: runs = [] }) {
 }
 
 /**
- * Adds events to the feed.
+ * Adds events to the feed. An item with new activity moves up instead of taking another row.
  * @param {object[]} feed - Events shown, newest first.
  * @param {object[]} found - Events just read.
+ * @param {Set<string>} seen - Ids of every event met until now, also those too old for the feed; the new ones are added.
  * @param {number} [max=30] - Longest feed.
- * @returns {{feed: object[], fresh: object[]}} The new feed, and the events that were not in it, both newest first.
+ * @returns {{feed: object[], fresh: object[]}} The new feed, and the events never met before, both newest first.
  */
-export function mergeFeed(feed, found, max = 30) {
-  const known = new Set(feed.map((e) => e.id));
+export function mergeFeed(feed, found, seen, max = 30) {
   const newest = (a, b) => Date.parse(b.time) - Date.parse(a.time);
-  const fresh = found.filter((e) => !known.has(e.id)).sort(newest);
-  return { feed: [...fresh, ...feed].sort(newest).slice(0, max), fresh };
+  const fresh = found.filter((e) => !seen.has(e.id)).sort(newest);
+  for (const { id } of fresh) seen.add(id);
+  const rows = new Map([...feed, ...found].map((e) => [e.id, e]));
+  return { feed: [...rows.values()].sort(newest).slice(0, max), fresh };
 }
 
 /**

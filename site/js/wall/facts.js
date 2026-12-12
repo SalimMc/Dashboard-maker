@@ -63,14 +63,16 @@ export function dayFacts(data, today) {
 }
 
 /**
- * Planets of the galaxy: the projects, or the folders of the only one.
+ * Planets of the galaxy: the projects, the folders of the only one, or the languages of a profile.
  * @param {object} data - data.json content.
- * @returns {{name: string, size: number, n: number, word: 'commit'|'line'}[]} Biggest first; `size` from 0 to 1.
+ * @returns {{name: string, size: number, n: number, word: 'commit'|'line'|'byte'}[]} Biggest first; `size` from 0 to 1.
  */
 export function planets(data) {
   const projects = dataOf(data, 'projects')?.repos || dataOf(data, 'work')?.repos;
+  const folders = dataOf(data, 'code')?.folders;
   const bodies = projects?.length > 1 ? projects.map((r) => ({ name: r.repo, n: r.commits || 0, word: 'commit' }))
-    : (dataOf(data, 'code')?.folders || []).map((f) => ({ name: f.folder, n: f.lines, word: 'line' }));
+    : folders ? folders.map((f) => ({ name: f.folder, n: f.lines, word: 'line' }))
+      : (dataOf(data, 'languages')?.byBytes || []).map((l) => ({ name: l.language, n: l.bytes, word: 'byte' }));
   const shown = bodies.filter((b) => b.n).sort((a, b) => b.n - a.n).slice(0, MAX_PLANETS);
   return shown.map((b) => ({ ...b, size: Math.sqrt(b.n / shown[0].n) }));
 }

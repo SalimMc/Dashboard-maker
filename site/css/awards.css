@@ -48,10 +48,10 @@
 .tally strong { font-size: 24px; } .tally .small { grid-column: 1 / -1; }
 .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 14px; }
 .badge { display: flex; gap: 14px; }
-.record { position: relative; cursor: pointer; }
-.record > button { position: absolute; inset: 0; opacity: 0; } /* for the keyboard: the click is on the whole card */
-.record > div { position: relative; }
-.record:has(button:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.badge-record { position: relative; cursor: pointer; }
+.badge-record > button { position: absolute; inset: 0; opacity: 0; } /* for the keyboard: the click is on the whole card */
+.badge-record > div { position: relative; }
+.badge-record:has(button:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* The ranking of a record, in a window: the first five places fit in any screen. */
 .ranking-head { display: flex; align-items: center; gap: 20px; padding-inline-end: 34px; }
 .ranking-head .badge-icon { font-size: clamp(50px, 12vw, 74px); }

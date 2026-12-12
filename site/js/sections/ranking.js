@@ -53,5 +53,5 @@ export function openRanking({ id, ranking }, page, from) {
   const rows = ranking.map((row, i) => `<li class="metal-${Math.max(0, 4 - place[i])}"><b class="place">${place[i]}</b><span class="grow">${who(row, page)}</span><b>${esc(valueOf(id, row))}</b></li>`);
   const dialog = openDialog(`<header class="ranking-head"><span class="badge-icon" aria-hidden="true">${icon}</span><div><h2>${esc(t(name))}</h2><p class="muted">${esc(t(rule))}</p></div></header>
     <ol class="ranking">${rows.join('')}</ol>`, from, t(name));
-  burst($('.badge-icon', dialog), [icon], 10);
+  Promise.allSettled(dialog.getAnimations().map((a) => a.finished)).then(() => dialog.open && burst($('.badge-icon', dialog), [icon], 10)); // while it grows, the window is the frame of what it holds
 }

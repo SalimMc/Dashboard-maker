@@ -4,7 +4,7 @@
  */
 
 import { dayClock, skyline } from '../core/figures.js';
-import { ago, baseName, esc, fmtNum } from '../core/format.js';
+import { ago, baseName, esc, fmtBytes, fmtNum } from '../core/format.js';
 import { thisPeriod } from '../core/dates.js';
 import { count, t } from '../core/i18n.js';
 import { itemLink } from '../core/links.js';
@@ -47,11 +47,12 @@ function reviews({ waiting }, page) {
   return scene(t('To review'), `<div class="wall-reviews"><b class="wall-big">${counter(waiting.length)}</b><ul class="list">${waiting.slice(0, 5).map((c, i) => `<li style="--i:${i}">${avatar(c.login, page.people)}${itemLink(page, c)}${repoTag(c.repo)}<span class="muted">${esc(ago(c.updated))}</span></li>`).join('')}</ul></div>`);
 }
 
-/** The projects, or the folders of the only one, turning around the name of the dashboard. */
+/** The projects, the folders or the languages, turning around the name of the dashboard. */
 function galaxy({ planets }, page) {
   if (planets.length < 3) return '';
+  const amount = { commit: (n) => count(n, 'commit'), line: (n) => count(n, 'line'), byte: fmtBytes };
   const orbit = ({ name, n, word, size }, i) => `<div class="orbit" style="--r:${36 + (i * 62) / Math.max(1, planets.length - 1)}%;--lap:${38 + i * 17}s;--from:${(i * 137.5) % 360}deg;--size:${(1.6 + size * 3.6).toFixed(2)}em;--tone:var(--cat-${(i % 8) + 1})">
-    <span class="planet" title="${esc(word === 'commit' ? count(n, 'commit') : count(n, 'line'))}"><i></i><bdi>${esc(baseName(name))}</bdi></span></div>`;
+    <span class="planet" title="${esc(amount[word](n))}"><i></i><bdi>${esc(baseName(name))}</bdi></span></div>`;
   return scene(t('Your galaxy'), `<div class="galaxy"><div class="sun"><bdi>${esc(page.title)}</bdi></div>${planets.map(orbit).join('')}</div>`);
 }
 

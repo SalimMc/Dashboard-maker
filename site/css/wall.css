@@ -58,7 +58,7 @@
 @keyframes slide-in { from { opacity: 0; transform: translateX(40px); } }
 [dir=rtl] .wall-reviews .list li, [dir=rtl] .wall-files li { animation-name: slide-in-rtl; }
 @keyframes slide-in-rtl { from { opacity: 0; transform: translateX(-40px); } }
-.wall-empty { display: grid; flex: 1; place-content: center; justify-items: center; font-size: 1.5em; }
+.wall-empty { display: grid; flex: 1; place-content: center; justify-items: center; font-size: 1.5em; text-align: center; }
 .wall-icon { display: block; font-size: clamp(60px, 9vw, 180px); line-height: 1.1; animation: float 4s ease-in-out infinite; }
 @keyframes float { 50% { transform: translateY(-10px) rotate(4deg); } }
 
@@ -117,10 +117,10 @@
 @media (max-width: 900px), (orientation: portrait) {
   .wall { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr); font-size: clamp(13px, 1.9vw, 20px); }
   .wall-time { font-size: clamp(50px, 12vw, 130px); } .wall-ring { width: min(24vh, 36vw); }
-  .wall-day, .wall-record { flex-wrap: wrap; gap: 20px 40px; }
+  .wall-day, .wall-record { flex-wrap: wrap; gap: 20px 40px; } .race li { font-size: 1.1em; } .race-lane, .race-face { height: 2em; } .race-face { width: 2em; } .race b { font-size: 1.15em; }
 }
 @media (max-width: 620px) {
   .wall { height: auto; min-height: 100dvh; grid-template-rows: auto; overflow: visible; } .wall-scene > .card { min-height: 480px; padding: 20px; }
   .wall-feed ol { max-height: 420px; } .wall-reviews { grid-template-columns: minmax(0, 1fr); align-content: start; } .race li { grid-template-columns: 6em minmax(0, 1fr) 2.6em; font-size: 1em; }
-  .galaxy { flex: none; width: 100%; font-size: 10px; } .wall-mood { font-size: 1.5em; } .wall-files .pill { display: none; }
+  .galaxy { flex: none; width: 100%; font-size: 10px; } .wall-mood { font-size: 1.5em; } :is(.wall-files, .wall-reviews) .pill { display: none; }
 }

@@ -78,8 +78,6 @@ function renderSection(el, section, page) {
  * @returns {void}
  */
 function show(data, page, opening) {
-  closeWall();
-  closeWall = () => {};
   if (location.hash === `#${WALL}`) {
     closeWall = openWall($('#main'), data, page);
     return;
@@ -137,6 +135,8 @@ const readData = () => fetch('data.json', { cache: 'no-store' }).then((r) => (r.
  * @returns {void}
  */
 function draw(data, opening = false) {
+  closeWall();
+  closeWall = () => {};
   setDateStyle({ ...data.settings, ...readPreferences() });
   translatePage();
   const title = data.settings.title || defaultTitle(data.target, data.settings);

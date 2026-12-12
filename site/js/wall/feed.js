@@ -63,6 +63,7 @@ function row(event, page, fresh) {
  */
 export function followGitHub(wall, { repos, facts, page, since, signal }) {
   let feed = facts.commits.map((c) => ({ id: c.sha, kind: 'commit', repo: c.repo, sha: c.sha, title: c.subject, login: c.login || page.target.login, time: new Date(c.time * 1000).toISOString() }));
+  const seen = new Set(feed.map((e) => e.id));
   const started = Date.now();
   const until = { items: 0, core: 0 }; // when GitHub refuses, per limit
   let checks = null;
@@ -81,7 +82,7 @@ export function followGitHub(wall, { repos, facts, page, since, signal }) {
     newsTimer = setTimeout(() => news.replaceChildren(), NEWS_MS);
   };
   const receive = (events) => {
-    const merged = mergeFeed(feed, events.filter((e) => e.time));
+    const merged = mergeFeed(feed, events.filter((e) => e.time), seen);
     feed = merged.feed;
     const isNew = (e) => Date.parse(e.time) > started - MINUTE; // what happened before the page opened is not news
     const today = new Date().toISOString().slice(0, 10);

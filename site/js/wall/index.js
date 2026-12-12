@@ -48,7 +48,10 @@ function runShow(wall, facts, page) {
   let paused = false;
   const show = (index) => {
     clearTimeout(timer);
-    if (!names.length) return;
+    if (!names.length) { // a profile without activity: the rest of the page still lives
+      $('.wall-scene', wall).innerHTML = `<div class="card"><div class="wall-empty"><span class="wall-icon">🌱</span><p>${esc(t('Nothing yet.'))}</p></div></div>`;
+      return;
+    }
     if (index >= names.length) turn++;
     at = (index + names.length) % names.length;
     const el = $('.wall-scene', wall);
@@ -82,6 +85,12 @@ function stayAwake(signal) {
 }
 
 /**
+ * Day of the numbers, which are counted in UTC.
+ * @returns {string} YYYY-MM-DD.
+ */
+const utcDay = () => new Date().toISOString().slice(0, 10);
+
+/**
  * Opens the page.
  * @param {HTMLElement} el - Element to fill.
  * @param {object} data - data.json content.
@@ -94,7 +103,8 @@ export function openWall(el, data, page) {
   el.innerHTML = frame();
   document.body.classList.add('wall-on');
   const wall = $('.wall', el);
-  const facts = wallFacts(data, new Date().toISOString().slice(0, 10));
+  let day = utcDay();
+  const facts = wallFacts(data, day);
   const show = runShow(wall, facts, page);
   const drawFocus = wireFocus(wall);
 
@@ -105,12 +115,14 @@ export function openWall(el, data, page) {
     wall.classList.toggle('paused', on);
     show.pause(on);
   };
-  const toggleFull = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
+  const leaveFull = () => document.fullscreenElement && document.exitFullscreen();
+  const toggleFull = () => leaveFull() || document.documentElement.requestFullscreen?.();
   pause.addEventListener('click', togglePause);
   $('[data-do=full]', wall).addEventListener('click', toggleFull);
+  $('.wall-controls a', wall).addEventListener('click', leaveFull);
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || (e.key === ' ' && e.target.matches('button, a'))) return; // space presses the button in focus
-    const act = { ArrowRight: () => show.move(1), ArrowLeft: () => show.move(-1), ' ': togglePause, f: toggleFull }[e.key];
+    const act = { ArrowRight: () => show.move(1), ArrowLeft: () => show.move(-1), ' ': togglePause, f: toggleFull }[e.key.length > 1 ? e.key : e.key.toLowerCase()];
     if (act) e.preventDefault();
     act?.();
   }, { signal });
@@ -130,6 +142,10 @@ export function openWall(el, data, page) {
     if ($('.wall-time', wall).textContent !== time) {
       $('.wall-time', wall).innerHTML = [...time].map((c) => `<span>${esc(c)}</span>`).join('');
       $('.wall-date', wall).textContent = fmtLongDay(now);
+    }
+    if (day !== utcDay()) { // left open overnight: the count starts again
+      day = utcDay();
+      Object.assign(facts, wallFacts(data, day));
     }
     drawFocus();
   };

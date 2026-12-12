@@ -11,6 +11,11 @@ const KEY = 'dashboard-focus';
 const MINUTE = 60000;
 /** Length of each phase. */
 const PHASES = { work: 25 * MINUTE, rest: 5 * MINUTE };
+/** A timer older than this was forgotten: it does not go on the next morning. */
+const LONGEST = 8 * 60 * MINUTE;
+
+/** When the timer was started (ms), or null. */
+const startOf = () => Number(localStorage.getItem(KEY)) || null;
 
 /**
  * Where a timer is.
@@ -20,7 +25,7 @@ const PHASES = { work: 25 * MINUTE, rest: 5 * MINUTE };
  *   spent (0 to 1), and how many phases of work are finished.
  */
 export function focusAt(start, now) {
-  if (!start || start > now) return { phase: 'idle', left: PHASES.work, part: 0, round: 0 };
+  if (!start || start > now || now - start > LONGEST) return { phase: 'idle', left: PHASES.work, part: 0, round: 0 };
   const cycle = PHASES.work + PHASES.rest;
   const spent = (now - start) % cycle;
   const working = spent < PHASES.work;
@@ -51,7 +56,7 @@ export function wireFocus(el) {
   const button = $('.focus', el);
   let last = null;
   const draw = () => {
-    const { phase, left, part, round } = focusAt(Number(localStorage.getItem(KEY)) || null, Date.now());
+    const { phase, left, part, round } = focusAt(startOf(), Date.now());
     const texts = { idle: [t('Focus'), t('25 minutes, then a break')], work: [t('Focus'), t('Click to stop')], rest: [t('Break'), t('Stretch, drink, look far away')] };
     button.dataset.phase = phase;
     button.style.setProperty('--part', `${(part * 100).toFixed(2)}%`);
@@ -62,8 +67,8 @@ export function wireFocus(el) {
     last = phase;
   };
   button.addEventListener('click', () => {
-    if (localStorage.getItem(KEY)) localStorage.removeItem(KEY);
-    else localStorage.setItem(KEY, String(Date.now()));
+    if (focusAt(startOf(), Date.now()).phase === 'idle') localStorage.setItem(KEY, String(Date.now()));
+    else localStorage.removeItem(KEY);
     draw();
   });
   draw();

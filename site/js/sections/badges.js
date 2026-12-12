@@ -46,7 +46,7 @@ function podium(tally, page) {
 function record(badge, page) {
   const [icon, name, rule] = LIVE[badge.id];
   const holders = holdersOf(badge);
-  return `<article class="card badge record" data-record="${esc(badge.id)}"><button type="button" aria-haspopup="dialog" aria-label="${esc(`${t(name)}: ${t('Ranking')}`)}"></button>
+  return `<article class="card badge badge-record" data-record="${esc(badge.id)}"><button type="button" aria-haspopup="dialog" aria-label="${esc(`${t(name)}: ${t('Ranking')}`)}"></button>
     <span class="badge-icon" aria-hidden="true">${icon}</span><div><h3>${esc(t(name))}</h3><p class="muted small">${esc(t(rule))}</p>
     ${holders.slice(0, 3).map((row) => who(row, page)).join('')}${holders.length > 3 ? pill(`+${holders.length - 3}`) : ''}${pill(valueOf(badge.id, holders[0]), 'info')}${holders.length > 1 ? pill(t('tie'), 'warn') : ''}</div></article>`;
 }
@@ -83,7 +83,7 @@ export function render(el, data, page) {
   el.innerHTML = `${card(t('Badges per person'), podium(data.tally, page), count(data.live.length + data.fixed.length, 'badge'))}
     ${part(t('Moments'), t('nobody can take them away'), data.fixed, grid(data.fixed, moment))}
     ${part(t('Records'), t('anybody can still take them: click on one to see the ranking'), known, families)}`;
-  for (const item of $$('.record', el)) {
+  for (const item of $$('.badge-record', el)) {
     item.addEventListener('click', ({ target }) => {
       if (!target.closest('a')) openRanking(known.find((b) => b.id === item.dataset.record), page, item);
     });

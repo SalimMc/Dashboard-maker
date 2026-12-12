@@ -5,7 +5,7 @@
 
 import { choice, settingOptions } from '../core/choices.js';
 import { fmtDateTime } from '../core/dates.js';
-import { ago, esc } from '../core/format.js';
+import { $, ago, esc } from '../core/format.js';
 import { count, language, LANGUAGES, t } from '../core/i18n.js';
 import { labelOf } from '../core/identity.js';
 import { flag } from '../core/language-menu.js';
@@ -56,12 +56,16 @@ function settingsHtml(data) {
 export function renderSettings(el, data, { setLanguage, redraw }) {
   el.innerHTML = settingsHtml(data);
   el.addEventListener('change', ({ target }) => {
+    const apply = () => {
+      redraw();
+      $(`#section [name="${target.name}"][value="${target.value}"]`)?.focus({ preventScroll: true }); // the arrow keys go on from here
+    };
     if (target.name === 'language') setLanguage(target.value);
-    else if (target.name === 'mode') setTheme({ mode: target.value }, target.closest('label'), redraw);
-    else if (target.name === 'palette') setTheme({ palette: target.value === DEFAULT_THEME ? null : target.value }, target.closest('label'), redraw);
+    else if (target.name === 'mode') setTheme({ mode: target.value }, target.closest('label'), apply);
+    else if (target.name === 'palette') setTheme({ palette: target.value === DEFAULT_THEME ? null : target.value }, target.closest('label'), apply);
     else {
       savePreference(target.name, target.value);
-      redraw();
+      apply();
     }
   });
 }
