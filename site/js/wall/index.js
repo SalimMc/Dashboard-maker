@@ -152,7 +152,7 @@ export function openWall(el, data, page) {
   tick();
   const seconds = setInterval(tick, 1000);
   stayAwake(signal);
-  followGitHub(wall, { repos: wallRepos(data), facts, page, since: data.generatedAt, signal });
+  followGitHub(wall, { repos: wallRepos(data), facts, page, since: data.generatedAt, signal, onCount: () => $('[data-scene=today]', wall) && show.move(0) });
 
   return () => {
     end.abort();

@@ -57,11 +57,11 @@ function row(event, page, fresh) {
 /**
  * Follows the repositories until the page closes.
  * @param {HTMLElement} wall - Page.
- * @param {{repos: string[], facts: object, page: object, since: string, signal: AbortSignal}} options - Repositories followed,
- *   facts whose count of today goes up with each new commit, page context, date of data.json, and what ends it.
+ * @param {{repos: string[], facts: object, page: object, since: string, signal: AbortSignal, onCount: () => void}} options - Repositories followed,
+ *   facts whose count of today goes up with each new commit, page context, date of data.json, what ends it, and what to do when that count goes up.
  * @returns {void}
  */
-export function followGitHub(wall, { repos, facts, page, since, signal }) {
+export function followGitHub(wall, { repos, facts, page, since, signal, onCount }) {
   let feed = facts.commits.map((c) => ({ id: c.sha, kind: 'commit', repo: c.repo, sha: c.sha, title: c.subject, login: c.login || page.target.login, time: new Date(c.time * 1000).toISOString() }));
   const seen = new Set(feed.map((e) => e.id));
   const started = Date.now();
@@ -87,7 +87,11 @@ export function followGitHub(wall, { repos, facts, page, since, signal }) {
     const isNew = (e) => Date.parse(e.time) > started - MINUTE; // what happened before the page opened is not news
     const today = new Date().toISOString().slice(0, 10);
     const mine = (e) => page.target.kind !== 'user' || e.login === page.target.login;
-    if (facts.today?.word === 'commit') facts.today.n += merged.fresh.filter((e) => e.kind === 'commit' && e.time > since && e.time.startsWith(today) && mine(e)).length;
+    const more = merged.fresh.filter((e) => e.kind === 'commit' && e.time > since && e.time.startsWith(today) && mine(e)).length;
+    if (more && facts.today?.word === 'commit') {
+      facts.today.n += more;
+      onCount();
+    }
     draw(merged.fresh.filter(isNew));
     const news = merged.fresh.find((e) => isNew(e) && e.kind !== 'updated');
     if (news) announce(news);
