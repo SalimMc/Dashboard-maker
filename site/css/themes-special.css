@@ -44,8 +44,9 @@
 @keyframes turn { to { transform: rotate(1turn); } }
 
 /* Pixel: a console of the eighties. Borders are drawn with shadows, which leaves the corners out, and moves go by steps. */
-[data-palette="pixel"] { --font: "Jersey 10", Inter, system-ui, sans-serif; --radius: 0px; --edge-px: 0 -3px 0 var(--border), 0 3px 0 var(--border), -3px 0 0 var(--border), 3px 0 0 var(--border); }
-:root[data-palette="pixel"] { font-size-adjust: .58; font-synthesis: none; } /* this font is small, and has no bold: a simulated one would blur its pixels */
+[data-palette="pixel"] { --font: "Jersey 10", Handjet, Inter, system-ui, sans-serif; --radius: 0px; --edge-px: 0 -3px 0 var(--border), 0 3px 0 var(--border), -3px 0 0 var(--border), 3px 0 0 var(--border); }
+:root[data-palette="pixel"] { font-size-adjust: .58; font-synthesis: none; } /* this font is small, and has no bold: a simulated one would blur its pixels. Handjet draws the letters it lacks: Arabic, Greek */
+:root[data-palette="pixel"][dir="rtl"] { font-size-adjust: .64; }
 :root[data-palette="pixel"]:not([dir="rtl"]) body * { letter-spacing: .02em; }
 :root[data-palette="pixel"] body { background: conic-gradient(color-mix(in srgb, var(--border) 12%, transparent) 25%, transparent 0 50%, color-mix(in srgb, var(--border) 12%, transparent) 0 75%, transparent 0) 0 0 / 12px 12px, var(--bg); }
 :root[data-palette="pixel"] :is(.card, .kpi, .hero, .tabs, .btn, .icon-btn, .pick-pill, .menu > summary, .menu-list, .focus, .theme-tile) { border-color: transparent; border-radius: 0; box-shadow: var(--edge-px); }
