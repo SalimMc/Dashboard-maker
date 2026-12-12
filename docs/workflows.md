@@ -30,13 +30,16 @@ jobs:
 | `engine-repository` | `SalimMc/Dashboard-maker` | Engine repository; change it only to run a fork of the engine. |
 | `config-path` | `dashboard.config.json` | Config file in the caller's repository. |
 
-Jobs:
+Jobs, each with only the permissions it needs:
 
-1. **build**: check out the caller's repository into `host/` and the engine into `engine/` (both without
-   persisted credentials), set up Node 24, load the history ([below](#history)), run
-   `node engine/scripts/build.js --out public --history history/history.json`, save the history, upload
-   `public/` as the Pages artifact.
-2. **deploy**: `actions/deploy-pages` into the `github-pages` environment.
+| Job | Permissions | Does |
+|---|---|---|
+| **build** | `contents: read` | check out the caller's repository into `host/` and the engine into `engine/` (both without persisted credentials), set up Node 24, read the history ([below](#history)), run `node engine/scripts/build.js --out public --history history/history.json`, upload `public/` as the Pages artifact and `history.json` as the `dashboard-history` artifact (kept one day) |
+| **save-history** | `contents: write` | only when the build produced `history.json`: commit it to the `data` branch and push. A few shell lines, no engine code |
+| **deploy** | `pages: write`, `id-token: write` | `actions/configure-pages` then `actions/deploy-pages` into the `github-pages` environment |
+
+All engine code runs in **build**, whose token cannot write anything, even to the dashboard repository. The
+only job able to write runs no code from the engine or from the analyzed repository.
 
 Why `engine-ref` exists: a called workflow cannot know which ref it was called with, so it cannot check out
 "its own" code by itself. The default is set to the major tag the file is published under (see
@@ -46,11 +49,12 @@ Why `engine-ref` exists: a called workflow cannot know which ref it was called w
 
 | Permission | Why |
 |---|---|
-| `contents: write` | check out the caller's repository; push `history.json` to its `data` branch (with `contents: read`, everything works except the history) |
+| `contents: write` | check out the caller's repository (build, read-only); push `history.json` to its `data` branch (save-history only). With `contents: read`, everything works except the history |
 | `pages: write` | deploy to Pages |
 | `id-token: write` | required by `actions/deploy-pages` to prove the deployment's origin |
 
-The analyzed repository needs no permission at all: it is public and only read.
+The caller grants the union of what its jobs need; each job of `build.yml` then narrows it down. The analyzed
+repository needs no permission at all: it is public and only read.
 
 ### History
 
@@ -58,12 +62,13 @@ The Trends section saves one snapshot per day (stars, open issues, lines of code
 `history.json` on a `data` branch **of the dashboard repository**, created by the first build. Nothing is
 written to the engine, to the starter or to the analyzed repository.
 
-- *Load*: `git fetch --depth 1 origin data` into `history/`, or an empty orphan `data` branch on the first build.
+- *Read* (build job): `history.json` of the `data` branch through the contents API; none on the first build.
 - *Build*: `--history history/history.json` reads the previous snapshots and writes them back with today's
   (the last build of a day replaces the earlier one). A file written for another target is ignored.
-- *Save*: commit as `github-actions[bot]` and push to `data`, only when the file changed. The push is never
-  forced; when it fails (missing `contents: write`, or a concurrent push) the build still deploys and shows a
-  warning, and the next build tries again.
+- *Save* (save-history job): fetch `data` (or start an orphan branch), replace `history.json`, commit as
+  `github-actions[bot]` and push, only when the file changed. The push is never forced; when it fails (missing
+  `contents: write`, or a concurrent push) the dashboard is deployed anyway, a warning explains it, and the next
+  build tries again.
 
 The token is passed per command with `http.extraheader`, never stored in `.git/config`. Pushes made with
 the automatic token start no workflow, so saving the history cannot loop. Without the Trends section, no
