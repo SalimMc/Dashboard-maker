@@ -39,6 +39,7 @@ export default {
   'Commits in your repositories this week': 'Commits esta semana en tus repositorios',
   'Commits in your repositories this month': 'Commits este mes en tus repositorios',
   'Printed, this code would be…': 'Impreso, este código sería…',
+  'News from your buddies': 'Novedades de tus amigos',
   'Waiting for your review': 'Esperan tu revisión',
   'Nobody is waiting for your review. Enjoy it.': 'Nadie espera tu revisión. Disfrútalo.',
   'Your review is requested': 'Piden tu revisión',

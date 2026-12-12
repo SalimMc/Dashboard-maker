@@ -164,7 +164,7 @@ export function buildConfig({ target, projectType = null, sections, repoSections
   if (sections) config.sections = [...sections];
   if (repoSections && Object.keys(repoSections).length) config.repoSections = repoSections;
   if (profileSections) config.profileSections = [...profileSections];
-  const kept = Object.fromEntries(Object.entries(settings).filter(([k, v]) => v != null && v !== '' && v !== DEFAULT_SETTINGS[k]));
+  const kept = Object.fromEntries(Object.entries(settings).filter(([k, v]) => v != null && v.length !== 0 && v !== DEFAULT_SETTINGS[k]));
   if (Object.keys(kept).length) config.settings = kept;
   const changed = Object.fromEntries(Object.entries(limits).filter(([k, v]) => v !== DEFAULT_LIMITS[k]));
   if (Object.keys(changed).length) config.limits = changed;

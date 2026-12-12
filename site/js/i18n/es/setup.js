@@ -112,4 +112,9 @@ export default {
   'Books, reports, slides and notes: size, parts, citations, links and what is left to do.': 'Libros, informes, diapositivas y apuntes: tamaño, partes, citas, enlaces y lo que queda por hacer.',
   'Challenges and assignments solved, in which language and at what pace.': 'Retos y tareas resueltos, en qué lenguaje y a qué ritmo.',
   'Pictures, audio, scores, 3D models, fonts and data tables of the repository.': 'Imágenes, audio, partituras, modelos 3D, fuentes y tablas de datos del repositorio.',
+  'Buddies': 'Amigos',
+  'Their new commits, pull requests and issues show up on your second screen. One GitHub profile per line, {max} at most. The list is public, like the rest of the configuration.': 'Sus nuevos commits, pull requests e issues aparecen en tu segunda pantalla. Un perfil de GitHub por línea, {max} como máximo. La lista es pública, como el resto de la configuración.',
+  'Not a GitHub profile: {links}': 'No es un perfil de GitHub: {links}',
+  'Up to {max} buddies: the next ones are left out.': '{max} amigos como máximo: los siguientes se dejan fuera.',
+  'Not found on GitHub': 'No encontrado en GitHub',
 };

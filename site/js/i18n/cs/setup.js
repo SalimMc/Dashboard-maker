@@ -112,4 +112,9 @@ export default {
   'Books, reports, slides and notes: size, parts, citations, links and what is left to do.': 'Knihy, zprávy, prezentace a poznámky: velikost, části, citace, odkazy a co zbývá udělat.',
   'Challenges and assignments solved, in which language and at what pace.': 'Vyřešené úlohy a úkoly, v jakém jazyce a jakým tempem.',
   'Pictures, audio, scores, 3D models, fonts and data tables of the repository.': 'Obrázky, zvuk, partitury, 3D modely, písma a datové tabulky repozitáře.',
+  'Buddies': 'Parťáci',
+  'Their new commits, pull requests and issues show up on your second screen. One GitHub profile per line, {max} at most. The list is public, like the rest of the configuration.': 'Jejich nové commity, pull requesty a issues se ukážou na tvé druhé obrazovce. Jeden GitHub profil na řádek, nejvýše {max}. Seznam je veřejný, stejně jako zbytek konfigurace.',
+  'Not a GitHub profile: {links}': 'Není profil na GitHubu: {links}',
+  'Up to {max} buddies: the next ones are left out.': 'Nejvýše {max} parťáků: další se vynechají.',
+  'Not found on GitHub': 'Na GitHubu nenalezeno',
 };

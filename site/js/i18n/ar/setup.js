@@ -112,4 +112,9 @@ export default {
   'Books, reports, slides and notes: size, parts, citations, links and what is left to do.': 'كتب وتقارير وعروض وملاحظات: الحجم والأجزاء والاقتباسات والروابط وما بقي.',
   'Challenges and assignments solved, in which language and at what pace.': 'التحديات والواجبات المحلولة، وبأي لغة وبأي وتيرة.',
   'Pictures, audio, scores, 3D models, fonts and data tables of the repository.': 'صور وأصوات ونوتات ونماذج ثلاثية الأبعاد وخطوط وجداول بيانات المستودع.',
+  'Buddies': 'الأصدقاء',
+  'Their new commits, pull requests and issues show up on your second screen. One GitHub profile per line, {max} at most. The list is public, like the rest of the configuration.': 'تظهر إيداعاتهم وطلبات السحب والمشكلات الجديدة على شاشتك الثانية. ملف GitHub واحد في كل سطر، {max} كحد أقصى. القائمة عامة مثل بقية الإعدادات.',
+  'Not a GitHub profile: {links}': 'ليس ملفًا شخصيًا على GitHub: {links}',
+  'Up to {max} buddies: the next ones are left out.': '{max} أصدقاء كحد أقصى: يُترك الباقون.',
+  'Not found on GitHub': 'غير موجود على GitHub',
 };

@@ -5,41 +5,17 @@
 
 import { $, ago, baseName, esc } from '../core/format.js';
 import { later, t } from '../core/i18n.js';
-import { commitUrl, itemUrl } from '../core/links.js';
 import { burst } from '../core/motion.js';
 import { nameOf, person } from '../core/ui.js';
+import { buddyEvents, buddyReads } from './buddies.js';
+import { eventLink, KINDS, peopleOf, textOf } from './event-view.js';
 import { commitEvents, itemEvents, itemKey, mergeFeed, mergeOpen, nextReads, openItems, readGitHub, runState } from './github.js';
 
 const MINUTE = 60000;
 const NEWS_MS = 7000;
-/** Per kind of event: mark, text (for an issue, then for a pull request when it differs), and what is thrown around its announcement. */
-const KINDS = {
-  merged: ['🚀', [later('Pull request merged')], ['🎉', '✨', '🚀']],
-  closed: ['✅', [later('Issue closed'), later('Pull request closed')], ['✅', '✨']],
-  opened: ['💡', [later('New issue'), later('New pull request')], ['💡']],
-  updated: ['💬', [later('New activity')]],
-  commit: ['🔨', [later('New commit')]],
-  review: ['👀', [later('Your review is requested')], ['👀', '✨']],
-};
+/** Events of the buddies kept, before those of a same repository are put together. */
+const MAX_NEWS = 200;
 const CHECKS = { ok: later('Checks passed'), bad: later('Checks failed'), pending: later('Checks running') };
-
-/**
- * Person of an event: known by the dashboard, or with the picture GitHub gave.
- * @param {object} event - Event.
- * @param {object} page - Page context.
- * @returns {Record<string, object>} People, for the helpers of ui.js.
- */
-const peopleOf = ({ login, avatar }, page) => (page.people[login] ? page.people : { [login]: { name: login, avatar } });
-
-/**
- * What an event is.
- * @param {object} event - Event.
- * @returns {string} Plain text.
- */
-const textOf = ({ kind, pull }) => {
-  const [issue, pullRequest = issue] = KINDS[kind][1];
-  return t(pull ? pullRequest : issue);
-};
 
 /**
  * Row of the feed.
@@ -50,8 +26,7 @@ const textOf = ({ kind, pull }) => {
  */
 export function eventRow(event, page, fresh) {
   const [mark] = KINDS[event.kind];
-  const href = event.kind === 'commit' ? commitUrl(page, event) : itemUrl(page, event);
-  return `<li${fresh?.has(event.id) ? ' class="fresh"' : ''}><span class="feed-mark" title="${esc(textOf(event))}">${mark}</span><div><a class="item" dir="auto" href="${esc(href)}" target="_blank" rel="noopener">${esc(event.title)}</a>
+  return `<li${fresh?.has(event.id) ? ' class="fresh"' : ''}><span class="feed-mark" title="${esc(textOf(event))}">${mark}</span><div>${eventLink(event, page)}
     <span class="muted small"><bdi>${esc(nameOf(event.login, peopleOf(event, page)))}</bdi>${event.repo ? ` · <bdi>${esc(baseName(event.repo))}</bdi>` : ''} · ${esc(ago(event.time))}</span></div></li>`;
 }
 
@@ -111,6 +86,12 @@ export function followGitHub(wall, { repos, facts, page, since, signal, onChange
     facts.me.issues = items;
     if (changed) onChange(['issues']);
   };
+  const met = new Set(); // news of the buddies
+  const showBuddies = (kind) => ({ items }) => {
+    const { feed: news, fresh } = mergeFeed(facts.buddies.news, buddyEvents(kind, items, facts.buddies.logins), met, MAX_NEWS);
+    facts.buddies.news = news;
+    if (fresh.length) onChange(['buddies']);
+  };
   const showChecks = (run) => {
     const link = $('.wall-ci', wall);
     if (!run) return;
@@ -122,12 +103,14 @@ export function followGitHub(wall, { repos, facts, page, since, signal, onChange
   const use = {
     items: (data) => receive(itemEvents(data.items)), commits: (data) => receive(commitEvents(data.items)), runs: (data) => showChecks(runState(data)),
     reviews: (data) => showReviews(openItems(data.items)), issues: (data) => showIssues(openItems(data.items)),
+    buddyItems: showBuddies('buddyItems'), buddyCommits: showBuddies('buddyCommits'),
   };
 
   let minute = 0;
   const read = async () => {
     if (document.hidden) return;
-    const reads = nextReads(minute++, repos, since.slice(0, 10), facts.me?.login);
+    const reads = [...nextReads(minute, repos, since.slice(0, 10), facts.me?.login), ...buddyReads(minute, facts.buddies?.logins || [])];
+    minute++;
     for (const { kind, limit, path } of reads) {
       if (Date.now() < until[limit]) continue;
       const answer = await readGitHub(path);

@@ -39,6 +39,7 @@ export default {
   'Commits in your repositories this week': 'الإيداعات هذا الأسبوع في مستودعاتك',
   'Commits in your repositories this month': 'الإيداعات هذا الشهر في مستودعاتك',
   'Printed, this code would be…': 'لو طُبع هذا الكود لكان…',
+  'News from your buddies': 'جديد أصدقائك',
   'Waiting for your review': 'بانتظار مراجعتك',
   'Nobody is waiting for your review. Enjoy it.': 'لا أحد ينتظر مراجعتك. استمتع.',
   'Your review is requested': 'مطلوب مراجعتك',

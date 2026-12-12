@@ -127,6 +127,7 @@ export function wallFacts(data, today) {
   const ofMine = (h) => !me || h.owners?.some((o) => o.login === me.login && o.share >= MY_SHARE);
   return {
     me,
+    buddies: me && data.settings?.buddies?.length ? { logins: data.settings.buddies, news: [] } : null, // read live (buddies.js)
     today: dayFacts(data, today),
     race: activity?.periods?.at(-1)?.people.slice(0, 6) || [],
     hours: heatmap && [...Array(24).keys()].map((h) => heatmap.reduce((n, day) => n + day[h], 0)),

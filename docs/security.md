@@ -22,13 +22,13 @@
 | **Token leakage** | `actions/checkout` runs with `persist-credentials: false`; the token is passed in the environment, never on a command line; the analyzed clone uses an anonymous HTTPS URL. |
 | **Engine supply chain** (dashboards run engine code with their token) | Dashboards pin a tag (`@v1`) of a public repository. Engine code runs only in the build job, whose token is read-only: a faulty or malicious engine version cannot write to the dashboard repository. The jobs that write (`save-history`, `readme`) run a few lines of shell from the workflow file, no engine code. The token never reaches beyond the dashboard repository. Owners who want full control can pin a commit SHA instead. |
 | **Setup page** | It runs in the visitor's browser and only calls the public GitHub API (read-only, anonymous). The config is committed by the visitor themself in GitHub's own editor. |
-| **Second screen**, strip "Since this update" | Same API, without an account: two searches per minute (three on the dashboard of a person, four the first minute: reviews asked from them and issues assigned to them) and 30 other requests per hour while the second screen is open, two searches every two minutes on the other pages, for the repositories of the dashboard only. They count for the visitor's connection, not for an account. |
+| **Second screen**, strip "Since this update" | Same API, without an account: two searches per minute (three on the dashboard of a person, four the first minute: reviews asked from them and issues assigned to them; two more when they have buddies) and 30 other requests per hour while the second screen is open, two searches every two minutes on the other pages, for the repositories of the dashboard only, and the public work of the buddies on the second screen. They count for the visitor's connection, not for an account. |
 
 ## Privacy
 
 The dashboard only shows data GitHub already publishes for public repositories and profiles. Git commit
 emails are used to match authors to GitHub accounts but are **never written** to `data.json`. The display choices of a visitor
-(language, theme, folded parts, focus timer) stay in their browser. Opening a Gallery loads its pictures from GitHub (`raw.githubusercontent.com`).
+(language, theme, folded parts, focus timer) stay in their browser. The buddies of `settings.buddies` are written in the public config file and in `data.json`. Opening a Gallery loads its pictures from GitHub (`raw.githubusercontent.com`).
 
 ## Reporting a problem
 

@@ -124,11 +124,11 @@ the build always detect the same type.
 │       │                    (activity-period, activity-markdown, pull-board, code-hotspots, trends-daily, profile-figures, awards-catalog, awards-live, ranking, data-diagram, project-report,
 │       │                    screen-card, screen-status, screen-timeline)
 │       ├── dashboard/       dashboard page entry, tabs, settings page, themes (gallery), live (new data in an open page), since (what happened after the build)
-│       ├── wall/            second screen: entry, facts and owner-facts, scene (frame), scenes and scenes-owner, feed and github (what happens now), focus (timer)
+│       ├── wall/            second screen: entry, facts and owner-facts, scene (frame), scenes and scenes-owner, feed, event-view and github (what happens now), buddies (news of other people), focus (timer)
 │       └── setup/           setup: entry, state and read-target (choices), probe (GitHub reads), memory (what was
 │                            already read), ranking
 │                            (picking repositories), current (reconfiguring), links-page and config-page
-│                            with its cards: repos-view, display-card, timezone-field, timezones
+│                            with its cards: repos-view, display-card, buddies-card, timezone-field, timezones
 └── tests/                   node:test suites, including the code-rule checks
 ```
 

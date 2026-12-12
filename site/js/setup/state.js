@@ -84,11 +84,18 @@ export function chosenTarget(state) {
 }
 
 /**
- * Settings to write: a group picked from a profile keeps its name and picture.
+ * Whether the dashboard is about a person.
+ * @param {object} state - Page state.
+ * @returns {boolean} True for a person, false for an organization or repositories.
+ */
+export const isPerson = (state) => state.account?.type === 'User';
+
+/**
+ * Settings to write: a group picked from a profile keeps its name and picture, and only a person has buddies.
  * @param {object} state - Page state.
  * @returns {object} Settings.
  */
-export const chosenSettings = (state) => ({ ...state.settings, account: state.scope === 'pick' ? state.account.login : null });
+export const chosenSettings = (state) => ({ ...state.settings, account: state.scope === 'pick' ? state.account.login : null, buddies: isPerson(state) ? state.settings.buddies : [] });
 
 /**
  * Current config when it is about what is being configured.
@@ -108,7 +115,7 @@ export function currentConfig(state) {
 export function generalSections(state) {
   const kind = { repo: 'repo', profile: 'user' }[state.scope] || 'group';
   const ids = state.sections ?? currentConfig(state)?.sections;
-  const person = state.account?.type === 'User';
+  const person = isPerson(state);
   return sectionsFor(kind, state.detection).filter((s) => !person || !TEAM_SECTIONS.includes(s.id)).map((s) => ({ ...s, on: ids ? ids.includes(s.id) : s.isRecommended }));
 }
 

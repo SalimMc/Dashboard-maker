@@ -64,6 +64,7 @@ More examples: [`examples/`](../examples).
 | `settings.dateFormat` | no | `day-month` | `day-month` (7 Dec), `month-day` (Dec 7), `numeric` (07/12) or `week-number` (W50 on the charts per week, 7 Dec elsewhere). |
 | `settings.clock` | no | `24h` | `24h` (14:30) or `12h` (2:30 PM). |
 | `settings.account` | no | none | Login whose name and picture the dashboard takes. The setup page writes it when the repositories were picked from a profile. |
+| `settings.buddies` | no | none | Dashboard of a person only: up to 10 GitHub logins or profile links whose news the [second screen](sections.md#second-screen) shows. The list is public, like the whole file. |
 | `limits.commits` | no | `20000` | Most recent commits analyzed. Older commits are ignored. |
 | `limits.pulls` | no | `1000` | Most recent pull requests read from the API. |
 | `limits.issues` | no | `1000` | Most recent issues read from the API (the API mixes in pull requests, which are then dropped). |

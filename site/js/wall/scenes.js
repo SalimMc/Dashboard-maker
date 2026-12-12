@@ -1,7 +1,7 @@
 /**
  * @file Scenes of the second screen, shown one after the other on its big part. Each one says a single thing, large enough to be
  * read from the side. A scene is a function of the facts (facts.js) that returns its HTML, or nothing without data. Those
- * about what a person has to do or has won are in scenes-owner.js.
+ * about what a person has to do or has won are in scenes-owner.js, and the news of their buddies in buddies.js.
  */
 
 import { dayClock, skyline } from '../core/figures.js';
@@ -10,6 +10,7 @@ import { fmtDate, thisPeriod, weekdayName } from '../core/dates.js';
 import { count, t } from '../core/i18n.js';
 import { counter } from '../core/motion.js';
 import { avatar, nameOf, person, repoTag } from '../core/ui.js';
+import { buddies } from './buddies.js';
 import { lastDays, orbitsOf } from './facts.js';
 import { scene } from './scene.js';
 import { goals, issues, pulls, record, reviews, year } from './scenes-owner.js';
@@ -82,4 +83,4 @@ function books({ written }) {
 }
 
 /** Scenes in the order of the show: what to do first. */
-export const SCENES = { today, reviews, days, race, issues, hours, pulls, record, galaxy, goals, hotspots, year, books };
+export const SCENES = { today, reviews, buddies, days, race, issues, hours, pulls, record, galaxy, goals, hotspots, year, books };

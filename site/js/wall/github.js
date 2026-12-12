@@ -17,6 +17,16 @@ const CHECKS_EVERY = 2;
 const repoOf = (item) => item.repository_url.split('/').slice(-2).join('/');
 
 /**
+ * One search.
+ * @param {string} kind - What is done with its answer.
+ * @param {string} where - What is searched, and the order.
+ * @param {string} query - Query.
+ * @param {number} [max=20] - Most results.
+ * @returns {{kind: string, limit: 'search', path: string}} What to read, and the limit it counts for.
+ */
+export const search = (kind, where, query, max = 20) => ({ kind, limit: 'search', path: `/search/${where}&per_page=${max}&q=${encodeURIComponent(query)}` });
+
+/**
  * Searches of what happened in repositories.
  * @param {string[]} repos - Repositories.
  * @param {{commits: string, items?: string, max?: number}} options - ISO date or day the commits are read from (GitHub refuses a
@@ -26,8 +36,7 @@ const repoOf = (item) => item.repository_url.split('/').slice(-2).join('/');
 export function searches(repos, { commits, items, max = 20 }) {
   if (!repos.length) return [];
   const all = repos.map((r) => `repo:${r}`).join(' ');
-  const search = (kind, where, query) => ({ kind, limit: 'search', path: `/search/${where}&per_page=${max}&q=${encodeURIComponent(query)}` });
-  return [search('items', 'issues?sort=updated', items ? `${all} updated:>=${items}` : all), search('commits', 'commits?sort=committer-date', `${all} committer-date:>=${commits}`)];
+  return [search('items', 'issues?sort=updated', items ? `${all} updated:>=${items}` : all, max), search('commits', 'commits?sort=committer-date', `${all} committer-date:>=${commits}`, max)];
 }
 
 /**
@@ -41,7 +50,7 @@ export function searches(repos, { commits, items, max = 20 }) {
 export function nextReads(minute, repos, since, login) {
   if (!repos.length) return [];
   const reads = searches(repos, { commits: since });
-  const open = (kind, query) => ({ kind, limit: 'search', path: `/search/issues?sort=updated&order=asc&per_page=20&q=${encodeURIComponent(`${repos.map((r) => `repo:${r}`).join(' ')} is:open ${query}`)}` });
+  const open = (kind, query) => search(kind, 'issues?sort=updated&order=asc', `${repos.map((r) => `repo:${r}`).join(' ')} is:open ${query}`);
   if (login && minute % 2 === 0) reads.push(open('reviews', `is:pr draft:false review-requested:${login}`));
   if (login && (minute % 2 || !minute)) reads.push(open('issues', `is:issue assignee:${login}`));
   if (minute % CHECKS_EVERY === 0) reads.push({ kind: 'runs', limit: 'core', path: `/repos/${repos[0]}/actions/runs?event=push&per_page=1` });

@@ -39,6 +39,7 @@ export default {
   'Commits in your repositories this week': 'Commity tento týden v tvých repozitářích',
   'Commits in your repositories this month': 'Commity tento měsíc v tvých repozitářích',
   'Printed, this code would be…': 'Vytištěný by tento kód měl…',
+  'News from your buddies': 'Novinky od tvých parťáků',
   'Waiting for your review': 'Čeká na tvou revizi',
   'Nobody is waiting for your review. Enjoy it.': 'Nikdo nečeká na tvou revizi. Užij si to.',
   'Your review is requested': 'Žádají o tvou revizi',
