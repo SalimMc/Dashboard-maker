@@ -20,6 +20,8 @@ next to the site files; both pages read it.
   "engine": "1.0.0",                         // engine version (package.json)
   "host": { "repo": "me/my-dashboard", "branch": "main" },
   "generatedAt": "2026-12-11T20:00:00.000Z",
+  "configFile": "dashboard-configs/2026-12-12T10-30-05Z.json", // config file used, relative to the repository
+  "config": { … },                           // the normalized config: the setup page starts from it when reconfiguring
   "target": { "kind": "repo", "repo": "owner/name" },
   "settings": { "title": null, "timezone": "UTC", "hideBots": true },
   "fatal": "…",                              // only when the target could not be prepared; nothing below exists then

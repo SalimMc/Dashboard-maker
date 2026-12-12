@@ -28,7 +28,7 @@ jobs:
 |---|---|---|
 | `engine-ref` | `v1` | Engine version to check out. Keep it equal to the ref after `@`. |
 | `engine-repository` | `SalimMc/Dashboard-maker` | Engine repository; change it only to run a fork of the engine. |
-| `config-path` | `dashboard.config.json` | Config file in the caller's repository. |
+| `config-path` | `dashboard.config.json` | Config file in the caller's repository. The newest file of `dashboard-configs/` next to it wins ([configuration.md](configuration.md#where-the-build-finds-it)). |
 
 Jobs, each with only the permissions it needs:
 

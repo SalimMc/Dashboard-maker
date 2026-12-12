@@ -2,7 +2,8 @@
  * @file Entry point of the build, run by the reusable workflow (and locally with `npm run build`).
  *
  *   1. Copy site/ to the output folder.
- *   2. Read dashboard.config.json from the dashboard repository.
+ *   2. Read the config of the dashboard repository: the newest file of dashboard-configs/, otherwise
+ *      dashboard.config.json (scripts/lib/output.js).
  *      - missing or blank   -> data.json says "not configured": the site shows the setup page.
  *      - invalid            -> same, with the error messages, so the person can fix the file.
  *      - valid              -> build the dashboard data (scripts/lib/dashboard.js).
@@ -13,9 +14,10 @@
  * Options: see scripts/lib/args.js.
  */
 
+import path from 'node:path';
 import { parseArgs } from './lib/args.js';
 import { buildDashboard } from './lib/dashboard.js';
-import { copySite, engineVersion, readConfigFile, writeData } from './lib/output.js';
+import { copySite, engineVersion, findConfigFile, readConfigFile, writeData } from './lib/output.js';
 import { readHistoryFile, writeHistoryFile } from './lib/snapshots.js';
 import { normalizeConfig } from '../site/js/shared/config.js';
 
@@ -38,16 +40,19 @@ async function main() {
   const host = { repo: opts.hostRepo, branch: opts.hostBranch };
   copySite(opts.out);
 
-  const file = readConfigFile(opts.config);
+  const configPath = findConfigFile(opts.config);
+  const configFile = path.relative(path.dirname(opts.config), configPath).split(path.sep).join('/');
+  const file = readConfigFile(configPath);
   if (file.state === 'missing') {
     writeData(opts.out, { configured: false, engine, host, errors: [] });
     console.log(`No ${opts.config}: published the setup page.`);
     return;
   }
+  console.log(`Config: ${configFile}`);
   const { ok, errors, config } = file.state === 'ok' ? normalizeConfig(file.value) : { ok: false, errors: [file.error] };
   if (!ok) {
     errors.forEach(annotate);
-    writeData(opts.out, { configured: false, engine, host, errors });
+    writeData(opts.out, { configured: false, engine, host, configFile, errors });
     return;
   }
   const history = readHistoryFile(opts.history, config.target);
@@ -59,7 +64,7 @@ async function main() {
   }
   if (data.fatal) annotate(data.fatal);
   for (const s of data.sections || []) if (s.error) annotate(`Section "${s.id}" failed: ${s.error}`);
-  console.log(`Wrote ${writeData(opts.out, data)}`);
+  console.log(`Wrote ${writeData(opts.out, { ...data, configFile })}`);
 }
 
 main().catch((err) => {

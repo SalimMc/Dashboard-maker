@@ -53,10 +53,10 @@ test('buildConfig drops defaults and keeps a stable order', () => {
   assert.ok(normalizeConfig(config).ok);
 });
 
-test('newFileUrl opens the GitHub editor with the file filled in', () => {
-  const url = new URL(newFileUrl('me/dash', 'main', '{"a": 1}\n'));
-  assert.equal(url.origin + url.pathname, 'https://github.com/me/dash/new/main');
-  assert.equal(url.searchParams.get('filename'), 'dashboard.config.json');
+test('newFileUrl opens the GitHub editor with a new dated config file filled in', () => {
+  const url = new URL(newFileUrl('me/dash', 'main', '{"a": 1}\n', new Date('2026-12-12T10:30:05.123Z')));
+  assert.equal(url.origin + url.pathname, 'https://github.com/me/dash/new/main/dashboard-configs');
+  assert.equal(url.searchParams.get('filename'), '2026-12-12T10-30-05Z.json');
   assert.equal(url.searchParams.get('value'), '{"a": 1}\n');
 });
 

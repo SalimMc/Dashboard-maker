@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CONFIG_DIR } from '../../site/js/shared/config.js';
 
 /** Root folder of the engine (this repository), whatever the current directory is. */
 export const ENGINE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -18,9 +19,30 @@ export function engineVersion() {
 }
 
 /**
+ * Newest saved config among file names of CONFIG_DIR (names are UTC times, see savedConfigName()).
+ * @param {string[]} names - File names.
+ * @returns {string | null} Name of the newest .json file, or null.
+ */
+export function newestConfigName(names) {
+  return names.filter((n) => n.endsWith('.json')).sort().at(-1) ?? null;
+}
+
+/**
+ * Config file to use: the newest file of CONFIG_DIR (next to the default file) when there is one, otherwise
+ * the default file (dashboard.config.json, written by hand or by older setup pages).
+ * @param {string} file - Path of dashboard.config.json.
+ * @returns {string} Path of the file to read.
+ */
+export function findConfigFile(file) {
+  const dir = path.join(path.dirname(file), CONFIG_DIR);
+  const newest = fs.existsSync(dir) ? newestConfigName(fs.readdirSync(dir)) : null;
+  return newest ? path.join(dir, newest) : file;
+}
+
+/**
  * Reads the config file without validating its content.
  * A missing or blank file means "not configured yet": the setup page is published.
- * @param {string} file - Path of dashboard.config.json.
+ * @param {string} file - Path of the config file (findConfigFile()).
  * @returns {{state: 'missing'} | {state: 'invalid', error: string} | {state: 'ok', value: unknown}} What was found.
  */
 export function readConfigFile(file) {
@@ -30,7 +52,7 @@ export function readConfigFile(file) {
   try {
     return { state: 'ok', value: JSON.parse(text) };
   } catch (err) {
-    return { state: 'invalid', error: `dashboard.config.json is not valid JSON: ${err.message}` };
+    return { state: 'invalid', error: `${path.basename(file)} is not valid JSON: ${err.message}` };
   }
 }
 

@@ -120,3 +120,16 @@ repositories apart and let links find their repository.
 **Rejected**: *merging the outputs of per-repository analyses* (one merge function per section, easy to get
 wrong for medians, rankings and hotspots); *one dashboard per repository linked together* (no shared view of
 the people and the work, which is the point of a group).
+
+## 13. Each new configuration is a new dated file
+
+**Decision**: the setup page saves a configuration as a new file `dashboard-configs/<UTC time>.json` through
+GitHub's "new file" link, and the build reads the newest one (falling back to `dashboard.config.json`).
+
+**Why**: GitHub can open its editor with content filled in (`/new/<branch>/<folder>?filename=…&value=…`) only for
+a new file; its "edit" page cannot be prefilled. A new file per save makes reconfiguring a single click on
+**Commit changes**, with no copy and paste and no token in the browser. The git history keeps every version anyway.
+
+**Rejected**: *editing `dashboard.config.json` in place* (the person must paste the whole content over the old
+one, the step people got wrong); *letting the build delete older files* (the build would need write access to
+the default branch, which it does not have, see [security.md](security.md)).

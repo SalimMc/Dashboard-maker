@@ -3,6 +3,7 @@
  */
 
 import { esc, fmtNum } from '../core/format.js';
+import { CONFIG_DIR } from '../shared/config.js';
 import { PROJECT_TYPES } from '../shared/project-types.js';
 import { sectionsFor } from '../shared/sections.js';
 import { targetLabel } from '../shared/targets.js';
@@ -14,8 +15,8 @@ import { targetLabel } from '../shared/targets.js';
  */
 export function errorsView(errors) {
   if (!errors?.length) return '';
-  return `<div class="card errors"><h3>Your dashboard.config.json has problems</h3><ul>${errors.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
-    <p class="muted">Fix the file on GitHub, or make a new one below and replace it.</p></div>`;
+  return `<div class="card errors"><h3>Your configuration has problems</h3><ul>${errors.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
+    <p class="muted">Fix the file on GitHub, or make a new configuration below.</p></div>`;
 }
 
 /**
@@ -60,9 +61,10 @@ const sectionCheck = (s, checked) => `<label class="check${s.isRecommended ? '' 
  * @param {object | null} detection - Detection (repositories only), with `type` possibly changed by the person.
  * @param {{title: string, timezone: string, hideBots: boolean}} settings - Current settings.
  * @param {string} [members] - HTML of the group members (group-views.js), for group targets.
+ * @param {string[] | null} [chosen] - Sections of the current config when reconfiguring; null: the recommended ones.
  * @returns {string} HTML.
  */
-export function optionsStep(target, detection, settings, members = '') {
+export function optionsStep(target, detection, settings, members = '', chosen = null) {
   const sections = sectionsFor(target.kind, detection);
   const recommended = sections.filter((s) => s.isRecommended);
   const others = sections.filter((s) => !s.isRecommended);
@@ -74,8 +76,8 @@ export function optionsStep(target, detection, settings, members = '') {
       <label>Time zone<input type="text" id="timezone" value="${esc(settings.timezone)}"></label>
       ${target.kind !== 'user' ? `<label>Bots<span><input type="checkbox" id="hideBots"${settings.hideBots ? ' checked' : ''}> hide bots from rankings</span></label>` : ''}
     </div>
-    <div class="checks">${recommended.map((s) => sectionCheck(s, true)).join('')}</div>
-    ${others.length ? `<p class="muted small">Other sections (probably empty for this project):</p><div class="checks">${others.map((s) => sectionCheck(s, false)).join('')}</div>` : ''}
+    <div class="checks">${recommended.map((s) => sectionCheck(s, chosen ? chosen.includes(s.id) : true)).join('')}</div>
+    ${others.length ? `<p class="muted small">Other sections (probably empty for this project):</p><div class="checks">${others.map((s) => sectionCheck(s, Boolean(chosen?.includes(s.id)))).join('')}</div>` : ''}
     ${members}
   </div></div>`;
 }
@@ -83,18 +85,18 @@ export function optionsStep(target, detection, settings, members = '') {
 /**
  * Step 3: the generated config and how to commit it.
  * @param {{repo: string | null, branch: string}} host - Repository hosting the dashboard.
- * @param {boolean} exists - Whether dashboard.config.json already exists (reconfiguring).
+ * @param {boolean} exists - Whether a config already exists (reconfiguring).
  * @returns {string} HTML.
  */
 export function outputStep(host, exists) {
   const where = host.repo ? `<b>${esc(host.repo)}</b>` : 'your dashboard repository';
-  const how = exists
-    ? 'Open the existing file on GitHub, replace its whole content with the text below, and commit.'
-    : `Click <b>Create the file on GitHub</b>: GitHub opens with the file ready, scroll down and click <b>Commit changes</b> on the <code>${esc(host.branch)}</code> branch.`;
   return `<div class="card step"><div class="step-num">3</div><div>
-    <h3>Save it as dashboard.config.json in ${where}</h3>
-    <p class="muted">${how} The workflow then builds your dashboard (2 to 5 minutes); reload this page afterwards.</p>
+    <h3>Save it in ${where}</h3>
+    <p class="muted">Click <b>${exists ? 'Save the changes on GitHub' : 'Create the file on GitHub'}</b>: GitHub opens with the file ready,
+    click <b>Commit changes</b> on the <code>${esc(host.branch)}</code> branch. Nothing to copy: each save is a new file of
+    <code>${CONFIG_DIR}/</code>, and the newest one is used${exists ? ' (you may delete the older ones)' : ''}. The workflow then builds your
+    dashboard (2 to 5 minutes); reload the page afterwards.</p>
     <textarea id="output" rows="12" readonly></textarea>
-    <div class="actions"><a class="btn primary" id="createBtn" target="_blank" rel="noopener">${exists ? 'Open the file on GitHub' : 'Create the file on GitHub'}</a>
+    <div class="actions"><a class="btn primary" id="createBtn" target="_blank" rel="noopener">${exists ? 'Save the changes on GitHub' : 'Create the file on GitHub'}</a>
     <button class="btn" id="copyBtn" type="button">Copy</button></div></div></div>`;
 }

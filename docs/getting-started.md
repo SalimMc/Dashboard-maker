@@ -2,7 +2,7 @@
 
 You get your own dashboard by creating a small repository from the
 [Dashboard-starter](https://github.com/SalimMc/Dashboard-starter) template. That repository only holds two
-workflow files and, once configured, your `dashboard.config.json`. All the code comes from this engine, so
+workflow files and, once configured, your configuration (`dashboard-configs/`). All the code comes from this engine, so
 your dashboard receives every improvement automatically.
 
 ## 1. Create your repository
@@ -33,7 +33,8 @@ yet, the site shows the **setup page**.
    second case, untick the repositories to leave out.
 2. Check the project type and the sections. The sections that fit the project are ticked; the others are
    listed below in case you want them anyway.
-3. Click **Create the file on GitHub**. GitHub opens its editor with `dashboard.config.json` filled in:
+3. Click **Create the file on GitHub**. GitHub opens its editor with the configuration filled in (a new file of
+   `dashboard-configs/`):
    scroll down and click **Commit changes**.
 
 The commit starts a new build. Two to five minutes later, reload your site: the dashboard is there.
@@ -45,7 +46,12 @@ push; you can also start it by hand from the Actions tab. See [workflows.md](wor
 
 ## Changing the configuration later
 
-Click **Reconfigure** in the top bar of your dashboard, or edit `dashboard.config.json` directly on GitHub.
+Click **Reconfigure** at the top right of your dashboard. The setup page opens with your current configuration
+already analyzed and every choice as you left it: tick or untick sections and repositories, add repository links
+and click **Analyze** again, change the title… Then click **Save the changes on GitHub** and **Commit changes**:
+GitHub opens with the new file already filled in, there is nothing to copy. The next build uses it.
+
+You can also edit the file directly on GitHub (see [where the build finds it](configuration.md#where-the-build-finds-it)).
 Every key is described in [configuration.md](configuration.md).
 
 ## Troubleshooting

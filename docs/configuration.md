@@ -1,7 +1,18 @@
 # Configuration: `dashboard.config.json`
 
-The config file sits at the root of your dashboard repository. It is validated by
+The config file sits in your dashboard repository. It is validated by
 [`site/js/shared/config.js`](../site/js/shared/config.js), the same module the setup page uses to write it.
+
+## Where the build finds it
+
+1. The **newest file of `dashboard-configs/`**, when that folder holds a `.json` file. Names are UTC times
+   (`2026-12-12T10-30-05Z.json`), so the newest sorts last. The setup page saves every configuration there as a
+   new file, because GitHub opens its editor with content filled in only for a new file: reconfiguring is one
+   click on **Commit changes**, with nothing to copy. Older files are ignored; delete them whenever you like.
+2. Otherwise **`dashboard.config.json`** at the root (written by hand, or by setup pages before v1.3.0).
+
+To edit by hand, change the newest file of `dashboard-configs/` (or, without that folder, `dashboard.config.json`).
+The build log prints which file it used (`Config: …`), and `data.json` carries it as `configFile`.
 
 - **Missing or blank file**: the build publishes the setup page.
 - **Invalid file**: the build publishes the setup page with the list of problems, and adds them as

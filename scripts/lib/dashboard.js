@@ -34,7 +34,7 @@ async function prepare(config, gh, workDir, log) {
  */
 export async function buildDashboard(config, { token, workDir, host, engine, history = [], log = () => {} }) {
   const gh = createGitHub({ token });
-  const base = { configured: true, engine, host, generatedAt: new Date().toISOString(), target: config.target, settings: config.settings };
+  const base = { configured: true, engine, host, generatedAt: new Date().toISOString(), config, target: config.target, settings: config.settings };
   let ctx;
   let detection;
   try {

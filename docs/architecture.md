@@ -6,7 +6,8 @@ Two repositories take part in every dashboard:
 
 - **The engine** (this repository): all the code, the site, and two *reusable workflows*.
 - **A dashboard repository** (created from [Dashboard-starter](https://github.com/SalimMc/Dashboard-starter)):
-  two ten-line workflows that call the engine, and `dashboard.config.json`.
+  two ten-line workflows that call the engine, and its configuration (`dashboard-configs/*.json`, or
+  `dashboard.config.json`).
 
 ```mermaid
 flowchart LR
@@ -98,7 +99,7 @@ the build always detect the same type.
 │       ├── core/            browser helpers: format, ui (HTML pieces), charts, links (files, commits), theme
 │       ├── sections/        one renderer per section, registry in index.js
 │       ├── dashboard/       dashboard page entry
-│       └── setup/           setup page: entry, probe (GitHub reads), views and group-views (HTML)
+│       └── setup/           setup page: entry, probe (GitHub reads), current (reconfiguring), views and group-views (HTML)
 └── tests/                   node:test suites, including the code-rule checks
 ```
 

@@ -10,6 +10,8 @@
  * The token is read from $GITHUB_TOKEN only, never from the command line (it would show in process lists).
  */
 
+import { CONFIG_FILE } from '../../site/js/shared/config.js';
+
 const FLAGS = { '--config': 'config', '--out': 'out', '--work': 'work', '--host-repo': 'hostRepo', '--host-branch': 'hostBranch', '--history': 'history' };
 
 /**
@@ -21,7 +23,7 @@ const FLAGS = { '--config': 'config', '--out': 'out', '--work': 'work', '--host-
  */
 export function parseArgs(argv, env) {
   const opts = {
-    config: env.CONFIG_PATH || 'dashboard.config.json',
+    config: env.CONFIG_PATH || CONFIG_FILE,
     out: 'dist',
     work: '.work',
     hostRepo: env.GITHUB_REPOSITORY || null,

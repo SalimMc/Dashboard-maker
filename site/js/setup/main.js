@@ -4,25 +4,28 @@
  * Steps: 1. the person types a target (one repository, a profile or organization, or several repositories) and
  * clicks Analyze -> probe.js reads it from the public API and detects the project types; for a profile they may
  * choose a group of all its repositories instead; 2. they adjust type, sections and settings; 3. the page shows
- * the generated dashboard.config.json and a link that opens GitHub's editor with it. Everything happens in the
- * browser: nothing is sent anywhere except the read-only GitHub requests.
+ * the generated config and a link that opens GitHub's editor with it as a new file: one click on "Commit changes".
+ * Reconfiguring (the dashboard's Reconfigure link) starts from the current config: step 1 is filled in and
+ * analyzed at once, and step 2 shows the current choices. Everything happens in the browser: nothing is sent
+ * anywhere except the read-only GitHub requests.
  */
 
 import { $, $$, esc } from '../core/format.js';
 import { initTheme } from '../core/theme.js';
-import { buildConfig, CONFIG_FILE, DEFAULT_LIMITS, newFileUrl } from '../shared/config.js';
+import { buildConfig, DEFAULT_LIMITS, newFileUrl } from '../shared/config.js';
 import { projectType } from '../shared/project-types.js';
 import { repoSectionsFor } from '../shared/sections.js';
-import { parseTargets, targetLabel, targetUrl } from '../shared/targets.js';
+import { parseTargets, targetLabel } from '../shared/targets.js';
+import { prefillOf, savedFor } from './current.js';
 import { probeOrgRepos, probeRepo, probeRepos, probeUser } from './probe.js';
 import { listedMembers, orgMembers, scopeChoice } from './group-views.js';
 import { errorsView, foundView, optionsStep, outputStep, targetStep } from './views.js';
 
 /**
- * Page state: what the build told us (host, existing config) and what the person picked.
+ * Page state: what the build told us (host, existing and current config) and what the person picked.
  * `login` and `orgRepos` serve the profile / group choice; `members` holds the probed repositories of a list.
  */
-const state = { host: { repo: null, branch: 'main' }, exists: false, target: null, detection: null, settings: null, login: null, orgRepos: null, members: null };
+const state = { host: { repo: null, branch: 'main' }, exists: false, saved: null, target: null, detection: null, settings: null, login: null, orgRepos: null, members: null };
 
 /**
  * Reads the settings fields, to keep them when step 2 is drawn again.
@@ -32,12 +35,14 @@ const readSettings = () => ({ title: $('#title').value, timezone: $('#timezone')
 
 /**
  * Per-repository sections of a group of listed repositories, only for repositories where the person changed
- * the recommended choice (the others follow their detection at each build).
+ * the recommended choice (the others follow their detection at each build). An organization group has no
+ * per-repository choice on this page: it keeps those of the current config.
  * @returns {Record<string, string[]>} repoSections of the config.
  */
 function chosenRepoSections() {
+  if (!state.members) return savedFor(state.saved, state.target)?.repoSections || {};
   const out = {};
-  for (const m of state.members || []) {
+  for (const m of state.members) {
     const picked = $$('input[name=repoSection]:checked').filter((i) => i.dataset.repo === m.repo).map((i) => i.value);
     const recommended = repoSectionsFor(m.detection).filter((s) => s.isRecommended).map((s) => s.id);
     if (picked.join() !== recommended.join()) out[m.repo] = picked;
@@ -67,12 +72,13 @@ function updateOutput() {
   const type = $('#projectType')?.value;
   const config = buildConfig({
     target: chosenTarget(), projectType: type && type !== state.detection?.detectedType ? type : null, sections, repoSections: chosenRepoSections(), settings,
+    limits: state.saved?.limits,
   });
   const text = `${JSON.stringify(config, null, 2)}\n`;
   $('#output').value = text;
   const btn = $('#createBtn');
   if (!state.host.repo) btn.removeAttribute('href');
-  else btn.href = state.exists ? `https://github.com/${state.host.repo}/edit/${encodeURIComponent(state.host.branch)}/${CONFIG_FILE}` : newFileUrl(state.host.repo, state.host.branch, text);
+  else btn.href = newFileUrl(state.host.repo, state.host.branch, text);
 }
 
 /**
@@ -81,8 +87,10 @@ function updateOutput() {
  */
 function drawOptions() {
   const t = state.target;
-  const members = t.kind !== 'group' ? '' : t.org ? orgMembers(state.orgRepos, DEFAULT_LIMITS.groupRepos) : listedMembers(state.members);
-  $('#options').innerHTML = optionsStep(t, state.detection, state.settings, members) + outputStep(state.host, state.exists);
+  const saved = savedFor(state.saved, t);
+  const members = t.kind !== 'group' ? '' : t.org ? orgMembers(state.orgRepos, DEFAULT_LIMITS.groupRepos, saved?.target.exclude)
+    : listedMembers(state.members, saved?.repoSections || {});
+  $('#options').innerHTML = optionsStep(t, state.detection, state.settings, members, saved?.sections ?? null) + outputStep(state.host, state.exists);
   $('#projectType')?.addEventListener('change', (e) => {
     state.detection = { ...state.detection, type: e.target.value, label: projectType(e.target.value).label };
     state.settings = readSettings();
@@ -101,7 +109,7 @@ function drawOptions() {
  * @returns {Promise<void>} Resolves when step 2 is drawn again.
  */
 async function changeScope(scope) {
-  state.settings = readSettings();
+  if ($('#title')) state.settings = readSettings();
   if (scope === 'group') {
     state.orgRepos ??= await probeOrgRepos(state.login);
     state.target = { kind: 'group', org: state.login };
@@ -141,23 +149,22 @@ async function analyze(event) {
   Object.assign(state, { login: target.login || null, orgRepos: null, members: null });
   try {
     const found = await probe(target);
+    const orgGroup = { kind: 'group', org: target.login };
+    const scope = target.kind === 'user' && savedFor(state.saved, orgGroup) ? 'group' : 'profile';
+    const saved = scope === 'group' ? savedFor(state.saved, orgGroup) : savedFor(state.saved, target);
     state.target = target;
     state.detection = found.detection ? { ...found.detection, detectedType: found.detection.type } : null;
-    state.settings = { title: '', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', hideBots: true };
-    status.innerHTML = foundView(target, found) + (target.kind === 'user' ? scopeChoice(target.login, 'profile') : '');
-    drawOptions();
+    if (state.detection && saved?.projectType) state.detection = { ...state.detection, type: saved.projectType, label: projectType(saved.projectType).label };
+    const s = saved?.settings;
+    state.settings = { title: s?.title || '', timezone: s?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', hideBots: s?.hideBots ?? true };
+    status.innerHTML = foundView(target, found) + (target.kind === 'user' ? scopeChoice(target.login, scope) : '');
+    if (scope === 'group') await changeScope('group');
+    else drawOptions();
   } catch (err) {
     status.className = 'status bad';
     status.textContent = err.message;
   }
 }
-
-/**
- * Text to prefill step 1 with when reconfiguring.
- * @param {object | undefined} target - Target of the current config.
- * @returns {string} Links separated by spaces.
- */
-const prefillOf = (target) => (!target ? '' : target.repos ? target.repos.map((r) => `https://github.com/${r}`).join(' ') : targetUrl(target));
 
 /**
  * Builds the page once data.json (written by the build) is known.
@@ -167,7 +174,8 @@ const prefillOf = (target) => (!target ? '' : target.repos ? target.repos.map((r
 function start(data) {
   state.host = data.host || state.host;
   state.exists = Boolean(data.configured) || Boolean(data.errors?.length);
-  $('#main').innerHTML = `<div class="stack">${errorsView(data.errors)}${targetStep(prefillOf(data.target))}<div id="options" class="stack"></div>
+  state.saved = data.config || null;
+  $('#main').innerHTML = `<div class="stack">${errorsView(data.errors)}${targetStep(prefillOf(data.config?.target || data.target))}<div id="options" class="stack"></div>
     ${state.host.repo ? '' : `<p class="muted small">Local preview: the dashboard repository is unknown, so only <b>Copy</b> works.</p>`}</div>`;
   $('#targetForm').addEventListener('submit', analyze);
   $('#status').addEventListener('change', (e) => {
@@ -176,6 +184,7 @@ function start(data) {
   });
   $('#options').addEventListener('input', (e) => e.target.id !== 'projectType' && updateOutput());
   $('#options').addEventListener('change', (e) => e.target.id !== 'projectType' && updateOutput());
+  if (state.saved) $('#targetForm').requestSubmit(); // reconfiguring: show the current choices at once
 }
 
 initTheme($('#themeBtn'));

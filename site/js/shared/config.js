@@ -13,6 +13,12 @@ import { isRepoFullName, LOGIN_RE, normalizeGroup, parseTarget } from './targets
 /** Name of the config file at the root of a dashboard repository. */
 export const CONFIG_FILE = 'dashboard.config.json';
 
+/**
+ * Folder of saved configs, next to CONFIG_FILE. The setup page saves each new config there as a new dated file,
+ * because GitHub can open its editor with content filled in only for a new file; the build uses the newest one.
+ */
+export const CONFIG_DIR = 'dashboard-configs';
+
 /** Current version of the config format. A breaking change of the format means a new major engine tag. */
 export const CONFIG_VERSION = 1;
 
@@ -151,27 +157,39 @@ export function normalizeConfig(raw) {
 /**
  * Creates the config object written by the setup page, with a stable key order and no default noise.
  * @param {{target: object, projectType?: string | null, sections?: string[], repoSections?: Record<string, string[]>,
- *   settings?: object}} choices - What the person picked (`repoSections` for groups only).
+ *   settings?: object, limits?: object}} choices - What the person picked (`repoSections` for groups only); `limits`
+ *   of the current config are kept when reconfiguring (the setup page has no field for them).
  * @returns {object} A config object that normalizeConfig() accepts.
  */
-export function buildConfig({ target, projectType = null, sections, repoSections, settings = {} }) {
+export function buildConfig({ target, projectType = null, sections, repoSections, settings = {}, limits = {} }) {
   const config = { version: CONFIG_VERSION, target };
   if (projectType) config.projectType = projectType;
   if (sections) config.sections = [...sections];
   if (repoSections && Object.keys(repoSections).length) config.repoSections = repoSections;
   const kept = Object.fromEntries(Object.entries(settings).filter(([k, v]) => v != null && v !== '' && v !== DEFAULT_SETTINGS[k]));
   if (Object.keys(kept).length) config.settings = kept;
+  const changed = Object.fromEntries(Object.entries(limits).filter(([k, v]) => v !== DEFAULT_LIMITS[k]));
+  if (Object.keys(changed).length) config.limits = changed;
   return config;
 }
 
 /**
- * Link that opens GitHub's "new file" editor with the config already filled in.
+ * Name of a saved config file in CONFIG_DIR: the UTC time, so that names sort in time order.
+ * @param {Date} date - When it is saved.
+ * @returns {string} E.g. "2026-12-12T10-30-05Z.json".
+ */
+export const savedConfigName = (date) => `${date.toISOString().slice(0, 19).replace(/:/g, '-')}Z.json`;
+
+/**
+ * Link that opens GitHub's "new file" editor with the config already filled in, as a new file of CONFIG_DIR:
+ * the person only has to click "Commit changes", even when a config already exists.
  * @param {string} repo - "owner/name" of the dashboard repository.
  * @param {string} branch - Branch to commit to.
  * @param {string} content - File content.
+ * @param {Date} [date] - Save time, which names the file.
  * @returns {string} The github.com URL.
  */
-export function newFileUrl(repo, branch, content) {
-  const params = new URLSearchParams({ filename: CONFIG_FILE, value: content });
-  return `https://github.com/${repo}/new/${encodeURIComponent(branch)}?${params}`;
+export function newFileUrl(repo, branch, content, date = new Date()) {
+  const params = new URLSearchParams({ filename: savedConfigName(date), value: content });
+  return `https://github.com/${repo}/new/${encodeURIComponent(branch)}/${CONFIG_DIR}?${params}`;
 }

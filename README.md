@@ -33,7 +33,7 @@ Details: [docs/sections.md](docs/sections.md). Configuration reference:
 
 ## How it works
 
-Your dashboard repository contains only two short workflows and `dashboard.config.json`. Its workflow calls
+Your dashboard repository contains only two short workflows and its configuration (`dashboard-configs/`). Its workflow calls
 this repository's reusable workflow (`build.yml@v1`), which checks out this engine, clones the target
 read-only, analyzes it, and deploys the static site to your Pages. Everything runs with your repository's own
 automatic token. Read [docs/architecture.md](docs/architecture.md) and
