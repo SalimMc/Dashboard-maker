@@ -182,6 +182,12 @@ watchers are summed. Each member reads at most 500 commits from the API to link 
 a single repository) to keep big groups within the API quota. Star dates are not read for groups: the Trends
 stars chart comes from the daily snapshots.
 
+## Since this update
+
+Above the sections, a strip counts the commits, pull requests and issues that moved on GitHub after the build, and lists the last 12 when it
+is opened. It stays hidden while nothing happened. The page reads them from the GitHub API every two minutes while it is
+visible; the numbers of the sections wait for the next build. See [decision 23](decisions.md).
+
 ## Second screen
 
 The screen button of the top bar opens `#live`, a page made to stay open next to the code. Each part shows up when the dashboard

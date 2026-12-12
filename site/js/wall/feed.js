@@ -44,13 +44,13 @@ const textOf = ({ kind, pull }) => {
  * Row of the feed.
  * @param {object} event - Event.
  * @param {object} page - Page context.
- * @param {Set<string>} fresh - Events that have just arrived.
+ * @param {Set<string>} [fresh] - Events that have just arrived.
  * @returns {string} HTML.
  */
-function row(event, page, fresh) {
+export function eventRow(event, page, fresh) {
   const [mark] = KINDS[event.kind];
   const href = event.kind === 'commit' ? commitUrl(page, event) : itemUrl(page, event);
-  return `<li${fresh.has(event.id) ? ' class="fresh"' : ''}><span class="feed-mark" title="${esc(textOf(event))}">${mark}</span><div><a class="item" dir="auto" href="${esc(href)}" target="_blank" rel="noopener">${esc(event.title)}</a>
+  return `<li${fresh?.has(event.id) ? ' class="fresh"' : ''}><span class="feed-mark" title="${esc(textOf(event))}">${mark}</span><div><a class="item" dir="auto" href="${esc(href)}" target="_blank" rel="noopener">${esc(event.title)}</a>
     <span class="muted small"><bdi>${esc(nameOf(event.login, peopleOf(event, page)))}</bdi>${event.repo ? ` · <bdi>${esc(baseName(event.repo))}</bdi>` : ''} · ${esc(ago(event.time))}</span></div></li>`;
 }
 
@@ -71,7 +71,7 @@ export function followGitHub(wall, { repos, facts, page, since, signal, onCount 
 
   const draw = (fresh = []) => {
     const ids = new Set(fresh.map((e) => e.id));
-    $('.wall-feed ol', wall).innerHTML = feed.map((e) => row(e, page, ids)).join('') || `<li class="muted">${esc(t('Nothing yet.'))}</li>`;
+    $('.wall-feed ol', wall).innerHTML = feed.map((e) => eventRow(e, page, ids)).join('') || `<li class="muted">${esc(t('Nothing yet.'))}</li>`;
   };
   const announce = (event) => {
     const [mark, , symbols] = KINDS[event.kind];

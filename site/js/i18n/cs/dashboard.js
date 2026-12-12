@@ -8,6 +8,7 @@ export default {
   'No section is selected. Open the settings to pick some.': 'Není vybraná žádná sekce. Nějakou vyber v nastavení.',
   'View on GitHub': 'Zobrazit na GitHubu',
   'updated {when}': 'aktualizováno {when}',
+  'Since this update': 'Od této aktualizace',
   'The dashboard could not be built': 'Dashboard se nepodařilo sestavit',
   'Could not load the dashboard': 'Dashboard se nepodařilo načíst',
   'As configured': 'Podle konfigurace',

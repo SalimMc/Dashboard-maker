@@ -8,6 +8,7 @@ export default {
   'No section is selected. Open the settings to pick some.': 'لم يتم اختيار أي قسم. افتح الإعدادات لاختيار بعضها.',
   'View on GitHub': 'عرض على GitHub',
   'updated {when}': 'آخر تحديث {when}',
+  'Since this update': 'منذ هذا التحديث',
   'The dashboard could not be built': 'تعذّر بناء لوحة المعلومات',
   'Could not load the dashboard': 'تعذّر تحميل لوحة المعلومات',
   'As configured': 'حسب الإعداد',

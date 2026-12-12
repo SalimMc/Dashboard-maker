@@ -96,10 +96,11 @@
 .live-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); animation: ping 2s ease-out infinite; }
 .live-dot.off { background: var(--muted); animation: none; }
 @keyframes ping { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 60%, transparent); } to { box-shadow: 0 0 0 14px transparent; } }
-.wall-feed ol { flex: 1; min-height: 0; margin: 12px 0 0; padding: 0; overflow: hidden; list-style: none; mask-image: linear-gradient(black 78%, transparent); }
-.wall-feed li { display: flex; gap: 12px; padding: .65em 0; border-bottom: 1px solid var(--border); }
-.wall-feed li > div { min-width: 0; } .wall-feed .item { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wall-feed .fresh { animation: arrive 6s ease-out; }
+.feed { margin: 12px 0 0; padding: 0; list-style: none; }
+.wall-feed .feed { flex: 1; min-height: 0; overflow: hidden; mask-image: linear-gradient(black 78%, transparent); }
+.feed li { display: flex; gap: 12px; padding: .65em 0; border-bottom: 1px solid var(--border); }
+.feed li > div { min-width: 0; } .feed .item { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feed .fresh { animation: arrive 6s ease-out; }
 @keyframes arrive { 0% { opacity: 0; transform: translateY(-30px); } 8% { opacity: 1; transform: none; } 8%, 60% { background: var(--accent-soft); } }
 .focus { display: flex; align-items: center; gap: 16px; padding: 14px 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; text-align: start; cursor: pointer; }
 .focus:hover { border-color: var(--accent); } .focus strong { display: block; font-size: 1.1em; }

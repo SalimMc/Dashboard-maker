@@ -64,7 +64,7 @@ The site is static HTML, CSS and native ES modules, plus Chart.js from a CDN. It
   page; otherwise shows the section named in the URL hash. Only the open section is in the page. `tabs.js` decides
   the tabs: one per group-wide section, then "By repository", which gathers the sections carrying a `repo`. `#settings`
   (`settings.js`) links to the setup page and holds the display choices of the visitor. `#live` (`js/wall/`) is the second screen:
-  `facts.js` takes what it shows from `data.json`, `scenes.js` draws it, and `feed.js` reads GitHub every minute. An open page looks for new data every hour at five past and when the visitor comes back to it (`live.js`) and redraws itself in
+  `facts.js` takes what it shows from `data.json`, `scenes.js` draws it, and `feed.js` reads GitHub every minute. Above the sections, `since.js` says what happened on GitHub since the build. An open page looks for new data every hour at five past and when the visitor comes back to it (`live.js`) and redraws itself in
   place; it reloads when the engine version changed too.
 - `setup.html` + `js/setup/main.js`: the setup, in two pages of one document: the links, then `#config`. It reads
   the target with the public GitHub API from the visitor's browser, runs the **same** detection code as the build, and
@@ -122,7 +122,7 @@ the build always detect the same type.
 │       ├── sections/        one renderer per section, registry in index.js; parts of the big ones next to them
 │       │                    (activity-period, activity-markdown, pull-board, code-hotspots, trends-daily, profile-figures, awards-catalog, awards-live, ranking, data-diagram, project-report,
 │       │                    screen-card, screen-status, screen-timeline)
-│       ├── dashboard/       dashboard page entry, tabs, settings page, themes (gallery), live (new data in an open page)
+│       ├── dashboard/       dashboard page entry, tabs, settings page, themes (gallery), live (new data in an open page), since (what happened after the build)
 │       ├── wall/            second screen: entry, facts, scenes, feed and github (what happens now), focus (timer)
 │       └── setup/           setup: entry, state and read-target (choices), probe (GitHub reads), memory (what was
 │                            already read), ranking

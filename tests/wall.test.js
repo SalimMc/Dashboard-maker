@@ -4,10 +4,11 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { eventsSince } from '../site/js/dashboard/since.js';
 import { places } from '../site/js/sections/ranking.js';
 import { dayFacts, planets, wallFacts, wallRepos } from '../site/js/wall/facts.js';
 import { clockOf, focusAt } from '../site/js/wall/focus.js';
-import { commitEvents, itemEvents, mergeFeed, nextReads, runState } from '../site/js/wall/github.js';
+import { commitEvents, itemEvents, mergeFeed, nextReads, runState, searches } from '../site/js/wall/github.js';
 import { SCENES } from '../site/js/wall/scenes.js';
 
 const MINUTE = 60000;
@@ -85,4 +86,22 @@ test('the focus timer alternates 25 minutes of work and 5 of rest', () => {
 
 test('equal values share a place in a ranking', () => {
   assert.deepEqual(places([['a', 9], ['b', 9], ['c', 4], ['d', 1]]), [1, 1, 3, 4]);
+});
+
+test('the strip of the pages counts what happened after the build only', () => {
+  const since = '2026-12-12T10:00:00.000Z';
+  const item = (number, more) => ({ number, title: 'x', state: 'open', repository_url: 'https://api.github.com/repos/o/a', created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-12T11:00:00Z', ...more });
+  const commit = (sha, date) => ({ sha, repository: { full_name: 'o/a' }, commit: { message: 'm', committer: { date } } });
+  const items = { items: [
+    item(1, { pull_request: {} }),
+    item(2),
+    item(3, { pull_request: { merged_at: '2026-12-02T00:00:00Z' }, state: 'closed' }), // a comment on a pull request merged before
+  ] };
+  const commits = { total_count: 2, items: [commit('new', '2026-12-12T13:00:00.000+01:00'), commit('old', '2026-12-12T09:59:00Z')] };
+  const found = eventsSince({ items, commits }, since);
+  assert.deepEqual([found.commits, found.pulls, found.issues, found.events[0].id], [1, 1, 1, 'new']);
+  assert.equal(eventsSince({ commits: { ...commits, total_count: 250 } }, since).commits, 250);
+  assert.deepEqual(eventsSince({}, since).events, []);
+  const paths = searches(['o/a'], { commits: since, items: since, max: 100 }).map((r) => decodeURIComponent(r.path));
+  assert.ok(paths.every((path) => path.includes(`:>=${since}`) && path.includes('per_page=100')));
 });

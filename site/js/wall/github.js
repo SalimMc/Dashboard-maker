@@ -1,7 +1,8 @@
 /**
- * @file What happens on GitHub while the second screen is open, read from the visitor's browser with the public API, without
- * an account. Its limits are those of the internet connection: 10 searches per minute, and 60 other requests per hour. One
- * search covers every repository, so commits, pull requests and issues are searched; only the checks need the others.
+ * @file What happens on GitHub while the second screen or a page of the dashboard (js/dashboard/since.js) is open, read from the
+ * visitor's browser with the public API, without an account. Its limits are those of the internet connection: 10 searches per
+ * minute, and 60 other requests per hour. One search covers every repository, so commits, pull requests and issues are searched;
+ * only the checks need the others.
  */
 
 const API = 'https://api.github.com';
@@ -9,17 +10,29 @@ const API = 'https://api.github.com';
 const CHECKS_EVERY = 2;
 
 /**
+ * Searches of what happened in repositories.
+ * @param {string[]} repos - Repositories.
+ * @param {{commits: string, items?: string, max?: number}} options - ISO date or day the commits are read from (GitHub refuses a
+ *   search of commits without any criterion), the same for pull requests and issues (any date by default), most results of each.
+ * @returns {{kind: 'items'|'commits', limit: 'search', path: string}[]} What to read; nothing without repositories.
+ */
+export function searches(repos, { commits, items, max = 20 }) {
+  if (!repos.length) return [];
+  const all = repos.map((r) => `repo:${r}`).join(' ');
+  const search = (kind, where, query) => ({ kind, limit: 'search', path: `/search/${where}&per_page=${max}&q=${encodeURIComponent(query)}` });
+  return [search('items', 'issues?sort=updated', items ? `${all} updated:>=${items}` : all), search('commits', 'commits?sort=committer-date', `${all} committer-date:>=${commits}`)];
+}
+
+/**
  * Requests of one minute.
  * @param {number} minute - Minutes since the screen opened.
  * @param {string[]} repos - Repositories, the most active first.
- * @param {string} since - Day (YYYY-MM-DD) the commits are read from: GitHub refuses a search of commits without any criterion.
+ * @param {string} since - Day (YYYY-MM-DD) the commits are read from.
  * @returns {{kind: 'items'|'commits'|'runs', limit: 'search'|'core', path: string}[]} What to read, and the limit it counts for.
  */
 export function nextReads(minute, repos, since) {
   if (!repos.length) return [];
-  const all = repos.map((r) => `repo:${r}`).join(' ');
-  const search = (kind, where, query) => ({ kind, limit: 'search', path: `/search/${where}&per_page=20&q=${encodeURIComponent(query)}` });
-  const reads = [search('items', 'issues?sort=updated', all), search('commits', 'commits?sort=committer-date', `${all} committer-date:>=${since}`)];
+  const reads = searches(repos, { commits: since });
   if (minute % CHECKS_EVERY === 0) reads.push({ kind: 'runs', limit: 'core', path: `/repos/${repos[0]}/actions/runs?event=push&per_page=1` });
   return reads;
 }

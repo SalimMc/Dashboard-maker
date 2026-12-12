@@ -26,7 +26,7 @@ const IDLE_MS = 3000;
  */
 const frame = () => `<div class="wall"><section class="wall-stage"><div class="wall-scene"></div><nav class="wall-dots" aria-label="${esc(t('Scenes'))}"></nav></section>
   <aside class="wall-side"><header><div class="wall-time" dir="ltr"></div><div class="wall-date"></div><a class="wall-ci" target="_blank" rel="noopener" hidden></a></header>
-    <section class="wall-feed"><h2><i class="live-dot"></i>${esc(t('Live on GitHub'))}</h2><ol></ol></section>${focusHtml()}</aside>
+    <section class="wall-feed"><h2><i class="live-dot"></i>${esc(t('Live on GitHub'))}</h2><ol class="feed"></ol></section>${focusHtml()}</aside>
   <div class="wall-news" role="status"></div>
   <div class="wall-controls"><button type="button" class="icon-btn" data-do="pause" title="${esc(t('Pause'))}" aria-label="${esc(t('Pause'))}" aria-pressed="false">❚❚</button>
     <button type="button" class="icon-btn" data-do="full" title="${esc(t('Full screen'))}" aria-label="${esc(t('Full screen'))}">⛶</button>

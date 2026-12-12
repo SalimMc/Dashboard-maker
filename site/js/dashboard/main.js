@@ -7,7 +7,7 @@
  *   - otherwise       -> shows the section named in the URL hash (#code), or the first one. Tabs and the
  *                        "By repository" page are described in tabs.js, the Settings page (#settings) in settings.js,
  *                        the second screen (#live) in js/wall/.
- * An open page takes the new data after each build (live.js).
+ * An open page takes the new data after each build (live.js), and says above the sections what happened since (since.js).
  * Only the open section is in the page: it is drawn when it opens, and again when the theme or the language changes. A section
  * with a `repo` is rendered as if the dashboard were about that repository.
  */
@@ -27,10 +27,14 @@ import { targetUrl } from '../shared/targets.js';
 import { openWall, WALL } from '../wall/index.js';
 import { updateFor, watchData } from './live.js';
 import { renderSettings, SETTINGS } from './settings.js';
+import { watchSince } from './since.js';
 import { onPage, repoHash, repoNav, resolveHash, tabLinks } from './tabs.js';
 
 /** Dictionary files this page needs (site/js/i18n/). */
 const TEXTS = ['common', 'catalog', 'dashboard', 'sections', 'awards', 'records', 'project', 'special', 'wall'];
+
+/** Shows what happened since the data was built, or hides it. */
+const showSince = watchSince($('#since'));
 
 /** Ends the second screen when it is open. */
 let closeWall = () => {};
@@ -78,11 +82,13 @@ function renderSection(el, section, page) {
  * @returns {void}
  */
 function show(data, page, opening) {
-  if (location.hash === `#${WALL}`) {
+  const settings = location.hash === `#${SETTINGS}`;
+  const wall = location.hash === `#${WALL}`;
+  showSince(settings || wall ? null : data, page); // the second screen reads GitHub itself
+  if (wall) {
     closeWall = openWall($('#main'), data, page);
     return;
   }
-  const settings = location.hash === `#${SETTINGS}`;
   const { tab, section } = settings ? {} : resolveHash(data.sections, location.hash.slice(1));
   $('#tabs').innerHTML = tabLinks(data.sections, tab);
   $('#settingsBtn').classList.toggle('on', settings);
@@ -146,6 +152,7 @@ function draw(data, opening = false) {
   Object.assign($('#targetLink'), { href: targetUrl(data.target), textContent: label === title ? t('View on GitHub') : label });
   showAge(data);
   if (data.fatal) {
+    showSince(null);
     $('#main').innerHTML = errorCard(t('The dashboard could not be built'), data.fatal);
     return;
   }
