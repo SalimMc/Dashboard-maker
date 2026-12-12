@@ -63,7 +63,8 @@ The site is static HTML, CSS and native ES modules, plus Chart.js from a CDN. It
 - `index.html` + `js/dashboard/main.js`: loads `data.json`; if not configured, redirects to the setup
   page; otherwise shows the section named in the URL hash. Only the open section is in the page. `tabs.js` decides
   the tabs: one per group-wide section, then "By repository", which gathers the sections carrying a `repo`. `#settings`
-  (`settings.js`) links to the setup page and holds the display choices of the visitor.
+  (`settings.js`) links to the setup page and holds the display choices of the visitor. An open page looks for new data every five minutes (`live.js`) and redraws itself in
+  place; it reloads when the engine version changed too.
 - `setup.html` + `js/setup/main.js`: the setup, in two pages of one document: the links, then `#config`. It reads
   the target with the public GitHub API from the visitor's browser, runs the **same** detection code as the build, and
   generates the config. `state.js` holds the choices and turns them into a config without touching the DOM;
@@ -111,7 +112,7 @@ the build always detect the same type.
 │       ├── i18n/            one folder per language: common, catalog, dashboard, sections, setup
 │       ├── sections/        one renderer per section, registry in index.js; parts of the big ones next to them
 │       │                    (activity-period, activity-markdown, pull-board, code-hotspots, trends-daily)
-│       ├── dashboard/       dashboard page entry, tabs, settings page
+│       ├── dashboard/       dashboard page entry, tabs, settings page, live (new data in an open page)
 │       └── setup/           setup: entry, state and read-target (choices), probe (GitHub reads), memory (what was
 │                            already read), ranking
 │                            (picking repositories), current (reconfiguring), links-page and config-page

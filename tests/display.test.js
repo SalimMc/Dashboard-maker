@@ -7,6 +7,7 @@ import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fmtDateTime, fmtHour, periodLabels, perPeriod, setDateStyle, weekdayOrder } from '../site/js/core/dates.js';
 import { defaultTitle, LOGO, pictureOf } from '../site/js/core/identity.js';
+import { untilNextCheck, updateFor } from '../site/js/dashboard/live.js';
 import { BY_REPO, repoNav, resolveHash, sameSection, tabLinks } from '../site/js/dashboard/tabs.js';
 import { searchZones } from '../site/js/setup/timezones.js';
 import { createPeriod } from '../site/js/shared/period.js';
@@ -96,4 +97,15 @@ test('the sections of each repository are gathered in one tab', () => {
   const nav = repoNav(sections, aActivity);
   assert.match(nav, /pick-pill on" href="#activity--o--a"/);
   assert.match(nav, /href="#overview--o--b"/);
+});
+
+test('an open page checks every five minutes of the clock, and only changes with new data', () => {
+  const at = (time) => Date.parse(`2026-12-12T${time}Z`);
+  assert.equal(untilNextCheck(at('10:04:00')), 60000);
+  assert.equal(untilNextCheck(at('10:05:00')), 300000);
+  const shown = { configured: true, engine: '1.0.0', generatedAt: 'a' };
+  assert.equal(updateFor(shown, { ...shown }), 'keep');
+  assert.equal(updateFor(shown, { ...shown, generatedAt: 'b' }), 'draw');
+  assert.equal(updateFor(shown, { ...shown, generatedAt: 'b', engine: '1.1.0' }), 'reload');
+  assert.equal(updateFor(shown, { configured: false }), 'reload');
 });

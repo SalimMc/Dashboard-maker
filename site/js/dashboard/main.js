@@ -6,6 +6,7 @@
  *   - fatal error     -> shows it (repository not found, too big…);
  *   - otherwise       -> shows the section named in the URL hash (#code), or the first one. Tabs and the
  *                        "By repository" page are described in tabs.js, the Settings page (#settings) in settings.js.
+ * An open page takes the new data after each build (live.js).
  * Only the open section is in the page: it is drawn when it opens, and again when the theme or the language changes. A section
  * with a `repo` is rendered as if the dashboard were about that repository.
  */
@@ -20,6 +21,7 @@ import { readPreferences } from '../core/preferences.js';
 import { initTheme } from '../core/theme.js';
 import { errorCard } from '../core/ui.js';
 import { targetUrl } from '../shared/targets.js';
+import { updateFor, watchData } from './live.js';
 import { renderSettings, SETTINGS } from './settings.js';
 import { repoNav, resolveHash, tabLinks } from './tabs.js';
 
@@ -90,6 +92,21 @@ function setLanguage(id) {
 }
 
 /**
+ * Writes how old the data is.
+ * @param {object} data - data.json content.
+ * @returns {void}
+ */
+function showAge(data) {
+  Object.assign($('#updated'), { textContent: t('updated {when}', { when: ago(data.generatedAt) }), title: fmtDateTime(data.generatedAt) });
+}
+
+/**
+ * Reads data.json.
+ * @returns {Promise<object>} Its content.
+ */
+const readData = () => fetch('data.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`data.json: HTTP ${r.status}`))));
+
+/**
  * Draws the whole page in the current language, theme and preferences.
  * @param {object} data - data.json content.
  * @returns {void}
@@ -102,7 +119,7 @@ function draw(data) {
   $('#title').textContent = title;
   const label = labelOf(data.target);
   Object.assign($('#targetLink'), { href: targetUrl(data.target), textContent: label === title ? t('View on GitHub') : label });
-  Object.assign($('#updated'), { textContent: t('updated {when}', { when: ago(data.generatedAt) }), title: fmtDateTime(data.generatedAt) });
+  showAge(data);
   if (data.fatal) {
     $('#main').innerHTML = errorCard(t('The dashboard could not be built'), data.fatal);
     return;
@@ -112,10 +129,11 @@ function draw(data) {
 
 /**
  * Builds the page from data.json, and redraws it when something it depends on changes.
- * @param {object} data - data.json content.
+ * @param {object} first - data.json content.
  * @returns {void}
  */
-function build(data) {
+function build(first) {
+  let data = first;
   const redraw = () => draw(data);
   showPicture(pictureOf(data.target, data.settings));
   wireLanguage($('#language'), TEXTS, redraw);
@@ -124,12 +142,22 @@ function build(data) {
     redraw();
     scrollTo(0, 0);
   });
+  watchData(readData, (found) => {
+    const update = updateFor(data, found);
+    if (update === 'reload') location.reload();
+    else if (update === 'keep') showAge(data);
+    else {
+      const y = scrollY;
+      data = found;
+      redraw();
+      scrollTo(0, y);
+    }
+  });
   redraw();
 }
 
 loadLanguage(TEXTS)
-  .then(() => fetch('data.json', { cache: 'no-store' }))
-  .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`data.json: HTTP ${r.status}`))))
+  .then(readData)
   .then((data) => (data.configured ? build(data) : location.replace('setup.html')))
   .catch((err) => {
     $('#main').innerHTML = errorCard(t('Could not load the dashboard'), err.message);
