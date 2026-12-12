@@ -31,7 +31,7 @@ const row = (r, short) => [
  */
 export function render(el, data) {
   const { totals, repos } = data;
-  const cols = [{ label: t('Repository') }, { label: t('Type') }, { label: t('Language') }, { label: t('Commits'), num: true }, { label: t('People'), num: true },
+  const cols = [{ label: t('Repository') }, { label: t('Type') }, { label: t('Main language') }, { label: t('Commits'), num: true }, { label: t('People'), num: true },
     { label: t('Open PRs'), num: true }, { label: t('Open issues'), num: true }, { label: t('Lines'), num: true }, { label: t('Lines changed'), num: true }, { label: t('Last commit'), num: true }];
   const skipped = data.skipped.map((s) => [esc(s.repo), esc(t(s.reason))]);
   const short = new Set(repos.map((r) => r.repo.split('/')[0])).size === 1;

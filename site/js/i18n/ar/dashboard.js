@@ -136,4 +136,5 @@ export default {
   'Opened': 'المفتوحة',
   'Closed': 'المغلقة',
   '# section': { zero: '# قسم', one: 'قسم واحد', two: 'قسمان', few: '# أقسام', many: '# قسمًا', other: '# قسم' },
+  'Main language': 'لغة البرمجة',
 };

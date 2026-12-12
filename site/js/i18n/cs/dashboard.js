@@ -136,4 +136,5 @@ export default {
   'Opened': 'Otevřené',
   'Closed': 'Zavřené',
   '# section': { one: '# sekce', few: '# sekce', many: '# sekce', other: '# sekcí' },
+  'Main language': 'Programovací jazyk',
 };

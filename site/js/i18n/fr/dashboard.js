@@ -136,4 +136,5 @@ export default {
   'Opened': 'Ouvertes',
   'Closed': 'Fermées',
   '# section': { one: '# section', other: '# sections' },
+  'Main language': 'Langage',
 };
