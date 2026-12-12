@@ -29,10 +29,14 @@ yet, the site shows the **setup page**.
 1. Paste the link of a public repository (`https://github.com/owner/name`), of a profile or organization
    (`https://github.com/name`), or several repository links separated by spaces (up to 10 here), and click
    **Analyze**. The page reads them with the public GitHub API and detects what kind of project each one is.
-   For a profile or organization, choose between its **profile** and **all its repositories** together; in the
-   second case, untick the repositories to leave out.
+   For a profile or organization, choose what to show:
+   - its **profile** (repositories, languages, contributions);
+   - **all its repositories** together: untick the ones to leave out, new ones join by themselves;
+   - **only the repositories you pick**, 10 at most. For a person, those with their most recent commits come
+     first, even when an organization hosts them, and the first 5 are ticked.
 2. Check the project type and the sections. The sections that fit the project are ticked; the others are
-   listed below in case you want them anyway.
+   listed below in case you want them anyway. With several repositories, each one also gets its own tabs
+   (Screens, Routes…): **Choose its sections** shows them and lets you change them.
 3. Click **Create the file on GitHub**. GitHub opens its editor with the configuration filled in (a new file of
    `dashboard-configs/`):
    scroll down and click **Commit changes**.
@@ -60,5 +64,6 @@ Every key is described in [configuration.md](configuration.md).
 |---|---|
 | The deploy job fails with "Get Pages site failed" | Pages is not enabled, see step 2. |
 | The run fails with "workflow was not found" or a permission error | The repository must be public, and **Settings → Actions → General → Workflow permissions** must allow reading. |
+| The run ends at once with "startup failure" | The workflow asks GitHub for more rights than `dashboard.yml` grants. Compare its `permissions` with [the ones listed here](workflows.md#permissions). |
 | The setup page says GitHub limits anonymous requests | The browser can make 60 GitHub API calls per hour. Wait, or write the config by hand from [the examples](../examples). |
 | The dashboard shows a red "could not be built" card | Read the message: a wrong repository name, a private repository, or a repository over the size limit (`limits.repoSizeMb`). The same message is shown as an annotation on the workflow run. |

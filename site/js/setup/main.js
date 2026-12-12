@@ -3,7 +3,7 @@
  *
  * Steps: 1. the person types a target (one repository, a profile or organization, or several repositories) and
  * clicks Analyze -> probe.js reads it from the public API and detects the project types; for a profile they may
- * choose a group of all its repositories instead; 2. they adjust type, sections and settings; 3. the page shows
+ * choose all its repositories, or pick some, instead; 2. they adjust type, sections and settings; 3. the page shows
  * the generated config and a link that opens GitHub's editor with it as a new file: one click on "Commit changes".
  * Reconfiguring (the dashboard's Reconfigure link) starts from the current config: step 1 is filled in and
  * analyzed at once, and step 2 shows the current choices. Everything happens in the browser: nothing is sent
@@ -14,71 +14,66 @@ import { $, $$, esc } from '../core/format.js';
 import { initTheme } from '../core/theme.js';
 import { buildConfig, DEFAULT_LIMITS, newFileUrl } from '../shared/config.js';
 import { projectType } from '../shared/project-types.js';
-import { repoSectionsFor } from '../shared/sections.js';
 import { parseTargets, targetLabel } from '../shared/targets.js';
+import { chosenRepoSections, chosenTarget, limitPicks, readSettings } from './choices.js';
 import { prefillOf, savedFor } from './current.js';
-import { probeOrgRepos, probeRepo, probeRepos, probeUser } from './probe.js';
-import { listedMembers, orgMembers, scopeChoice } from './group-views.js';
+import { detectRepo, MAX_PROBED, probeCommitRepos, probeOrgRepos, probeRepo, probeRepos, probeUser } from './probe.js';
+import { listedMembers, orgMembers, pickMembers, repoSectionsView, scopeChoice } from './group-views.js';
+import { initialPicks, rankRepos } from './ranking.js';
 import { errorsView, foundView, optionsStep, outputStep, targetStep } from './views.js';
 
 /**
  * Page state: what the build told us (host, existing and current config) and what the person picked.
- * `login` and `orgRepos` serve the profile / group choice; `members` holds the probed repositories of a list.
+ * For a profile: `account` (GET /users), `scope` ('profile', 'group' or 'pick') and the repositories read for the
+ * last two (`orgRepos`, `ranked`). `members`: repositories of a group whose sections are shown, with their detection.
  */
-const state = { host: { repo: null, branch: 'main' }, exists: false, saved: null, target: null, detection: null, settings: null, login: null, orgRepos: null, members: null };
+const state = { host: { repo: null, branch: 'main' }, exists: false, saved: null, target: null, detection: null, settings: null, account: null, scope: null, orgRepos: null, ranked: null, members: [] };
 
 /**
- * Reads the settings fields, to keep them when step 2 is drawn again.
- * @returns {{title: string, timezone: string, hideBots: boolean}} Current settings.
+ * Most repositories that can be picked: what this page can read again when reconfiguring, within the config's limit.
+ * @returns {number} Limit.
  */
-const readSettings = () => ({ title: $('#title').value, timezone: $('#timezone').value, hideBots: $('#hideBots')?.checked ?? true });
-
-/**
- * Per-repository sections of a group of listed repositories, only for repositories where the person changed
- * the recommended choice (the others follow their detection at each build). An organization group has no
- * per-repository choice on this page: it keeps those of the current config.
- * @returns {Record<string, string[]>} repoSections of the config.
- */
-function chosenRepoSections() {
-  if (!state.members) return savedFor(state.saved, state.target)?.repoSections || {};
-  const out = {};
-  for (const m of state.members) {
-    const picked = $$('input[name=repoSection]:checked').filter((i) => i.dataset.repo === m.repo).map((i) => i.value);
-    const recommended = repoSectionsFor(m.detection).filter((s) => s.isRecommended).map((s) => s.id);
-    if (picked.join() !== recommended.join()) out[m.repo] = picked;
-  }
-  return out;
-}
-
-/**
- * The target written in the config: an organization group drops the unticked repositories.
- * @returns {object} Target.
- */
-function chosenTarget() {
-  const t = state.target;
-  if (t.kind !== 'group' || !t.org) return t;
-  const exclude = $$('input[name=member]').filter((i) => !i.checked).map((i) => i.value);
-  return exclude.length ? { ...t, exclude } : t;
-}
+const maxPicks = () => Math.min(MAX_PROBED, state.saved?.limits.groupRepos ?? MAX_PROBED);
 
 /**
  * Reads the choices from the form and writes the config text and the GitHub link.
  * @returns {void}
  */
 function updateOutput() {
+  if (state.scope === 'pick') limitPicks(maxPicks());
+  const target = chosenTarget(state);
+  const btn = $('#createBtn');
+  $('#copyBtn').disabled = !target;
+  if (!target) {
+    btn.removeAttribute('href');
+    $('#output').value = 'Tick at least one repository.';
+    return;
+  }
   const sections = $$('input[name=section]:checked').map((i) => i.value);
   const settings = { title: $('#title').value.trim() || null, timezone: $('#timezone').value.trim() || 'UTC' };
   if ($('#hideBots')) settings.hideBots = $('#hideBots').checked;
   const type = $('#projectType')?.value;
   const config = buildConfig({
-    target: chosenTarget(), projectType: type && type !== state.detection?.detectedType ? type : null, sections, repoSections: chosenRepoSections(), settings,
+    target, projectType: type && type !== state.detection?.detectedType ? type : null, sections, repoSections: chosenRepoSections(state, target), settings,
     limits: state.saved?.limits,
   });
   const text = `${JSON.stringify(config, null, 2)}\n`;
   $('#output').value = text;
-  const btn = $('#createBtn');
+  $('#title').placeholder = targetLabel(target);
   if (!state.host.repo) btn.removeAttribute('href');
   else btn.href = newFileUrl(state.host.repo, state.host.branch, text);
+}
+
+/**
+ * Repositories of the current target, for step 2.
+ * @param {object | null} saved - Current config when it is about the same target.
+ * @returns {string} HTML, empty when the target is not a group.
+ */
+function membersView(saved) {
+  if (state.target.kind !== 'group') return '';
+  if (state.scope === 'pick') return pickMembers(state.ranked, state.target.repos, maxPicks());
+  if (state.scope === 'group') return orgMembers(state.orgRepos, (saved?.limits ?? DEFAULT_LIMITS).groupRepos, saved?.target.exclude);
+  return listedMembers(state.members, saved?.repoSections);
 }
 
 /**
@@ -88,9 +83,7 @@ function updateOutput() {
 function drawOptions() {
   const t = state.target;
   const saved = savedFor(state.saved, t);
-  const members = t.kind !== 'group' ? '' : t.org ? orgMembers(state.orgRepos, DEFAULT_LIMITS.groupRepos, saved?.target.exclude)
-    : listedMembers(state.members, saved?.repoSections || {});
-  $('#options').innerHTML = optionsStep(t, state.detection, state.settings, members, saved?.sections ?? null) + outputStep(state.host, state.exists);
+  $('#options').innerHTML = optionsStep(t, state.detection, state.settings, membersView(saved), saved?.sections ?? null) + outputStep(state.host, state.exists);
   $('#projectType')?.addEventListener('change', (e) => {
     state.detection = { ...state.detection, type: e.target.value, label: projectType(e.target.value).label };
     state.settings = readSettings();
@@ -104,17 +97,41 @@ function drawOptions() {
 }
 
 /**
- * Switches a profile between a profile dashboard and a group of all its repositories.
- * @param {'profile'|'group'} scope - Chosen option.
+ * Switches what is shown of a profile, reading its repositories the first time they are needed.
+ * @param {'profile'|'group'|'pick'} scope - Chosen option.
  * @returns {Promise<void>} Resolves when step 2 is drawn again.
  */
 async function changeScope(scope) {
   if ($('#title')) state.settings = readSettings();
-  if (scope === 'group') {
-    state.orgRepos ??= await probeOrgRepos(state.login);
-    state.target = { kind: 'group', org: state.login };
-  } else state.target = { kind: 'user', login: state.login };
+  const { login, type } = state.account;
+  if (scope !== 'profile') state.orgRepos ??= await probeOrgRepos(login);
+  if (scope === 'pick') state.ranked ??= rankRepos(state.orgRepos, type === 'User' ? await probeCommitRepos(login) : []);
+  if (scope === 'profile') state.target = { kind: 'user', login };
+  else if (scope === 'group') state.target = { kind: 'group', org: login };
+  else state.target = { kind: 'group', repos: initialPicks(state.ranked, state.saved?.target.repos || [], maxPicks()) };
+  Object.assign(state, { scope, members: [] });
   drawOptions();
+}
+
+/**
+ * Handles "Choose its sections": reads the repository, then replaces the button with its sections.
+ * @param {HTMLButtonElement} button - The clicked button.
+ * @returns {Promise<void>} Resolves when the sections, or the error, are shown.
+ */
+async function openSections(button) {
+  const repo = button.dataset.sections;
+  button.disabled = true;
+  button.textContent = 'Reading…';
+  try {
+    const member = { repo, detection: (await detectRepo(repo)).detection };
+    if (!button.isConnected) return; // step 2 was drawn again meanwhile
+    state.members.push(member);
+    button.parentElement.innerHTML = repoSectionsView(member, savedFor(state.saved, state.target)?.repoSections);
+    updateOutput();
+  } catch (err) {
+    button.disabled = false;
+    button.textContent = `${err.message} Try again`;
+  }
 }
 
 /**
@@ -146,13 +163,14 @@ async function analyze(event) {
   status.className = 'status muted';
   status.textContent = `Reading ${targetLabel(target)}…`;
   $('#options').innerHTML = '';
-  Object.assign(state, { login: target.login || null, orgRepos: null, members: null });
+  Object.assign(state, { account: null, scope: null, orgRepos: null, ranked: null, members: [] });
   try {
     const found = await probe(target);
     const orgGroup = { kind: 'group', org: target.login };
     const scope = target.kind === 'user' && savedFor(state.saved, orgGroup) ? 'group' : 'profile';
     const saved = scope === 'group' ? savedFor(state.saved, orgGroup) : savedFor(state.saved, target);
     state.target = target;
+    if (target.kind === 'user') Object.assign(state, { account: found.info, scope });
     state.detection = found.detection ? { ...found.detection, detectedType: found.detection.type } : null;
     if (state.detection && saved?.projectType) state.detection = { ...state.detection, type: saved.projectType, label: projectType(saved.projectType).label };
     const s = saved?.settings;
@@ -182,6 +200,7 @@ function start(data) {
     if (e.target.name !== 'scope') return;
     changeScope(e.target.value).catch((err) => $('#status').insertAdjacentHTML('beforeend', `<p class="status bad">${esc(err.message)}</p>`));
   });
+  $('#options').addEventListener('click', (e) => e.target.dataset.sections && openSections(e.target));
   $('#options').addEventListener('input', (e) => e.target.id !== 'projectType' && updateOutput());
   $('#options').addEventListener('change', (e) => e.target.id !== 'projectType' && updateOutput());
   if (state.saved) $('#targetForm').requestSubmit(); // reconfiguring: show the current choices at once

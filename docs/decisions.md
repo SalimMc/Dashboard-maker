@@ -133,3 +133,16 @@ a new file; its "edit" page cannot be prefilled. A new file per save makes recon
 **Rejected**: *editing `dashboard.config.json` in place* (the person must paste the whole content over the old
 one, the step people got wrong); *letting the build delete older files* (the build would need write access to
 the default branch, which it does not have, see [security.md](security.md)).
+
+## 14. Picked repositories are a plain list, ordered by the person's recent commits
+
+**Decision**: picking repositories of a profile on the setup page writes an ordinary group
+(`{ "kind": "group", "repos": [ … ] }`). GitHub's commit search orders the candidates; sections of one repository
+are read only when the person opens them.
+
+**Why**: the build needs nothing new, and the chosen repositories never change by themselves. Commit search finds
+the work done in organizations, which the repository list of an account misses, for 3 calls outside the 60 per hour.
+Reading a repository on demand keeps accounts with many repositories within that limit.
+
+**Rejected**: *choosing the most active repositories again at each build* (the dashboard would silently change
+subject); *counting commits with one call per repository* (too many calls for an anonymous visitor).

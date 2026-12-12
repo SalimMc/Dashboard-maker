@@ -14,5 +14,6 @@
 | **Setup page** can make 60 API calls per hour per visitor | Anonymous GitHub API limit. | Write the config by hand from [the examples](../examples). |
 | **Snapshot metrics start at the first build** (watchers, followers…) | GitHub does not publish their past values. Lines, open issues, contributors and stars are rebuilt from history instead. | — |
 | **Groups cost one clone per member** and more API calls | Each member is cloned and read. | `limits.groupRepos` (20) caps the members; lower the other limits for big organizations. |
-| **The setup page reads at most 10 listed repositories** | 2 anonymous API calls each, of 60 per hour. | Use an organization link, or write the config by hand. |
+| **The setup page takes at most 10 listed or picked repositories** | 2 anonymous API calls each, of 60 per hour. | Choose all the repositories of an account, or write the config by hand (`limits.groupRepos`, 20 by default). |
+| **"Recent commits" when picking repositories** cover the last 300 public commits of a person | GitHub's commit search, which trusts the author and date written in each commit: famous names are sometimes used by others. | It only orders the list and ticks the first ones: check the ticked repositories. |
 | **Star dates** are read only up to 1000 stars | One API call per 100 stars. | Snapshots take over from the first build. |

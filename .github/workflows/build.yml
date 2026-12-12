@@ -11,8 +11,10 @@
 #                                   history.json from the caller's `data` branch, run scripts/build.js, upload
 #                                   the site and the updated history.json as artifacts. All engine code runs here,
 #                                   so it can never write to the dashboard repository.
-#   save-history  contents: write   a few shell lines, no engine code: commit history.json to `data` and push.
-#                                   With `contents: read` in the caller, only this job fails to push (a warning).
+#   save-history  (the caller's)    a few shell lines, no engine code: commit history.json to `data` and push.
+#                                   It declares no permissions on purpose: GitHub refuses to start the whole
+#                                   workflow when a job asks for more than the caller grants, and dashboards
+#                                   created before v1.1.0 grant `contents: read`. There, only the push fails (a warning).
 #   deploy        pages: write      publish the site to Pages.
 #
 # The analyzed repository is cloned and read by the build but never executed (docs/security.md).
@@ -98,8 +100,7 @@ jobs:
     if: needs.build.outputs.history == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: write
+    # No `permissions` here: see the header.
     steps:
       - uses: actions/download-artifact@v4
         with:

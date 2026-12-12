@@ -99,7 +99,8 @@ the build always detect the same type.
 │       ├── core/            browser helpers: format, ui (HTML pieces), charts, links (files, commits), theme
 │       ├── sections/        one renderer per section, registry in index.js
 │       ├── dashboard/       dashboard page entry
-│       └── setup/           setup page: entry, probe (GitHub reads), current (reconfiguring), views and group-views (HTML)
+│       └── setup/           setup page: entry, probe (GitHub reads), current (reconfiguring), ranking and
+│                            choices (picking repositories, reading the form), views and group-views (HTML)
 └── tests/                   node:test suites, including the code-rule checks
 ```
 

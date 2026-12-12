@@ -35,7 +35,7 @@ Jobs, each with only the permissions it needs:
 | Job | Permissions | Does |
 |---|---|---|
 | **build** | `contents: read` | check out the caller's repository into `host/` and the engine into `engine/` (both without persisted credentials), set up Node 24, read the history ([below](#history)), run `node engine/scripts/build.js --out public --history history/history.json`, upload `public/` as the Pages artifact and `history.json` as the `dashboard-history` artifact (kept one day) |
-| **save-history** | `contents: write` | only when the build produced `history.json`: commit it to the `data` branch and push. A few shell lines, no engine code |
+| **save-history** | the caller's | only when the build produced `history.json`: commit it to the `data` branch and push. A few shell lines, no engine code |
 | **deploy** | `pages: write`, `id-token: write` | `actions/configure-pages` then `actions/deploy-pages` into the `github-pages` environment |
 
 All engine code runs in **build**, whose token cannot write anything, even to the dashboard repository. The
@@ -53,7 +53,10 @@ Why `engine-ref` exists: a called workflow cannot know which ref it was called w
 | `pages: write` | deploy to Pages |
 | `id-token: write` | required by `actions/deploy-pages` to prove the deployment's origin |
 
-The caller grants the union of what its jobs need; each job of `build.yml` then narrows it down. The analyzed
+The caller grants the union of what its jobs need; the build and deploy jobs of `build.yml` then narrow it down.
+`save-history` declares nothing and gets what the caller grants: GitHub refuses to start the whole workflow when
+a job asks for more than that, and dashboards created before v1.1.0 grant `contents: read`
+(`tests/workflows.test.js` checks that no job asks for more than they do). The analyzed
 repository needs no permission at all: it is public and only read.
 
 ### History

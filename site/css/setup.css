@@ -26,3 +26,11 @@
 .inline-checks { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; }
 .inline { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; }
 .step h4 { margin: 16px 0 4px; font-size: 13px; }
+.pick { display: grid; align-content: start; border: 1px solid var(--border); border-radius: 10px; }
+.pick:hover { border-color: var(--accent); }
+.pick .check { border: 0; padding-bottom: 4px; overflow-wrap: anywhere; }
+.pick:has(input[name=member]:disabled) { opacity: .55; }
+.pick:has(input[name=member]:not(:checked)) .pick-sections { display: none; }
+.pick-sections { padding: 0 12px 10px 40px; }
+.link-btn { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 12px; cursor: pointer; }
+.link-btn:hover { text-decoration: underline; }

@@ -2,7 +2,8 @@
  * @file Reads a target from the browser with the public GitHub API (no token, 60 requests per hour per
  * visitor) and runs the shared detection on it. A repository costs 2 API calls (repository + file tree);
  * manifest files are downloaded from raw.githubusercontent.com, which does not count in that limit.
- * A list of repositories costs 2 calls per repository (MAX_PROBED at most); an organization's list costs 1.
+ * A list of repositories costs 2 calls per repository (MAX_PROBED at most); an organization's list costs 1, plus
+ * 1 per repository whose sections the person opens. Recent commits use the search API, which has its own limit.
  */
 
 import { detectProject } from '../shared/detect.js';
@@ -12,8 +13,11 @@ import { isGroupCandidate } from '../shared/targets.js';
 
 const API = 'https://api.github.com';
 
-/** Most repositories read one by one in the browser (2 calls each, of the 60 allowed per hour). */
+/** Most repositories read one by one in the browser (2 calls each, of the 60 allowed per hour), so most that can be picked. */
 export const MAX_PROBED = 10;
+
+/** Pages of 100 commits read to find where a person works most (the search API allows 10 anonymous calls a minute). */
+const COMMIT_PAGES = 3;
 
 /**
  * GET a GitHub API path and parse the JSON, with readable errors.
@@ -29,14 +33,13 @@ async function api(path) {
 }
 
 /**
- * Downloads a text file of a repository.
+ * Downloads a text file of a repository, from its default branch.
  * @param {string} repo - "owner/name".
- * @param {string} branch - Branch name.
  * @param {string} path - File path.
  * @returns {Promise<string>} The content, or "" when it cannot be read.
  */
-async function raw(repo, branch, path) {
-  const url = `https://raw.githubusercontent.com/${repo}/${encodeURIComponent(branch)}/${path.split('/').map(encodeURIComponent).join('/')}`;
+async function raw(repo, path) {
+  const url = `https://raw.githubusercontent.com/${repo}/HEAD/${path.split('/').map(encodeURIComponent).join('/')}`;
   try {
     const res = await fetch(url);
     return res.ok ? res.text() : '';
@@ -46,18 +49,27 @@ async function raw(repo, branch, path) {
 }
 
 /**
+ * Detects the type of a repository from the files of its default branch (1 API call).
+ * @param {string} repo - "owner/name".
+ * @returns {Promise<{detection: object, truncated: boolean}>} Detection, and whether the file list was cut by GitHub.
+ */
+export async function detectRepo(repo) {
+  const tree = await api(`/repos/${repo}/git/trees/HEAD?recursive=1`);
+  const paths = tree.tree.filter((e) => e.type === 'blob').map((e) => e.path);
+  const wanted = manifestPaths(paths, isIgnoredPath);
+  const contents = await Promise.all(wanted.map((p) => raw(repo, p)));
+  const manifests = Object.fromEntries(wanted.map((p, i) => [p, contents[i]]));
+  return { detection: detectProject({ paths, manifests }), truncated: Boolean(tree.truncated) };
+}
+
+/**
  * Reads a repository and detects its type.
  * @param {string} repo - "owner/name".
  * @returns {Promise<{info: object, detection: object, truncated: boolean}>} Repository facts and detection.
  */
 export async function probeRepo(repo) {
   const info = await api(`/repos/${repo}`);
-  const tree = await api(`/repos/${repo}/git/trees/${encodeURIComponent(info.default_branch)}?recursive=1`);
-  const paths = tree.tree.filter((e) => e.type === 'blob').map((e) => e.path);
-  const wanted = manifestPaths(paths, isIgnoredPath);
-  const contents = await Promise.all(wanted.map((p) => raw(repo, info.default_branch, p)));
-  const manifests = Object.fromEntries(wanted.map((p, i) => [p, contents[i]]));
-  return { info, detection: detectProject({ paths, manifests }), truncated: Boolean(tree.truncated) };
+  return { info, ...(await detectRepo(repo)) };
 }
 
 /**
@@ -90,4 +102,24 @@ export async function probeRepos(repos) {
 export async function probeOrgRepos(login) {
   const repos = await api(`/users/${login}/repos?type=owner&sort=pushed&per_page=100`);
   return repos.filter(isGroupCandidate).map((r) => ({ repo: r.full_name, description: r.description }));
+}
+
+/**
+ * Reads the repository of each recent public commit of a person, in any account (up to 300 commits).
+ * @param {string} login - GitHub login of a person.
+ * @returns {Promise<object[]>} One repository per commit; what could be read when the search fails (the list of
+ *   repositories then simply keeps its usual order).
+ */
+export async function probeCommitRepos(login) {
+  const repos = [];
+  try {
+    for (let page = 1; page <= COMMIT_PAGES; page++) {
+      const { items } = await api(`/search/commits?q=author:${login}&sort=author-date&order=desc&per_page=100&page=${page}`);
+      repos.push(...items.map((c) => c.repository));
+      if (items.length < 100) break;
+    }
+  } catch {
+    // Optional information: the search limit is low and some accounts are not searchable.
+  }
+  return repos;
 }

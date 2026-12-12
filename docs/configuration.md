@@ -53,7 +53,7 @@ More examples: [`examples/`](../examples).
 | `target` | **yes** | | What the dashboard is about, see below. |
 | `projectType` | no | detected | Forces the project type (repositories only). One of the ids in [project-types.md](project-types.md). |
 | `sections` | no | recommended | Tabs to show, in this order. Without it, the sections recommended for the detected type are shown. For a group: the group-wide tabs. |
-| `repoSections` | no | recommended | Groups only: per-repository tabs of each member, `{"owner/name": ["screens", …]}`. Members not listed get the sections recommended for their detected type, at every build. |
+| `repoSections` | no | recommended | Groups only: per-repository tabs of each member, `{"owner/name": ["screens", …]}`. Members not listed get the sections recommended for their detected type, at every build. The setup page writes it with **Choose its sections**. |
 | `settings.title` | no | the target | Title in the top bar and the browser tab (120 characters at most). |
 | `settings.timezone` | no | `UTC` | IANA time zone (`Europe/Zurich`) used for "when people commit". |
 | `settings.hideBots` | no | `true` | Leaves bots (Dependabot, Renovate, `*[bot]`) out of rankings and charts. |

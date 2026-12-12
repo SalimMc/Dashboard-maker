@@ -90,12 +90,13 @@ export const isGroupCandidate = (repo) => !repo.fork && !repo.archived && repo.s
 /**
  * Short human label of a target, used in titles.
  * @param {{kind: string, repo?: string, login?: string, org?: string, repos?: string[]}} target - A valid target.
- * @returns {string} "owner/name", "@login", "@org repositories" or "N repositories".
+ * @returns {string} "owner/name" (also for a group of one), "@login", "@org repositories" or "N repositories".
  */
 export function targetLabel(target) {
   if (target.kind === 'repo') return target.repo;
   if (target.kind === 'user') return `@${target.login}`;
-  return target.org ? `@${target.org} repositories` : `${target.repos.length} repositories`;
+  if (target.org) return `@${target.org} repositories`;
+  return target.repos.length === 1 ? target.repos[0] : `${target.repos.length} repositories`;
 }
 
 /**

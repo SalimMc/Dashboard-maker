@@ -21,7 +21,9 @@ dashboard receives a new version at its next build, without any change on its si
 ## Releasing
 
 1. Develop on `main`. `main` is never used by dashboards, so it may be broken for a while.
-2. When it is ready: tests pass (`npm test`), a local build of a repository and a profile works.
+2. When it is ready: tests pass (`npm test`), a local build of a repository and a profile works. After moving
+   `v1` (step 4), check that the next run of a real dashboard succeeds: a workflow that GitHub refuses to start
+   shows nothing in the engine's own tests.
 3. Bump `version` in `package.json` (semantic versioning), commit.
 4. Tag the exact version and move the major tag:
 
