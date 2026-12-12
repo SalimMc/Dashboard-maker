@@ -31,6 +31,9 @@ The dashboard only shows data GitHub already publishes for public repositories a
 emails are used to match authors to GitHub accounts but are **never written** to `data.json`. The display choices of a visitor
 (language, theme, folded parts, focus timer) stay in their browser. The buddies of `settings.buddies` are written in the public config file and in `data.json`, like `settings.accounts` and `settings.channels`.
 
+Every page loads its fonts from Google Fonts (`fonts.googleapis.com`) and Chart.js from `cdnjs.cloudflare.com`, and shows profile pictures from GitHub: these
+services see the IP address of the visitor, as any site does.
+
 With these two settings, the browser of whoever opens the second screen contacts the sites below, which then see its IP address. Each one is
 contacted only when it has a link: `api.chess.com`, `lichess.org`, `api.github.com`, `gitlab.com`, `api.stackexchange.com`, `discord.com`; for the
 channels `youtube.com`, `youtube-nocookie.com` and `i.ytimg.com`; and the servers of the profile pictures (`images.chesscomfiles.com`, `gravatar.com`,
