@@ -1,7 +1,7 @@
 /* Base styles shared by the dashboard (index.html) and the setup page (setup.html).
-   Colors are tokens on :root, redefined for dark mode (system preference, or the theme button that sets
-   <html data-theme>). Always use var(--token) instead of raw colors so both themes keep working. */
-:root {
+   Colors are tokens, redefined for dark mode (<html data-theme>, set by js/core/theme.js; the system preference until
+   then) and by each theme (themes.css). Always use var(--token) instead of raw colors so every theme keeps working. */
+:root, [data-theme] {
   --bg: #f5f6fa; --surface: #ffffff; --surface2: #f0f2f7; --border: #e3e6ee;
   --text: #1b1f2a; --muted: #6b7285; --accent: #6d4aff; --accent-soft: #ece7ff; --on-accent: #ffffff;
   --ok: #1f9d55; --warn: #d97706; --bad: #dc2626; --info: #2563eb;
@@ -10,24 +10,24 @@
   --s-planned: #64748b; --s-in-dev: #c2700a; --s-developed: #3b74e8; --s-finalized: #0e8f63; --on-status: #ffffff;
   --gold: #e2b53e; --gold-2: #b98a1f; --silver: #bcc3d1; --silver-2: #8b93a5; --bronze: #c98a52; --bronze-2: #93592b; --diamond: #7fd6f2; --diamond-2: #a78bfa; --on-metal: #1d1608;
   --shadow: 0 1px 2px rgba(20, 24, 40, .05), 0 4px 16px rgba(20, 24, 40, .05);
-  --radius: 14px; color-scheme: light;
+  --radius: 14px; --font: Inter, system-ui, sans-serif; --title-font: var(--font); color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root:not([data-theme]) {
     --bg: #050506; --surface: #0f0f11; --surface2: #19191c; --border: #27272b;
     --text: #ececf1; --muted: #9a9aa8; --accent: #9b85ff; --accent-soft: #1e1838; --on-accent: #0b0716; --bad: #ff6b6b; --info: #6f9dff; --shadow: none; color-scheme: dark;
   }
 }
-:root[data-theme="dark"] {
+[data-theme="dark"] {
   --bg: #050506; --surface: #0f0f11; --surface2: #19191c; --border: #27272b;
   --text: #ececf1; --muted: #9a9aa8; --accent: #9b85ff; --accent-soft: #1e1838; --on-accent: #0b0716; --bad: #ff6b6b; --info: #6f9dff; --shadow: none; color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--text); font-size: 14px; }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
-h1, h2, h3, h4 { margin: 0; }
+h1, h2, h3, h4 { margin: 0; font-family: var(--title-font); }
 h2 { font-size: 20px; }
 h3 { font-size: 15px; font-weight: 600; }
 p { line-height: 1.55; }

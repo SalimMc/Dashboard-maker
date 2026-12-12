@@ -48,19 +48,22 @@
 .tally strong { font-size: 24px; } .tally .small { grid-column: 1 / -1; }
 .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 14px; }
 .badge { display: flex; gap: 14px; }
-/* A record is a card with two sides: the front gives the height, the back scrolls when the ranking is longer. */
-.flip { position: relative; display: grid; min-height: 150px; perspective: 1100px; cursor: pointer; }
-.flip > button { position: absolute; inset: 0; opacity: 0; } /* for the keyboard: the click is on the whole card */
-.flip-inner { position: relative; display: grid; min-width: 0; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.3, 1.3, .5, 1); }
-.flip.turned .flip-inner { transform: rotateY(180deg); }
-.flip-inner > .card { margin: 0; backface-visibility: hidden; }
-.flip:hover .card { border-color: var(--accent); }
-.flip:has(button:focus-visible) .card { outline: 2px solid var(--accent); outline-offset: 2px; }
-.flip-back { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; transform: rotateY(180deg); }
-.flip-back header { display: flex; align-items: center; gap: 8px; }
-.flip-back ol { display: grid; gap: 8px; align-content: start; margin: 0; padding-block: 0; padding-inline: 22px 4px; overflow-y: auto; }
-.flip-back li .small { float: inline-end; line-height: 26px; }
-@media (prefers-reduced-motion: reduce) { .flip-inner { transition: none; } }
+.record { position: relative; cursor: pointer; }
+.record > button { position: absolute; inset: 0; opacity: 0; } /* for the keyboard: the click is on the whole card */
+.record > div { position: relative; }
+.record:has(button:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The ranking of a record, in a window: the first five places fit in any screen. */
+.ranking-head { display: flex; align-items: center; gap: 20px; padding-inline-end: 34px; }
+.ranking-head .badge-icon { font-size: clamp(50px, 12vw, 74px); }
+.ranking-head h2 { font-size: 25px; } .ranking-head p { margin: 4px 0 0; }
+.ranking { display: grid; gap: 6px; margin: 22px 0 0; padding: 0; list-style: none; }
+.ranking li { display: flex; align-items: center; gap: 14px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 12px; animation: rise-in .45s cubic-bezier(.2, .8, .2, 1) .36s backwards; }
+.ranking li:nth-child(1) { animation-delay: .12s; } .ranking li:nth-child(2) { animation-delay: .18s; } .ranking li:nth-child(3) { animation-delay: .24s; } .ranking li:nth-child(4) { animation-delay: .3s; }
+.ranking li:not(.metal-0) { border-color: color-mix(in srgb, var(--metal) 55%, var(--border)); background: color-mix(in srgb, var(--metal) 9%, transparent); }
+.ranking .grow { flex: 1; min-width: 0; } .ranking .avatar { width: 34px; height: 34px; }
+.ranking li > b:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.place { display: grid; place-items: center; flex: none; width: 30px; aspect-ratio: 1; border-radius: 50%; background: var(--surface2); color: var(--muted); }
+li:not(.metal-0) > .place { background: linear-gradient(150deg, var(--metal), var(--metal-2)); color: var(--on-metal); }
 .badge-icon { font-size: 34px; line-height: 1.1; }
 .family { margin: 20px 0 12px; font-size: 17px; } .part + .family { margin-top: 0; }
 .badge p { margin: 2px 0 10px; } .badge .person { margin-inline-end: 8px; vertical-align: middle; } .badge .pill { vertical-align: middle; }

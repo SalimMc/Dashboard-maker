@@ -5,6 +5,7 @@
 import { fmtDate } from '../core/dates.js';
 import { esc, fmtNum } from '../core/format.js';
 import { count, t } from '../core/i18n.js';
+import { counter } from '../core/motion.js';
 import { fmtHours } from './pull-requests.js';
 
 /**
@@ -20,7 +21,7 @@ export const share = (n, all) => `${all ? Math.round((n / all) * 100) : 0}%`;
  * @param {[string, string | number, string?][]} items - [label, value, note].
  * @returns {string} HTML.
  */
-export const figures = (items) => `<dl class="figures">${items.map(([name, value, note]) => `<div><dt>${esc(name)}</dt><dd>${esc(typeof value === 'number' ? fmtNum(value) : value)}</dd>${note ? `<p>${esc(note)}</p>` : ''}</div>`).join('')}</dl>`;
+export const figures = (items) => `<dl class="figures">${items.map(([name, value, note]) => `<div><dt>${esc(name)}</dt><dd>${typeof value === 'number' ? counter(value) : esc(value)}</dd>${note ? `<p>${esc(note)}</p>` : ''}</div>`).join('')}</dl>`;
 
 /**
  * Whether the contributions are those of the whole year, as on the GitHub profile.

@@ -72,4 +72,3 @@
 .share-legend i { width: 10px; height: 10px; } .share-legend .grow { flex: 1; } .share-legend b { min-width: 46px; text-align: end; font-variant-numeric: tabular-nums; }
 
 @media (max-width: 620px) { .skyline { height: 96px; } .skyline span:nth-last-child(n+92) { display: none; } .rhythm { grid-template-columns: 1fr; } .figures { grid-template-columns: 1fr 1fr; } }
-@media (prefers-reduced-motion: reduce) { .skyline i { animation: none; } }

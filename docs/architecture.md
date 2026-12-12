@@ -63,7 +63,8 @@ The site is static HTML, CSS and native ES modules, plus Chart.js from a CDN. It
 - `index.html` + `js/dashboard/main.js`: loads `data.json`; if not configured, redirects to the setup
   page; otherwise shows the section named in the URL hash. Only the open section is in the page. `tabs.js` decides
   the tabs: one per group-wide section, then "By repository", which gathers the sections carrying a `repo`. `#settings`
-  (`settings.js`) links to the setup page and holds the display choices of the visitor. An open page looks for new data every hour at five past and when the visitor comes back to it (`live.js`) and redraws itself in
+  (`settings.js`) links to the setup page and holds the display choices of the visitor. `#live` (`js/wall/`) is the second screen:
+  `facts.js` takes what it shows from `data.json`, `scenes.js` draws it, and `feed.js` reads GitHub every minute. An open page looks for new data every hour at five past and when the visitor comes back to it (`live.js`) and redraws itself in
   place; it reloads when the engine version changed too.
 - `setup.html` + `js/setup/main.js`: the setup, in two pages of one document: the links, then `#config`. It reads
   the target with the public GitHub API from the visitor's browser, runs the **same** detection code as the build, and
@@ -111,17 +112,18 @@ the build always detect the same type.
 │   ├── index.html, setup.html, logo.svg, banner.svg (README of the dashboards)
 │   ├── flags/               one picture per language, for the language menu
 │   ├── css/                 base.css (shared), dashboard.css, boards.css, profile.css, awards.css, screens.css,
-│   │                        courses.css, special.css, data-model.css, setup.css
+│   │                        courses.css, special.css, data-model.css, wall.css, setup.css, themes.css, themes-special.css, motion.css
 │   └── js/
 │       ├── shared/          code shared with the build (see above); rules-apps and rules-content: detection rules
 │       ├── core/            browser helpers: format, ui (HTML pieces), charts, dates (formats of the settings),
-│       │                    identity (name and picture), links (files, commits, items), theme, i18n (languages), language-menu,
+│       │                    identity (name and picture), links (files, commits, items), theme, theme-start, motion, dialog, i18n (languages), language-menu,
 │       │                    metric-chart, period-chart, filters, fold, figures (small drawings), tint (colors of a picture), choices, preferences (of the visitor)
-│       ├── i18n/            one folder per language: common, catalog, dashboard, sections, awards, records, project, special, setup
+│       ├── i18n/            one folder per language: common, catalog, dashboard, sections, awards, records, project, special, wall, setup
 │       ├── sections/        one renderer per section, registry in index.js; parts of the big ones next to them
-│       │                    (activity-period, activity-markdown, pull-board, code-hotspots, trends-daily, profile-figures, awards-catalog, awards-live, data-diagram, project-report,
+│       │                    (activity-period, activity-markdown, pull-board, code-hotspots, trends-daily, profile-figures, awards-catalog, awards-live, ranking, data-diagram, project-report,
 │       │                    screen-card, screen-status, screen-timeline)
-│       ├── dashboard/       dashboard page entry, tabs, settings page, live (new data in an open page)
+│       ├── dashboard/       dashboard page entry, tabs, settings page, themes (gallery), live (new data in an open page)
+│       ├── wall/            second screen: entry, facts, scenes, feed and github (what happens now), focus (timer)
 │       └── setup/           setup: entry, state and read-target (choices), probe (GitHub reads), memory (what was
 │                            already read), ranking
 │                            (picking repositories), current (reconfiguring), links-page and config-page
@@ -136,5 +138,6 @@ the build always detect the same type.
 | `site/js/shared/` | other shared modules | DOM, Node built-ins, anything else |
 | `site/js/core/` | `shared/` | `sections/`, pages |
 | `site/js/sections/` | `core/`, `shared/` | pages, other sections except their own parts (shared helpers such as `fileLink` live in `core/`) |
+| `site/js/wall/` | `core/`, `shared/`, the catalogs of `sections/` (`awards-live`, `ranking`) | pages |
 | `scripts/lib/` | `site/js/shared/`, Node built-ins | `scripts/analyzers/` (except the orchestrators: `dashboard.js`, `group.js`, `group-profile.js`) |
 | `scripts/analyzers/` | `scripts/lib/`, `site/js/shared/` | other analyzers (except exported pure helpers) |

@@ -1,15 +1,17 @@
 /**
  * @file Renderer of the "Badges" section (data: scripts/analyzers/repo/badges.js): podium of the people with the most
- * badges, moments nobody can take away, and records that can still be taken (a click turns the card: the ranking is on its back).
+ * badges, moments nobody can take away, and records that can still be taken (a click opens their ranking: ranking.js).
  */
 
 import { fmtDate } from '../core/dates.js';
 import { foldRest } from '../core/fold.js';
-import { $, $$, esc, fmtNum } from '../core/format.js';
+import { $$, esc, fmtNum } from '../core/format.js';
 import { count, t } from '../core/i18n.js';
+import { counter } from '../core/motion.js';
 import { avatar, card, nameOf, person, pill } from '../core/ui.js';
-import { FIXED, UNITS } from './awards-catalog.js';
+import { FIXED } from './awards-catalog.js';
 import { FAMILIES, LIVE } from './awards-live.js';
+import { holdersOf, openRanking, valueOf, who } from './ranking.js';
 
 const CROWN = `<svg class="crown" viewBox="0 0 64 46" aria-hidden="true"><path d="M6 16 L19 28 L32 8 L45 28 L58 16 L53 38 H11 Z"/><rect x="10" y="35" width="44" height="8" rx="2"/>
   <circle cx="6" cy="14" r="4"/><circle cx="32" cy="6" r="4.5"/><circle cx="58" cy="14" r="4"/></svg>`;
@@ -30,41 +32,23 @@ const split = (row) => `${t('{n} records', { n: fmtNum(row.live) })} · ${t('{n}
 function podium(tally, page) {
   const metals = [3, 2, 1]; // gold, silver, bronze: the metals of the achievements
   const spot = (r, i) => `<div class="spot spot-${i + 1} metal-${metals[i]}">${CROWN}<span class="spot-face">${avatar(r.login, page.people)}</span><b><bdi>${esc(nameOf(r.login, page.people))}</bdi></b>
-    <strong>${fmtNum(r.live + r.fixed)}</strong><span class="muted small">${esc(split(r))}</span><div class="step">${i + 1}</div></div>`;
-  const others = (rows) => `<div class="tallies">${rows.map((r) => `<div class="tally">${person(r.login, page.people)}<strong>${fmtNum(r.live + r.fixed)}</strong><span class="muted small">${esc(split(r))}</span></div>`).join('')}</div>`;
+    <strong>${counter(r.live + r.fixed)}</strong><span class="muted small">${esc(split(r))}</span><div class="step">${i + 1}</div></div>`;
+  const others = (rows) => `<div class="tallies">${rows.map((r) => `<div class="tally">${person(r.login, page.people)}<strong>${counter(r.live + r.fixed)}</strong><span class="muted small">${esc(split(r))}</span></div>`).join('')}</div>`;
   return `<div class="podium">${tally.slice(0, 3).map(spot).join('')}</div>${tally.length > 3 ? foldRest(tally.slice(3), others) : ''}`;
 }
 
 /**
- * Card of a record: its holders, and its ranking on the back, which is inert until the card is turned.
+ * Card of a record: its holders. The whole card is a button that opens the ranking.
  * @param {object} badge - Live badge.
  * @param {object} page - Page context.
  * @returns {string} HTML.
  */
-function record({ id, ranking }, page) {
-  const [icon, name, rule, unit] = LIVE[id];
-  const holders = ranking.filter(([, v]) => v === ranking[0][1]);
-  const who = ([login, , , partner]) => [login, partner].filter(Boolean).map((l) => person(l, page.people)).join(' ');
-  const say = ([, v, shown]) => UNITS[unit](shown ?? v);
-  const rows = ranking.map((r) => `<li>${who(r)}<span class="muted small">${esc(say(r))}</span></li>`).join('');
-  const title = `<h3>${esc(t(name))}</h3>`;
-  return `<article class="flip"><button type="button" aria-pressed="false" aria-label="${esc(`${t(name)}: ${t('Ranking')}`)}"></button><div class="flip-inner"><div class="card badge"><span class="badge-icon" aria-hidden="true">${icon}</span><div>${title}<p class="muted small">${esc(t(rule))}</p>
-    ${holders.slice(0, 3).map(who).join('')}${holders.length > 3 ? pill(`+${holders.length - 3}`) : ''}${pill(say(ranking[0]), 'info')}${holders.length > 1 ? pill(t('tie'), 'warn') : ''}</div></div>
-    <div class="card flip-back" inert><header><span aria-hidden="true">${icon}</span>${title}</header><ol>${rows}</ol></div></div></article>`;
-}
-
-/**
- * Shows one side of a card.
- * @param {HTMLElement} flip - The card.
- * @param {boolean} turned - Whether its back is shown.
- * @returns {void}
- */
-function turn(flip, turned) {
-  flip.classList.toggle('turned', turned);
-  $('button', flip).setAttribute('aria-pressed', String(turned));
-  const [front, back] = $('.flip-inner', flip).children;
-  front.inert = turned;
-  back.inert = !turned;
+function record(badge, page) {
+  const [icon, name, rule] = LIVE[badge.id];
+  const holders = holdersOf(badge);
+  return `<article class="card badge record" data-record="${esc(badge.id)}"><button type="button" aria-haspopup="dialog" aria-label="${esc(`${t(name)}: ${t('Ranking')}`)}"></button>
+    <span class="badge-icon" aria-hidden="true">${icon}</span><div><h3>${esc(t(name))}</h3><p class="muted small">${esc(t(rule))}</p>
+    ${holders.slice(0, 3).map((row) => who(row, page)).join('')}${holders.length > 3 ? pill(`+${holders.length - 3}`) : ''}${pill(valueOf(badge.id, holders[0]), 'info')}${holders.length > 1 ? pill(t('tie'), 'warn') : ''}</div></article>`;
 }
 
 /**
@@ -99,5 +83,9 @@ export function render(el, data, page) {
   el.innerHTML = `${card(t('Badges per person'), podium(data.tally, page), count(data.live.length + data.fixed.length, 'badge'))}
     ${part(t('Moments'), t('nobody can take them away'), data.fixed, grid(data.fixed, moment))}
     ${part(t('Records'), t('anybody can still take them: click on one to see the ranking'), known, families)}`;
-  for (const flip of $$('.flip', el)) flip.addEventListener('click', () => turn(flip, !flip.classList.contains('turned')));
+  for (const item of $$('.record', el)) {
+    item.addEventListener('click', ({ target }) => {
+      if (!target.closest('a')) openRanking(known.find((b) => b.id === item.dataset.record), page, item);
+    });
+  }
 }

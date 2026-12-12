@@ -1,0 +1,44 @@
+/* What the themes have beyond their colors (themes.css): fonts, shapes and backgrounds, and the tiles of the gallery. Rules
+   start with :root, so that a preview of a theme never changes the cards around it. */
+
+/* Gallery of the settings: each tile is half light, half dark (js/dashboard/themes.js). */
+.theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr)); gap: 14px; margin-top: 18px; }
+.theme-tile { position: relative; display: block; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; cursor: pointer; transition: transform .2s, border-color .2s; }
+.theme-tile:hover { transform: translateY(-3px); border-color: var(--accent); }
+.theme-tile:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.theme-tile:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; }
+.theme-tile input { position: absolute; inset: 0; opacity: 0; }
+.theme-tile input:checked ~ .theme-name::after { content: "✓"; margin-inline-start: auto; color: var(--accent); }
+.theme-name { display: flex; padding: 9px 12px; font-weight: 600; }
+.minis { display: grid; grid-template-columns: 1fr 1fr; }
+.mini { padding: 12px 10px 0; background: var(--bg); color: var(--text); font-family: var(--title-font); }
+.mini-card { display: block; padding: 8px 8px 0; border: 1px solid var(--border); border-bottom: 0; border-radius: 7px 7px 0 0; background: var(--surface); }
+.mini-card b { font-size: 15px; line-height: 1; }
+.mini-card > i { display: block; width: 60%; height: 4px; margin-top: 5px; border-radius: 9px; background: var(--accent); }
+.mini-card > i + i { width: 85%; background: var(--muted); opacity: .5; }
+.mini-bars { display: flex; align-items: flex-end; gap: 3px; height: 34px; margin-top: 8px; }
+.mini-bars s { flex: 1; border-radius: 2px 2px 0 0; }
+
+/* Jazz lounge: a warm lamp over a dark bar, brass lines, and a record that keeps turning. */
+[data-palette="jazz"] { --title-font: "Playfair Display", Georgia, serif; --radius: 8px; }
+:root[data-palette="jazz"] body { background: radial-gradient(60vw 50vh at 12% -8%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%), radial-gradient(50vw 60vh at 100% 100%, color-mix(in srgb, var(--cat-4) 14%, transparent), transparent 70%), var(--bg); background-attachment: fixed; }
+:root[data-palette="jazz"] .card, :root[data-palette="jazz"] .kpi { border-top: 2px solid color-mix(in srgb, var(--accent) 60%, var(--border)); }
+:root[data-palette="jazz"] :is(h1, h2, h3, .wall-time) { font-variant-numeric: lining-nums; }
+:root[data-palette="jazz"] body::after { content: ""; position: fixed; z-index: -1; inset-block-end: -190px; inset-inline-end: -190px; width: 560px; aspect-ratio: 1; border-radius: 50%; opacity: .5;
+  background: radial-gradient(circle, var(--bg) 0 1.5%, transparent 1.7%), radial-gradient(circle, color-mix(in srgb, var(--accent) 55%, var(--cat-4)) 0 13%, var(--accent) 13% 14%, transparent 14.3%),
+  conic-gradient(transparent 0 6%, color-mix(in srgb, var(--text) 22%, transparent) 12%, transparent 18% 50%, color-mix(in srgb, var(--text) 22%, transparent) 62%, transparent 68%), repeating-radial-gradient(circle, var(--surface) 0 4px, var(--border) 4px 5px); animation: turn 9s linear infinite; }
+
+/* Jarvis: a blue grid, glass panels with lit corners, and a dial that turns behind them. */
+[data-palette="jarvis"] { --font: Rajdhani, Inter, system-ui, sans-serif; --radius: 3px; --glow: color-mix(in srgb, var(--accent) 45%, transparent); }
+:root[data-palette="jarvis"] body { font-size: 15.5px; font-weight: 500; background: radial-gradient(70vw 70vh at 75% 20%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%),
+  repeating-linear-gradient(0deg, color-mix(in srgb, var(--accent) 7%, transparent) 0 1px, transparent 1px 44px), repeating-linear-gradient(90deg, color-mix(in srgb, var(--accent) 7%, transparent) 0 1px, transparent 1px 44px), var(--bg); background-attachment: fixed; }
+:root[data-palette="jarvis"] :is(.card, .kpi) { --line: linear-gradient(var(--accent) 0 0); border-color: color-mix(in srgb, var(--accent) 24%, transparent); box-shadow: inset 0 0 34px color-mix(in srgb, var(--accent) 6%, transparent);
+  background: var(--line) 0 0 / 16px 2px, var(--line) 0 0 / 2px 16px, var(--line) 100% 100% / 16px 2px, var(--line) 100% 100% / 2px 16px, color-mix(in srgb, var(--surface) 72%, transparent); background-repeat: no-repeat; }
+:root[data-palette="jarvis"] :is(.modal, .save-bar, .wall-news .card) { background-color: var(--surface); }
+:root[data-palette="jarvis"] :is(h2, h3):not(:has(bdi, a)) { letter-spacing: .06em; text-transform: uppercase; } /* names from GitHub stay as they are */
+:root[data-palette="jarvis"] .badge h3 { letter-spacing: .02em; text-transform: none; }
+:root[data-palette="jarvis"][data-theme="dark"] :is(.kpi .v, .figures dd, .wall-time, .wall-numbers b) { color: var(--accent); text-shadow: 0 0 18px var(--glow); }
+:root[data-palette="jarvis"] :is(.icon-btn, .btn, .tabs, .pick-pill, .menu > summary) { border-radius: 3px; }
+:root[data-palette="jarvis"] body::before, :root[data-palette="jarvis"] body::after { content: ""; position: fixed; z-index: -1; inset-block-end: -170px; inset-inline-end: -170px; width: 560px; aspect-ratio: 1; border: 2px dashed var(--glow); border-radius: 50%; opacity: .55; animation: turn 60s linear infinite; }
+:root[data-palette="jarvis"] body::after { inset-block-end: -90px; inset-inline-end: -90px; width: 400px; border: 14px solid transparent; border-block-color: color-mix(in srgb, var(--accent) 22%, transparent); outline: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); outline-offset: 12px; animation: turn 24s linear infinite reverse; }
+@keyframes turn { to { transform: rotate(1turn); } }

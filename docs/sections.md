@@ -46,7 +46,7 @@ Common rules:
 The moments come first, then the records; everything is shown at once.
 
 - **Records** (`scripts/lib/badges/live.js`) belong to the person with the best value today: anybody can take them. People with
-  the same value all hold the badge. A click turns the card over: the ranking is on its back.
+  the same value all hold the badge. A click opens the whole ranking.
 - **Moments** (`scripts/lib/badges/fixed.js`) never change hands. Those about a beginning (first commit, jubilees) are left out
   when `limits` cut the history, because the real first one is then unknown. The openers of each period are listed for projects of 30 periods at most.
 - The records come by family: commits and hours (`rhythm.js`), code and files (`files.js`), pull requests and reviews
@@ -181,6 +181,21 @@ How members are merged (`scripts/lib/group-context.js`): file paths start with t
 watchers are summed. Each member reads at most 500 commits from the API to link authors to accounts (3000 for
 a single repository) to keep big groups within the API quota. Star dates are not read for groups: the Trends
 stars chart comes from the daily snapshots.
+
+## Second screen
+
+The screen button of the top bar opens `#live`, a page made to stay open next to the code. Each part shows up when the dashboard
+holds the section it comes from.
+
+| Part | Shows | From |
+|---|---|---|
+| Scenes, 20 seconds each | today against an ordinary day (average of the days with work among the last 28), commits per person this period, pull requests to review (drafts left out), projects or folders as planets, a record to take, hours of work, hotspots | Trends or Work, Activity, Pull requests, Projects or Code, Badges |
+| Live on GitHub | commits, pull requests and issues; what is new is announced in large | GitHub API, every minute |
+| Edge of the screen | green, red or orange: last run of the checks on a push, in the most active repository | GitHub API, every three minutes |
+| Focus | 25 minutes of work, 5 of rest; goes on when the page is reloaded | the browser |
+
+Arrows change the scene, space pauses, F is for full screen. The screen does not go to sleep while the page is visible, where the browser
+allows it. See [decision 23](decisions.md).
 
 ## Trends (repositories, groups and profiles)
 

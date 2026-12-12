@@ -1,0 +1,36 @@
+/**
+ * @file French dictionary, the second screen (js/wall/). Keys are the English texts (js/core/i18n.js).
+ */
+
+export default {
+  'Second screen': 'Deuxième écran',
+  'Dashboard': 'Dashboard',
+  'Pause': 'Pause',
+  'Full screen': 'Plein écran',
+  'Live on GitHub': 'En direct de GitHub',
+  'New commit': 'Nouveau commit',
+  'New issue': 'Nouvelle issue',
+  'New pull request': 'Nouvelle pull request',
+  'New activity': 'Du nouveau',
+  'Pull request merged': 'Pull request fusionnée',
+  'Pull request closed': 'Pull request fermée',
+  'Issue closed': 'Issue fermée',
+  'Today': 'Aujourd’hui',
+  'Ordinary day': 'Jour ordinaire',
+  'The day is still young.': 'La journée ne fait que commencer.',
+  'What a day!': 'Quelle journée !',
+  'Better than an ordinary day.': 'Mieux qu’un jour ordinaire.',
+  '{n} more for an ordinary day.': 'Encore {n} pour un jour ordinaire.',
+  'Commits this week': 'Commits cette semaine',
+  'Commits this month': 'Commits ce mois-ci',
+  'To review': 'À reviewer',
+  'No pull request is waiting. Enjoy it.': 'Aucune pull request n’attend. Profites-en.',
+  'Your galaxy': 'Ta galaxie',
+  'Who will take it?': 'Qui va le prendre ?',
+  'Handle with care': 'À manier avec soin',
+  'Focus': 'Concentration',
+  'Break': 'Pause',
+  '25 minutes, then a break': '25 minutes, puis une pause',
+  'Click to stop': 'Clique pour arrêter',
+  'Stretch, drink, look far away': 'Étire-toi, bois, regarde au loin',
+};

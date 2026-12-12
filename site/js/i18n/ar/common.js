@@ -44,4 +44,5 @@ export default {
   'Per week': 'حسب الأسبوع',
   'Per month': 'حسب الشهر',
   'Per day': 'حسب اليوم',
+  'Close': 'إغلاق',
 };

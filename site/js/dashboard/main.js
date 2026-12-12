@@ -5,7 +5,8 @@
  *   - not configured  -> redirects to setup.html;
  *   - fatal error     -> shows it (repository not found, too big…);
  *   - otherwise       -> shows the section named in the URL hash (#code), or the first one. Tabs and the
- *                        "By repository" page are described in tabs.js, the Settings page (#settings) in settings.js.
+ *                        "By repository" page are described in tabs.js, the Settings page (#settings) in settings.js,
+ *                        the second screen (#live) in js/wall/.
  * An open page takes the new data after each build (live.js).
  * Only the open section is in the page: it is drawn when it opens, and again when the theme or the language changes. A section
  * with a `repo` is rendered as if the dashboard were about that repository.
@@ -18,16 +19,21 @@ import { $, $$, ago, esc } from '../core/format.js';
 import { loadLanguage, t, translatePage } from '../core/i18n.js';
 import { defaultTitle, labelOf, pictureOf, showPicture } from '../core/identity.js';
 import { wireLanguage } from '../core/language-menu.js';
+import { enter, isStill } from '../core/motion.js';
 import { readPreferences } from '../core/preferences.js';
 import { initTheme } from '../core/theme.js';
 import { errorCard } from '../core/ui.js';
 import { targetUrl } from '../shared/targets.js';
+import { openWall, WALL } from '../wall/index.js';
 import { updateFor, watchData } from './live.js';
 import { renderSettings, SETTINGS } from './settings.js';
 import { onPage, repoHash, repoNav, resolveHash, tabLinks } from './tabs.js';
 
 /** Dictionary files this page needs (site/js/i18n/). */
-const TEXTS = ['common', 'catalog', 'dashboard', 'sections', 'awards', 'records', 'project', 'special'];
+const TEXTS = ['common', 'catalog', 'dashboard', 'sections', 'awards', 'records', 'project', 'special', 'wall'];
+
+/** Ends the second screen when it is open. */
+let closeWall = () => {};
 
 /**
  * Repositories of a group, for the filters.
@@ -68,9 +74,16 @@ function renderSection(el, section, page) {
  * Shows what the URL hash names.
  * @param {object} data - data.json content.
  * @param {object} page - Page context.
+ * @param {boolean} opening - Whether the visitor has just come to this page, rather than changed how it looks.
  * @returns {void}
  */
-function show(data, page) {
+function show(data, page, opening) {
+  closeWall();
+  closeWall = () => {};
+  if (location.hash === `#${WALL}`) {
+    closeWall = openWall($('#main'), data, page);
+    return;
+  }
   const settings = location.hash === `#${SETTINGS}`;
   const { tab, section } = settings ? {} : resolveHash(data.sections, location.hash.slice(1));
   $('#tabs').innerHTML = tabLinks(data.sections, tab);
@@ -78,6 +91,7 @@ function show(data, page) {
   if (settings) {
     $('#main').innerHTML = '<section class="stack" id="section"></section>';
     renderSettings($('#section'), data, { setLanguage, redraw: () => draw(data) });
+    if (opening) enter($('#main'));
     return;
   }
   if (!section) {
@@ -87,8 +101,9 @@ function show(data, page) {
   const shown = onPage(data.sections, section);
   $('#main').innerHTML = `${section.repo ? `<div class="repo-nav">${repoNav(data.sections, section)}</div>` : ''}<div class="stack">${shown.map((s, i) => `${i ? `<h2 class="part">${esc(t(s.title))}</h2>` : ''}<section class="stack"></section>`).join('')}</div>`;
   const together = Object.fromEntries(shown.map((s) => [s.id, s.data]));
-  drawIn($('#main'));
+  drawIn($('#main'), opening && !isStill());
   $$('section', $('#main')).forEach((el, i) => renderSection(el, shown[i], { ...page, together, repoHash: (repo) => repoHash(data.sections, repo) }));
+  if (opening) enter($('#main'));
 }
 
 /**
@@ -118,9 +133,10 @@ const readData = () => fetch('data.json', { cache: 'no-store' }).then((r) => (r.
 /**
  * Draws the whole page in the current language, theme and preferences.
  * @param {object} data - data.json content.
+ * @param {boolean} [opening=false] - See show().
  * @returns {void}
  */
-function draw(data) {
+function draw(data, opening = false) {
   setDateStyle({ ...data.settings, ...readPreferences() });
   translatePage();
   const title = data.settings.title || defaultTitle(data.target, data.settings);
@@ -133,7 +149,7 @@ function draw(data) {
     $('#main').innerHTML = errorCard(t('The dashboard could not be built'), data.fatal);
     return;
   }
-  show(data, { title, target: data.target, repos: reposOf(data), host: data.host, settings: data.settings, detection: data.detection, people: data.people || {} });
+  show(data, { title, target: data.target, repos: reposOf(data), host: data.host, settings: data.settings, detection: data.detection, people: data.people || {} }, opening);
 }
 
 /**
@@ -148,7 +164,7 @@ function build(first) {
   wireLanguage($('#language'), TEXTS, redraw);
   initTheme($('#themeBtn'), redraw); // charts take the colors of the theme
   window.addEventListener('hashchange', () => {
-    redraw();
+    draw(data, true);
     scrollTo(0, 0);
   });
   watchData(readData, (found) => {
@@ -162,7 +178,7 @@ function build(first) {
       scrollTo(0, y);
     }
   });
-  redraw();
+  draw(data, true);
 }
 
 loadLanguage(TEXTS)

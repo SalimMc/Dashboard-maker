@@ -238,3 +238,14 @@ looked up one by one.
 changes the numbers (repositories, period, time zone, bots) stays in the config and goes through **Reconfigure**.
 
 **Why**: visitors read the same dashboard in their own language without changing it for the others.
+
+## 23. The second screen reads GitHub itself
+
+**Decision**: the page `#live` asks the public API from the visitor's browser: the search of pull requests and issues every
+minute, the commits and the checks every third minute each. It stops while the page is hidden or GitHub refuses.
+
+**Why**: `data.json` is up to two hours old, and a page left open next to the code has to say what is happening now. One search
+covers every repository and has its own limit, apart from the 60 requests per hour of a connection.
+
+**Rejected**: *the events API* (a day late on busy repositories, and without titles); *more frequent builds* (minutes of Actions for
+pages nobody is looking at).

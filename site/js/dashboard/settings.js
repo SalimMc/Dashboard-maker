@@ -11,6 +11,7 @@ import { labelOf } from '../core/identity.js';
 import { flag } from '../core/language-menu.js';
 import { readPreferences, savePreference } from '../core/preferences.js';
 import { setTheme, themeChoice } from '../core/theme.js';
+import { DEFAULT_THEME, themeGallery } from './themes.js';
 import { card, link } from '../core/ui.js';
 
 /** Hash of the page. */
@@ -24,6 +25,7 @@ export const SETTINGS = 'settings';
 function settingsHtml(data) {
   const { host, settings } = data;
   const mine = readPreferences();
+  const look = themeChoice();
   const orDefault = (key) => [['', t('As configured')], ...settingOptions(key)];
   const repos = new Set(data.sections.filter((s) => s.repo).map((s) => s.repo)).size;
   const facts = [labelOf(data.target), data.target.org && count(repos, 'repository', 'repositories'), count(data.sections.filter((s) => !s.repo).length, 'section'), settings.timezone];
@@ -32,9 +34,10 @@ function settingsHtml(data) {
       <p class="muted">${esc(t('Change the repositories, the sections of each page, the title, the time zone, or count per week or per month. Your current choices are already filled in, and one commit applies the new ones.'))}</p>
       <p class="muted small"><bdi>${esc(facts.filter(Boolean).join(' · '))}</bdi></p></div>
       <a class="btn primary" href="setup.html">${esc(t('Reconfigure'))}</a></div>
+    ${card(t('Theme'), `${choice('mode', t('Light or dark'), [['auto', t('Automatic')], ['light', t('Light')], ['dark', t('Dark')]], look.mode)}
+      ${themeGallery(look.palette || DEFAULT_THEME)}`, t('only for you, in this browser'))}
     ${card(t('Display'), `<div class="fields">
       ${choice('language', t('Language'), LANGUAGES.map((l) => [l.id, l.name, flag(l.id)]), language().id)}
-      ${choice('theme', t('Theme'), [['auto', t('Automatic')], ['light', t('Light')], ['dark', t('Dark')]], themeChoice())}
       ${choice('dateFormat', t('Dates are written'), orDefault('dateFormat').filter(([id]) => id !== 'week-number' || settings.period === 'week'), mine.dateFormat || '')}
       ${choice('clock', t('Hours'), orDefault('clock'), mine.clock || '')}</div>`, t('only for you, in this browser'))}
     ${card(t('About'), `<ul class="list">
@@ -54,7 +57,8 @@ export function renderSettings(el, data, { setLanguage, redraw }) {
   el.innerHTML = settingsHtml(data);
   el.addEventListener('change', ({ target }) => {
     if (target.name === 'language') setLanguage(target.value);
-    else if (target.name === 'theme') setTheme(target.value, target.closest('label'), redraw);
+    else if (target.name === 'mode') setTheme({ mode: target.value }, target.closest('label'), redraw);
+    else if (target.name === 'palette') setTheme({ palette: target.value === DEFAULT_THEME ? null : target.value }, target.closest('label'), redraw);
     else {
       savePreference(target.name, target.value);
       redraw();

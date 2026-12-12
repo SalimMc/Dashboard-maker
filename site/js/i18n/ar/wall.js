@@ -1,0 +1,36 @@
+/**
+ * @file Arabic dictionary, the second screen (js/wall/). Keys are the English texts (js/core/i18n.js).
+ */
+
+export default {
+  'Second screen': 'الشاشة الثانية',
+  'Dashboard': 'لوحة المعلومات',
+  'Pause': 'إيقاف مؤقت',
+  'Full screen': 'ملء الشاشة',
+  'Live on GitHub': 'مباشر من GitHub',
+  'New commit': 'إيداع جديد',
+  'New issue': 'مشكلة جديدة',
+  'New pull request': 'طلب سحب جديد',
+  'New activity': 'نشاط جديد',
+  'Pull request merged': 'تم دمج طلب السحب',
+  'Pull request closed': 'تم إغلاق طلب السحب',
+  'Issue closed': 'تم إغلاق المشكلة',
+  'Today': 'اليوم',
+  'Ordinary day': 'يوم عادي',
+  'The day is still young.': 'ما زال اليوم في بدايته.',
+  'What a day!': 'يا له من يوم!',
+  'Better than an ordinary day.': 'أفضل من يوم عادي.',
+  '{n} more for an ordinary day.': 'بقي {n} لبلوغ يوم عادي.',
+  'Commits this week': 'الإيداعات هذا الأسبوع',
+  'Commits this month': 'الإيداعات هذا الشهر',
+  'To review': 'بانتظار المراجعة',
+  'No pull request is waiting. Enjoy it.': 'لا يوجد طلب سحب ينتظر. استمتع بذلك.',
+  'Your galaxy': 'مجرّتك',
+  'Who will take it?': 'من سيفوز بها؟',
+  'Handle with care': 'يُرجى التعامل بحذر',
+  'Focus': 'تركيز',
+  'Break': 'استراحة',
+  '25 minutes, then a break': '25 دقيقة ثم استراحة',
+  'Click to stop': 'انقر للإيقاف',
+  'Stretch, drink, look far away': 'تمدّد، اشرب، وانظر إلى البعيد',
+};

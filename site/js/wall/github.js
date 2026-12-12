@@ -1,0 +1,93 @@
+/**
+ * @file What happens on GitHub while the second screen is open, read from the visitor's browser with the public API, without
+ * an account. The search of pull requests and issues covers every repository in one request and has its own limit; the
+ * commits and the checks share the 60 requests per hour of a connection, so they are read in turn: see nextReads().
+ */
+
+const API = 'https://api.github.com';
+/** Repositories whose commits are read in turn. */
+const FOLLOWED = 4;
+
+/**
+ * Requests of one minute: pull requests and issues every time, commits and checks every third minute each (40 per hour, which
+ * leaves some for the setup page).
+ * @param {number} minute - Minutes since the screen opened.
+ * @param {string[]} repos - Repositories, the most active first.
+ * @returns {{kind: 'items'|'commits'|'runs', repo?: string, path: string}[]} What to read.
+ */
+export function nextReads(minute, repos) {
+  if (!repos.length) return [];
+  const turn = Math.floor(minute / 3);
+  const repo = repos[turn % Math.min(FOLLOWED, repos.length)];
+  const reads = [{ kind: 'items', path: `/search/issues?q=${encodeURIComponent(repos.map((r) => `repo:${r}`).join(' '))}&sort=updated&per_page=20` }];
+  if (minute % 3 === 0) reads.push({ kind: 'runs', repo: repos[0], path: `/repos/${repos[0]}/actions/runs?event=push&per_page=1` });
+  if (minute === 0 || minute % 3 === 1) reads.push({ kind: 'commits', repo, path: `/repos/${repo}/commits?per_page=10` });
+  return reads;
+}
+
+/**
+ * Last thing that happened to each pull request and issue.
+ * @param {object[]} items - Items of the search.
+ * @returns {object[]} Events: id, kind ("merged", "closed", "opened" or "updated"), pull (or issue), repo, n, title, login, avatar, time (ISO).
+ */
+export const itemEvents = (items) => items.map((item) => {
+  const merged = item.pull_request?.merged_at;
+  const isNew = Math.abs(Date.parse(item.updated_at) - Date.parse(item.created_at)) < 120000;
+  const kind = merged ? 'merged' : item.state === 'closed' ? 'closed' : isNew ? 'opened' : 'updated';
+  const repo = item.repository_url.split('/').slice(-2).join('/');
+  const time = { merged, closed: item.closed_at, opened: item.created_at, updated: item.updated_at }[kind];
+  return { id: `${repo}#${item.number}:${kind}`, kind, pull: Boolean(item.pull_request), repo, n: item.number, title: item.title, login: item.user?.login, avatar: item.user?.avatar_url, time };
+});
+
+/**
+ * Commits of the default branch.
+ * @param {object[]} commits - Commits of the API.
+ * @param {string} repo - "owner/name".
+ * @returns {object[]} Events of kind "commit", with their `sha`.
+ */
+export const commitEvents = (commits, repo) => commits.map(({ sha, commit, author }) => ({
+  id: sha, kind: 'commit', repo, sha, title: commit.message.split('\n')[0], login: author?.login || commit.author?.name, avatar: author?.avatar_url, time: commit.committer.date,
+}));
+
+/**
+ * State of the latest run of the checks on a push. Other runs say little: the loop that refreshes a dashboard never ends.
+ * @param {{workflow_runs?: object[]}} answer - Answer of the API.
+ * @returns {{state: 'ok'|'bad'|'pending', name: string, branch: string, url: string} | null} Null without checks, or when the run
+ *   was cancelled or skipped.
+ */
+export function runState({ workflow_runs: runs = [] }) {
+  const run = runs[0];
+  if (!run) return null;
+  const state = run.status !== 'completed' ? 'pending' : { success: 'ok', failure: 'bad', timed_out: 'bad', startup_failure: 'bad' }[run.conclusion];
+  return state ? { state, name: run.name, branch: run.head_branch, url: run.html_url } : null;
+}
+
+/**
+ * Adds events to the feed.
+ * @param {object[]} feed - Events shown, newest first.
+ * @param {object[]} found - Events just read.
+ * @param {number} [max=30] - Longest feed.
+ * @returns {{feed: object[], fresh: object[]}} The new feed, and the events that were not in it, both newest first.
+ */
+export function mergeFeed(feed, found, max = 30) {
+  const known = new Set(feed.map((e) => e.id));
+  const newest = (a, b) => Date.parse(b.time) - Date.parse(a.time);
+  const fresh = found.filter((e) => !known.has(e.id)).sort(newest);
+  return { feed: [...fresh, ...feed].sort(newest).slice(0, max), fresh };
+}
+
+/**
+ * Reads the API.
+ * @param {string} path - Path.
+ * @returns {Promise<{data?: object, until?: number}>} The answer, or the time (ms) until which GitHub refuses; nothing when it
+ *   cannot be reached.
+ */
+export async function readGitHub(path) {
+  try {
+    const res = await fetch(API + path, { headers: { Accept: 'application/vnd.github+json' } });
+    if (res.ok) return { data: await res.json() };
+    return [403, 429].includes(res.status) ? { until: Number(res.headers.get('x-ratelimit-reset')) * 1000 || Date.now() + 600000 } : {};
+  } catch {
+    return {}; // offline: the next minute tries again
+  }
+}

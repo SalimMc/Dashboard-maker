@@ -1,0 +1,148 @@
+/**
+ * @file Second screen (#live): a page to leave open next to the code. A big scene changes by itself (scenes.js); beside it, the
+ * time, what happens on GitHub (feed.js) and a focus timer (focus.js). The edge of the screen glows with the state of
+ * the checks. The controls appear when the pointer moves; the screen is kept on.
+ */
+
+import { fmtLongDay, fmtTime } from '../core/dates.js';
+import { $, esc } from '../core/format.js';
+import { t } from '../core/i18n.js';
+import { enter } from '../core/motion.js';
+import { wallFacts, wallRepos } from './facts.js';
+import { followGitHub } from './feed.js';
+import { focusHtml, wireFocus } from './focus.js';
+import { SCENES } from './scenes.js';
+
+/** Hash of the page. */
+export const WALL = 'live';
+
+const SCENE_MS = 20000;
+/** Time without moving after which the controls leave. */
+const IDLE_MS = 3000;
+
+/**
+ * Frame of the page.
+ * @returns {string} HTML.
+ */
+const frame = () => `<div class="wall"><section class="wall-stage"><div class="wall-scene"></div><nav class="wall-dots" aria-label="${esc(t('Scenes'))}"></nav></section>
+  <aside class="wall-side"><header><div class="wall-time" dir="ltr"></div><div class="wall-date"></div><a class="wall-ci" target="_blank" rel="noopener" hidden></a></header>
+    <section class="wall-feed"><h2><i class="live-dot"></i>${esc(t('Live on GitHub'))}</h2><ol></ol></section>${focusHtml()}</aside>
+  <div class="wall-news" role="status"></div>
+  <div class="wall-controls"><button type="button" class="icon-btn" data-do="pause" title="${esc(t('Pause'))}" aria-label="${esc(t('Pause'))}" aria-pressed="false">❚❚</button>
+    <button type="button" class="icon-btn" data-do="full" title="${esc(t('Full screen'))}" aria-label="${esc(t('Full screen'))}">⛶</button>
+    <a class="btn" href="#"><span class="arrow">←</span> ${esc(t('Dashboard'))}</a></div></div>`;
+
+/**
+ * Changes the scene every few seconds, or on demand. Scenes without data are left out.
+ * @param {HTMLElement} wall - Page.
+ * @param {object} facts - Facts (facts.js); read again each time, since the live commits add to them.
+ * @param {object} page - Page context.
+ * @returns {{move: (by: number) => void, pause: (on: boolean) => void, stop: () => void}} Controls.
+ */
+function runShow(wall, facts, page) {
+  const names = Object.keys(SCENES).filter((name) => SCENES[name](facts, page, 0));
+  const dots = $('.wall-dots', wall);
+  let at = 0;
+  let turn = 0;
+  let timer;
+  let paused = false;
+  const show = (index) => {
+    clearTimeout(timer);
+    if (!names.length) return;
+    if (index >= names.length) turn++;
+    at = (index + names.length) % names.length;
+    const el = $('.wall-scene', wall);
+    el.dataset.scene = names[at];
+    el.innerHTML = `<div class="card">${SCENES[names[at]](facts, page, turn)}</div>`;
+    enter(el);
+    dots.innerHTML = names.map((_, i) => `<button type="button" value="${i}" aria-label="${i + 1} / ${names.length}"${i === at ? ' aria-current="true"' : ''}><i></i></button>`).join('');
+    if (!paused) timer = setTimeout(() => show(at + 1), SCENE_MS);
+  };
+  dots.addEventListener('click', ({ target }) => target.closest('button') && show(Number(target.closest('button').value)));
+  dots.style.setProperty('--scene', `${SCENE_MS}ms`);
+  show(0);
+  return { move: (by) => show(at + by), pause: (on) => { paused = on; show(at); }, stop: () => clearTimeout(timer) };
+}
+
+/**
+ * Keeps the screen on while the page is visible, where the browser allows it.
+ * @param {AbortSignal} signal - Ends it.
+ * @returns {void}
+ */
+function stayAwake(signal) {
+  let lock;
+  const ask = async () => {
+    if (document.hidden || !navigator.wakeLock) return;
+    lock = await navigator.wakeLock.request('screen').catch(() => null); // refused on a low battery
+    if (signal.aborted) lock?.release();
+  };
+  document.addEventListener('visibilitychange', ask, { signal });
+  signal.addEventListener('abort', () => lock?.release());
+  ask();
+}
+
+/**
+ * Opens the page.
+ * @param {HTMLElement} el - Element to fill.
+ * @param {object} data - data.json content.
+ * @param {object} page - Page context.
+ * @returns {() => void} Closes it: timers, listeners and requests stop.
+ */
+export function openWall(el, data, page) {
+  const end = new AbortController();
+  const { signal } = end;
+  el.innerHTML = frame();
+  document.body.classList.add('wall-on');
+  const wall = $('.wall', el);
+  const facts = wallFacts(data, new Date().toISOString().slice(0, 10));
+  const show = runShow(wall, facts, page);
+  const drawFocus = wireFocus(wall);
+
+  const pause = $('[data-do=pause]', wall);
+  const togglePause = () => {
+    const on = pause.getAttribute('aria-pressed') !== 'true';
+    pause.setAttribute('aria-pressed', on);
+    wall.classList.toggle('paused', on);
+    show.pause(on);
+  };
+  const toggleFull = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
+  pause.addEventListener('click', togglePause);
+  $('[data-do=full]', wall).addEventListener('click', toggleFull);
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || (e.key === ' ' && e.target.matches('button, a'))) return; // space presses the button in focus
+    const act = { ArrowRight: () => show.move(1), ArrowLeft: () => show.move(-1), ' ': togglePause, f: toggleFull }[e.key];
+    if (act) e.preventDefault();
+    act?.();
+  }, { signal });
+
+  let idle;
+  const wake = () => {
+    clearTimeout(idle);
+    wall.classList.remove('idle');
+    idle = setTimeout(() => wall.classList.add('idle'), IDLE_MS);
+  };
+  for (const move of ['pointermove', 'pointerdown', 'keydown']) document.addEventListener(move, wake, { signal });
+  wake();
+
+  const tick = () => {
+    const now = new Date();
+    const time = fmtTime(now);
+    if ($('.wall-time', wall).textContent !== time) {
+      $('.wall-time', wall).innerHTML = [...time].map((c) => `<span>${esc(c)}</span>`).join('');
+      $('.wall-date', wall).textContent = fmtLongDay(now);
+    }
+    drawFocus();
+  };
+  tick();
+  const seconds = setInterval(tick, 1000);
+  stayAwake(signal);
+  followGitHub(wall, { repos: wallRepos(data), facts, page, since: data.generatedAt, signal });
+
+  return () => {
+    end.abort();
+    show.stop();
+    clearInterval(seconds);
+    clearTimeout(idle);
+    document.body.classList.remove('wall-on');
+  };
+}

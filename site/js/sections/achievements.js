@@ -6,6 +6,7 @@
 import { fmtDate } from '../core/dates.js';
 import { esc, fmtNum } from '../core/format.js';
 import { t } from '../core/i18n.js';
+import { counter } from '../core/motion.js';
 import { ACHIEVEMENTS, LEVELS, UNITS } from './awards-catalog.js';
 
 /** Days during which a level is new. */
@@ -67,7 +68,7 @@ export function render(el, data) {
   const since = new Date(Date.now() - NEW_DAYS * 86400000).toISOString().slice(0, 10);
   const inOrder = [...data.list].sort((a, b) => reached(b) - reached(a));
   el.innerHTML = `
-    <div class="card collection"><div class="collection-total"><div class="ring" style="--part:${((won / all) * 100).toFixed(1)}%"><b>${fmtNum(won)}</b><span class="muted small">/ ${fmtNum(all)}</span></div>
+    <div class="card collection"><div class="collection-total"><div class="ring" style="--part:${((won / all) * 100).toFixed(1)}%"><b>${counter(won)}</b><span class="muted small">/ ${fmtNum(all)}</span></div>
       <div><h3>${esc(t('Collection'))}</h3><p class="muted small">${esc(t('Each achievement has four levels. Once reached, a level is kept forever.'))}</p></div></div>
       <ol class="tiers">${LEVELS.map((name, i) => tier(name, i + 1, data.list)).join('')}</ol></div>
     <div class="awards">${inOrder.map((a) => achievementCard(a, since)).join('')}</div>`;

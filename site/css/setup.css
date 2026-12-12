@@ -81,4 +81,3 @@ main:has(#config) { max-width: 1440px; }
   .links-page h2 { font-size: 28px; }
 }
 @media (max-width: 600px) { .save-bar { position: static; } }
-@media (prefers-reduced-motion: reduce) { .remove, .remove span { transition: none; } }

@@ -22,12 +22,13 @@
 | **Token leakage** | `actions/checkout` runs with `persist-credentials: false`; the token is passed in the environment, never on a command line; the analyzed clone uses an anonymous HTTPS URL. |
 | **Engine supply chain** (dashboards run engine code with their token) | Dashboards pin a tag (`@v1`) of a public repository. Engine code runs only in the build job, whose token is read-only: a faulty or malicious engine version cannot write to the dashboard repository. The jobs that write (`save-history`, `readme`) run a few lines of shell from the workflow file, no engine code. The token never reaches beyond the dashboard repository. Owners who want full control can pin a commit SHA instead. |
 | **Setup page** | It runs in the visitor's browser and only calls the public GitHub API (read-only, anonymous). The config is committed by the visitor themself in GitHub's own editor. |
+| **Second screen** | Same API, without an account: about 40 requests per hour while it is open, for the repositories of the dashboard only. |
 
 ## Privacy
 
 The dashboard only shows data GitHub already publishes for public repositories and profiles. Git commit
 emails are used to match authors to GitHub accounts but are **never written** to `data.json`. The display choices of a visitor
-(language, theme, folded parts) stay in their browser. Opening a Gallery loads its pictures from GitHub (`raw.githubusercontent.com`).
+(language, theme, folded parts, focus timer) stay in their browser. Opening a Gallery loads its pictures from GitHub (`raw.githubusercontent.com`).
 
 ## Reporting a problem
 

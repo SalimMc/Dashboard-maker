@@ -1,0 +1,78 @@
+/**
+ * @file The second screen: facts taken from data.json, reads of GitHub, focus timer and scenes.
+ */
+
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { places } from '../site/js/sections/ranking.js';
+import { dayFacts, planets, wallFacts, wallRepos } from '../site/js/wall/facts.js';
+import { clockOf, focusAt } from '../site/js/wall/focus.js';
+import { commitEvents, itemEvents, mergeFeed, nextReads, runState } from '../site/js/wall/github.js';
+import { SCENES } from '../site/js/wall/scenes.js';
+
+const MINUTE = 60000;
+const section = (id, data, more = {}) => ({ id, title: id, data, ...more });
+const work = (days) => ({ target: { kind: 'user', login: 'ann' }, sections: [section('work', { days })] });
+
+test('the day is compared with the days of work before it, and a quiet morning keeps the streak', () => {
+  const data = work([['2026-12-08', 9], ['2026-12-09', 0], ['2026-12-10', 4], ['2026-12-11', 8]]);
+  const { n, usual, streak, word } = dayFacts(data, '2026-12-12');
+  assert.deepEqual({ n, usual, streak, word }, { n: 0, usual: 7, streak: 2, word: 'commit' });
+  assert.equal(dayFacts(data, '2026-12-11').streak, 2);
+  assert.equal(dayFacts(data, '2026-12-14').streak, 0);
+  assert.equal(dayFacts({ target: {}, sections: [] }, '2026-12-12'), null);
+});
+
+test('repositories with the most commits of the period are followed first, then the last pushed', () => {
+  const data = {
+    target: { kind: 'group', repos: ['o/a', 'o/b', 'o/c'] }, known: { 'repo:o/a': { pushed: '2026-01-01' }, 'repo:o/c': { pushed: '2026-02-01' } },
+    sections: [section('activity', { periods: [{ repos: [['o/a', 9]] }, { repos: [['o/b', 3]] }] })],
+  };
+  assert.deepEqual(wallRepos(data), ['o/b', 'o/c', 'o/a']);
+  assert.deepEqual(wallRepos({ target: { kind: 'repo', repo: 'o/x' }, sections: [] }), ['o/x']);
+  assert.deepEqual(wallRepos({ target: { kind: 'user', login: 'ann' }, sections: [] }), []);
+});
+
+test('a dashboard without sections has no scene, and one repository turns its folders into planets', () => {
+  const empty = wallFacts({ target: { kind: 'repo', repo: 'o/x' }, sections: [] }, '2026-12-12');
+  assert.deepEqual(Object.keys(SCENES).filter((name) => SCENES[name](empty, { people: {}, title: 'x' }, 0)), []);
+  const folders = [{ folder: 'lib', lines: 25 }, { folder: 'app', lines: 100 }, { folder: 'void', lines: 0 }];
+  assert.deepEqual(planets({ target: { repo: 'o/x' }, sections: [section('code', { folders })] }).map((p) => [p.name, p.size]), [['app', 1], ['lib', 0.5]]);
+});
+
+test('reads stay under the 60 requests per hour of a connection', () => {
+  const reads = Array.from({ length: 60 }, (_, minute) => nextReads(minute, ['o/a', 'o/b', 'o/c'])).flat();
+  const limited = reads.filter((r) => r.kind !== 'items');
+  assert.ok(limited.length <= 41, `${limited.length}`);
+  assert.deepEqual([...new Set(limited.filter((r) => r.kind === 'commits').map((r) => r.repo))].sort(), ['o/a', 'o/b', 'o/c']);
+  assert.equal(nextReads(0, []).length, 0);
+});
+
+test('items and commits become events, and only the new ones are news', () => {
+  const item = { number: 7, title: 'x', user: { login: 'ann' }, repository_url: 'https://api.github.com/repos/o/a', created_at: '2026-12-01T10:00:00Z', updated_at: '2026-12-02T10:00:00Z', state: 'open' };
+  const events = itemEvents([item, { ...item, number: 8, state: 'closed', closed_at: '2026-12-02T09:00:00Z' }, { ...item, number: 9, state: 'closed', pull_request: { merged_at: '2026-12-02T11:00:00Z' } }, { ...item, number: 10, updated_at: item.created_at }]);
+  assert.deepEqual(events.map((e) => [e.n, e.kind, e.pull, e.repo]), [[7, 'updated', false, 'o/a'], [8, 'closed', false, 'o/a'], [9, 'merged', true, 'o/a'], [10, 'opened', false, 'o/a']]);
+  const [commit] = commitEvents([{ sha: 's1', commit: { message: 'Fix\n\nWhy', author: { name: 'Ann' }, committer: { date: '2026-12-02T12:00:00Z' } }, author: null }], 'o/a');
+  assert.deepEqual([commit.title, commit.login, commit.kind], ['Fix', 'Ann', 'commit']);
+  const { feed, fresh } = mergeFeed(events.slice(0, 2), [...events, commit], 3);
+  assert.deepEqual(fresh.map((e) => e.id), ['s1', 'o/a#9:merged', 'o/a#10:opened']);
+  assert.deepEqual(feed.map((e) => e.id), ['s1', 'o/a#9:merged', 'o/a#7:updated']);
+});
+
+test('the checks are passed, failed or running; a cancelled run says nothing', () => {
+  const state = (status, conclusion) => runState({ workflow_runs: [{ status, conclusion }] })?.state;
+  assert.deepEqual([state('completed', 'success'), state('completed', 'failure'), state('in_progress', null), state('completed', 'cancelled'), runState({})], ['ok', 'bad', 'pending', undefined, null]);
+});
+
+test('the focus timer alternates 25 minutes of work and 5 of rest', () => {
+  assert.equal(focusAt(null, 5).phase, 'idle');
+  const at = (minutes) => focusAt(1, 1 + minutes * MINUTE);
+  assert.deepEqual([at(10).phase, at(10).left / MINUTE, at(10).part, at(10).round], ['work', 15, 0.4, 0]);
+  assert.deepEqual([at(26).phase, at(26).left / MINUTE, at(26).round], ['rest', 4, 1]);
+  assert.deepEqual([at(31).phase, at(31).round], ['work', 1]);
+  assert.deepEqual([clockOf(25 * MINUTE), clockOf(59500), clockOf(1)], ['25:00', '01:00', '00:01']);
+});
+
+test('equal values share a place in a ranking', () => {
+  assert.deepEqual(places([['a', 9], ['b', 9], ['c', 4], ['d', 1]]), [1, 1, 3, 4]);
+});

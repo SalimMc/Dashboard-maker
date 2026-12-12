@@ -1,10 +1,15 @@
 /**
- * @file Light / dark theme toggle, shared by both pages. The choice is saved in localStorage; without a
- * saved choice the system preference applies (see css/base.css). The new theme spreads in a circle from the
- * button (View Transitions API); browsers without it, and people who ask for less motion, get a plain switch.
+ * @file Theme of both pages: its colors (dashboard/themes.js lists them) and its mode, light or dark. The choices are saved in localStorage;
+ * without one the mode is that of the system. They are written on <html>: data-palette (absent for the default theme) and
+ * data-theme, which css/base.css and css/themes.css read. The new look spreads in a circle from the button (View
+ * Transitions API); browsers without it, and people who ask for less motion, get a plain switch.
  */
 
-const KEY = 'dashboard-theme';
+import { isStill } from './motion.js';
+
+const MODE = 'dashboard-theme'; // its name since the first version, when the mode was the only choice
+const PALETTE = 'dashboard-palette';
+const DARK = '(prefers-color-scheme: dark)';
 const SPREAD = { duration: 600, easing: 'cubic-bezier(.4, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' };
 
 /**
@@ -14,7 +19,7 @@ const SPREAD = { duration: 600, easing: 'cubic-bezier(.4, 0, .2, 1)', pseudoElem
  * @returns {void}
  */
 function spreadFrom(origin, change) {
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!document.startViewTransition || isStill()) {
     change();
     return;
   }
@@ -28,40 +33,59 @@ function spreadFrom(origin, change) {
 }
 
 /**
- * Theme chosen by the visitor.
- * @returns {'auto'|'light'|'dark'} "auto" follows the system.
+ * What the visitor chose.
+ * @returns {{mode: 'auto'|'light'|'dark', palette: string | null}} "auto" follows the system; no palette: the default theme.
  */
-export const themeChoice = () => localStorage.getItem(KEY) || 'auto';
+export const themeChoice = () => ({ mode: localStorage.getItem(MODE) || 'auto', palette: localStorage.getItem(PALETTE) });
+
+/**
+ * Writes the choices on the page.
+ * @returns {void}
+ */
+export function applyTheme() {
+  const { mode, palette } = themeChoice();
+  const { dataset } = document.documentElement;
+  dataset.theme = mode === 'auto' ? (matchMedia(DARK).matches ? 'dark' : 'light') : mode;
+  if (palette) dataset.palette = palette;
+  else delete dataset.palette;
+}
+
+/**
+ * Remembers a choice, or forgets it.
+ * @param {string} key - MODE or PALETTE.
+ * @param {string | null} value - Value; nothing is kept for the default one.
+ * @returns {void}
+ */
+const save = (key, value) => (value ? localStorage.setItem(key, value) : localStorage.removeItem(key));
 
 /**
  * Changes the theme and remembers it.
- * @param {'auto'|'light'|'dark'} choice - Theme.
+ * @param {{mode?: 'auto'|'light'|'dark', palette?: string | null}} choice - What changes; `null` is the default theme.
  * @param {HTMLElement} origin - Element the new theme spreads from.
  * @param {() => void} onChange - Called once it is applied.
  * @returns {void}
  */
 export function setTheme(choice, origin, onChange) {
-  const root = document.documentElement;
-  if (choice === 'auto') localStorage.removeItem(KEY);
-  else localStorage.setItem(KEY, choice);
+  if ('mode' in choice) save(MODE, choice.mode === 'auto' ? null : choice.mode);
+  if ('palette' in choice) save(PALETTE, choice.palette);
   spreadFrom(origin, () => {
-    if (choice === 'auto') delete root.dataset.theme;
-    else root.dataset.theme = choice;
+    applyTheme();
     onChange();
   });
 }
 
 /**
- * Applies the saved theme and wires the toggle button.
- * @param {HTMLElement | null} button - The ◐ button.
+ * Wires the light / dark button, and follows the system while no mode is chosen.
+ * @param {HTMLElement} button - The ◐ button.
  * @param {() => void} [onChange] - Called after a switch (e.g. to redraw charts with the new colors).
  * @returns {void}
  */
 export function initTheme(button, onChange = () => {}) {
-  const root = document.documentElement;
-  if (themeChoice() !== 'auto') root.dataset.theme = themeChoice();
-  button?.addEventListener('click', () => {
-    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-    setTheme(dark ? 'light' : 'dark', button, onChange);
+  applyTheme();
+  button.addEventListener('click', () => setTheme({ mode: document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark' }, button, onChange));
+  matchMedia(DARK).addEventListener('change', () => {
+    if (themeChoice().mode !== 'auto') return;
+    applyTheme();
+    onChange();
   });
 }

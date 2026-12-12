@@ -7,6 +7,7 @@
 import { foldRest } from './fold.js';
 import { $$, baseName, esc, fmtNum } from './format.js';
 import { t } from './i18n.js';
+import { counter } from './motion.js';
 
 /**
  * A card with a title, an optional grey note and a body.
@@ -40,7 +41,7 @@ export const errorCard = (title, message) => `<div class="card error"><div class
  * @returns {string} HTML.
  */
 export const kpis = (items) => `<div class="kpis">${items.map(([label, value, sub]) => `<div class="kpi"><div class="l">${esc(label)}</div>
-  <div class="v">${typeof value === 'number' ? fmtNum(value) : esc(value)}</div>${sub ? `<div class="muted small">${esc(sub)}</div>` : ''}</div>`).join('')}</div>`;
+  <div class="v">${typeof value === 'number' ? counter(value) : esc(value)}</div>${sub ? `<div class="muted small">${esc(sub)}</div>` : ''}</div>`).join('')}</div>`;
 
 /**
  * A table. Cells are HTML (escape data with esc() or use the helpers of this file).

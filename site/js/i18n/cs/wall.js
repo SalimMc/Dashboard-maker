@@ -1,0 +1,36 @@
+/**
+ * @file Czech dictionary, the second screen (js/wall/). Keys are the English texts (js/core/i18n.js).
+ */
+
+export default {
+  'Second screen': 'Druhá obrazovka',
+  'Dashboard': 'Dashboard',
+  'Pause': 'Pozastavit',
+  'Full screen': 'Celá obrazovka',
+  'Live on GitHub': 'Živě z GitHubu',
+  'New commit': 'Nový commit',
+  'New issue': 'Nové issue',
+  'New pull request': 'Nový pull request',
+  'New activity': 'Nová aktivita',
+  'Pull request merged': 'Pull request sloučen',
+  'Pull request closed': 'Pull request zavřen',
+  'Issue closed': 'Issue zavřeno',
+  'Today': 'Dnes',
+  'Ordinary day': 'Běžný den',
+  'The day is still young.': 'Den teprve začíná.',
+  'What a day!': 'To je den!',
+  'Better than an ordinary day.': 'Lepší než běžný den.',
+  '{n} more for an ordinary day.': 'Do běžného dne chybí {n}.',
+  'Commits this week': 'Commity tento týden',
+  'Commits this month': 'Commity tento měsíc',
+  'To review': 'K review',
+  'No pull request is waiting. Enjoy it.': 'Žádný pull request nečeká. Užij si to.',
+  'Your galaxy': 'Tvoje galaxie',
+  'Who will take it?': 'Kdo ho získá?',
+  'Handle with care': 'Zacházej opatrně',
+  'Focus': 'Soustředění',
+  'Break': 'Přestávka',
+  '25 minutes, then a break': '25 minut, pak přestávka',
+  'Click to stop': 'Kliknutím zastavíš',
+  'Stretch, drink, look far away': 'Protáhni se, napij se, podívej se do dálky',
+};

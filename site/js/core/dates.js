@@ -130,6 +130,28 @@ export const perPeriodName = () => (style.period === 'month' ? t('Per month') : 
 export const fmtHour = (hour) => (style.clock === '12h' ? `${hour % 12 || 12} ${hour < 12 ? 'AM' : 'PM'}` : `${hour}:00`);
 
 /**
+ * Writes a time of the day.
+ * @param {number} hour - Hour, 0 to 23.
+ * @param {number} minute - Minute.
+ * @returns {string} "14:30" or "2:30 PM".
+ */
+const writeTime = (hour, minute) => (style.clock === '12h' ? `${hour % 12 || 12}:${pad(minute)} ${hour < 12 ? 'AM' : 'PM'}` : `${pad(hour)}:${pad(minute)}`);
+
+/**
+ * Time on the clock of the visitor, unlike the other functions of this file.
+ * @param {Date} now - Instant.
+ * @returns {string} "14:30" or "2:30 PM".
+ */
+export const fmtTime = (now) => writeTime(now.getHours(), now.getMinutes());
+
+/**
+ * Day on the calendar of the visitor, in words.
+ * @param {Date} now - Instant.
+ * @returns {string} For example "Saturday, December 12".
+ */
+export const fmtLongDay = (now) => new Intl.DateTimeFormat(language().locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
+
+/**
  * Date and time of an instant, in the time zone of the dashboard.
  * @param {string} iso - ISO date.
  * @returns {string} For example "12 Dec 2026, 14:30".
@@ -138,9 +160,7 @@ export function fmtDateTime(iso) {
   const parts = new Intl.DateTimeFormat('en-US', { timeZone: style.timezone, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit', hourCycle: 'h23' })
     .formatToParts(new Date(iso));
   const get = (type) => Number(parts.find((p) => p.type === type).value);
-  const hour = get('hour');
-  const time = style.clock === '12h' ? `${hour % 12 || 12}:${pad(get('minute'))} ${hour < 12 ? 'AM' : 'PM'}` : `${pad(hour)}:${pad(get('minute'))}`;
-  return `${writeDay(new Date(Date.UTC(get('year'), get('month') - 1, get('day'))), true)}, ${time}`;
+  return `${writeDay(new Date(Date.UTC(get('year'), get('month') - 1, get('day'))), true)}, ${writeTime(get('hour'), get('minute'))}`;
 }
 
 /**

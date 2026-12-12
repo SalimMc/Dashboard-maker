@@ -11,16 +11,20 @@ import { count, isRtl, t } from './i18n.js';
 
 const charts = new Map();
 let root = null;
+let moving = false;
 
 /**
  * Sets the element whose charts are drawn from now on, and frees the charts drawn before.
  * @param {HTMLElement} el - Section element; chartBox() canvases are looked up inside it.
+ * @param {boolean} [animated=false] - Whether they grow when they are drawn.
  * @returns {void}
  */
-export function drawIn(el) {
+export function drawIn(el, animated = false) {
   for (const chart of charts.values()) chart.destroy();
   charts.clear();
   root = el;
+  moving = animated;
+  if (window.Chart) window.Chart.defaults.font.family = css('--font');
 }
 
 /**
@@ -54,7 +58,7 @@ export function drawChart(id, config) {
     type: config.type,
     data: config.data,
     options: {
-      responsive: true, maintainAspectRatio: false, animation: false, indexAxis: config.horizontal ? 'y' : 'x',
+      responsive: true, maintainAspectRatio: false, animation: moving && { duration: 900, easing: 'easeOutQuart' }, indexAxis: config.horizontal ? 'y' : 'x',
       interaction: { mode: 'index', axis: names, intersect: false },
       scales,
       plugins: {

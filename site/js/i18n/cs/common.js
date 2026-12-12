@@ -44,4 +44,5 @@ export default {
   'Per week': 'Po týdnech',
   'Per month': 'Po měsících',
   'Per day': 'Po dnech',
+  'Close': 'Zavřít',
 };
