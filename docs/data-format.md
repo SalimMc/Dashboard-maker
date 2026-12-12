@@ -31,7 +31,8 @@ next to the site files; both pages read it.
     { "id": "overview", "title": "Overview", "data": { … } },
     { "id": "code", "title": "Code", "error": "message" },  // a failed analyzer
     { "id": "screens", "key": "screens--owner--app", "title": "Screens · app", "repo": "owner/app", "data": { … } }
-  ]
+  ],
+  "known": { "repo:owner/name": { … }, … }    // facts for the setup page, see below
 }
 ```
 
@@ -55,6 +56,13 @@ in the "By repository" tab, and renders them as if the dashboard were about `rep
   "detectedType": "library"                  // only when the config forced another type
 }
 ```
+
+### `known`
+
+GitHub facts that the build has read and the setup page would otherwise ask for, by `factKey()`
+(`site/js/shared/github-facts.js`): `repo:owner/name` and `detection:owner/name` of each analyzed repository,
+`account:login` and `repos:login` when they all belong to the same account. Written by `scripts/lib/known.js`, read by
+`site/js/setup/memory.js`.
 
 ### `people`
 

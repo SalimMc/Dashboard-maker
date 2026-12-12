@@ -14,6 +14,7 @@ import { parseTargets } from '../shared/targets.js';
 import { drawConfigPage } from './config-page.js';
 import { linksOf } from './current.js';
 import { linksPage, linksProblem, splitLinks } from './links-page.js';
+import { openMemory } from './memory.js';
 import { MAX_PROBED } from './probe.js';
 import { readTarget, setScope, takeTop } from './read-target.js';
 import { createState, resetTarget } from './state.js';
@@ -133,6 +134,7 @@ fetch('data.json', { cache: 'no-store' })
   .then((r) => (r.ok ? r.json() : {}))
   .catch(() => ({}))
   .then((data) => {
+    openMemory(window.localStorage, data);
     state = createState(data, Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
     links = linksOf(state.saved);
     wireLinks();

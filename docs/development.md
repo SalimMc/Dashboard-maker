@@ -44,6 +44,7 @@ npm test
 | `tests/setup.test.js` | setup pages: links that go together, config made from the choices, cards |
 | `tests/picking.test.js`, `tests/reconfigure.test.js` | order of the repositories to pick; current config kept when reconfiguring |
 | `tests/group.test.js` | group targets, merged context, pages of each member |
+| `tests/facts.test.js` | facts the build gives to the setup page, memory of the page, request limit |
 | `tests/lib.test.js` | git log parser, GitHub client (fake fetch), identities, time, histories, options |
 | `tests/parsers.test.js` | routes, endpoints, SQL, Prisma, ORM models, Firestore |
 | `tests/analyzers.test.js` | pure helpers of every analyzer |

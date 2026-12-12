@@ -69,5 +69,5 @@ Every key is described in [configuration.md](configuration.md).
 | The deploy job fails with "Get Pages site failed" | Pages is not enabled, see step 2. |
 | The run fails with "workflow was not found" or a permission error | The repository must be public, and **Settings → Actions → General → Workflow permissions** must allow reading. |
 | The run ends at once with "startup failure" | The workflow asks GitHub for more rights than `dashboard.yml` grants. Compare its `permissions` with [the ones listed here](workflows.md#permissions). |
-| The setup page says GitHub limits anonymous requests | The browser can make 60 GitHub API calls per hour. Wait, or write the config by hand from [the examples](../examples). |
+| The setup page says the 60 requests per hour are used | Come back at the time it shows, or write the config by hand from [the examples](../examples). Reconfiguring with the same repositories or account needs no request. |
 | The dashboard shows a red "could not be built" card | Read the message: a wrong repository name, a private repository, or a repository over the size limit (`limits.repoSizeMb`). The same message is shown as an annotation on the workflow run. |

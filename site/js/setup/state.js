@@ -30,7 +30,7 @@ export function createState(data, timezone) {
  * Forgets what was read and chosen about the previous links.
  * @param {object} state - Page state, changed in place.
  * @returns {object} The same state, with:
- *   `target` (parsed links), `account` (GET /users, for a profile), `own` (its repositories, once read), `scope` ('pick', 'group' or 'profile' for an
+ *   `target` (parsed links), `account` (accountFacts(), for a profile), `own` (its repositories, once read), `scope` ('pick', 'group' or 'profile' for an
  *   account, 'list' for repository links, 'repo' for one), `repos` (rows to tick), `ticked` (Set of names),
  *   `top` (most active repositories to take), `estimated`, `notice`, `detections` (Map: repository -> {detection},
  *   {error} or {loading}), `chosen` (Map: repository -> section ids), `sections` (general ones, null: recommended)
@@ -57,7 +57,7 @@ export function maxRepos(state) {
  * What to show of an account when its links are analyzed: what the current config shows, otherwise the
  * repositories of an organization, or the ones a person works on.
  * @param {object | null} saved - Current config.
- * @param {{login: string, type: string}} account - GET /users response.
+ * @param {{login: string, type: string}} account - Facts about the account.
  * @returns {'pick'|'group'|'profile'} Scope.
  */
 export function initialScope(saved, account) {

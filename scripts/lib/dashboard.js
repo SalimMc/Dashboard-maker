@@ -5,6 +5,7 @@
 
 import { createGitHub } from './github.js';
 import { createUserContext } from './context.js';
+import { knownFacts } from './known.js';
 import { prepareGroup, runGroupSections } from './group.js';
 import { prepareRepo } from './repo-target.js';
 import { runSections } from '../analyzers/index.js';
@@ -50,6 +51,7 @@ export async function buildDashboard(config, { token, workDir, host, engine, his
     log(`Sections: ${ids.join(', ')}`);
     sections = await runSections(ids, ctx, detection, log);
   }
+  const known = await knownFacts(ctx, detection);
   log(`${gh.calls()} API calls`);
-  return { ...base, detection, people: ctx.people || {}, sections };
+  return { ...base, detection, people: ctx.people || {}, sections, known };
 }

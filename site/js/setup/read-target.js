@@ -67,7 +67,7 @@ export async function setScope(state, scope) {
  */
 export async function readTarget(state, target) {
   if (target.kind === 'user') {
-    state.account = (await probeUser(target.login)).info;
+    state.account = await probeUser(target.login);
     await setScope(state, initialScope(state.saved, state.account));
   } else if (target.kind === 'repo') {
     const { detection } = await probeRepo(target.repo);

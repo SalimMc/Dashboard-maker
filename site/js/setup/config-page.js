@@ -61,7 +61,7 @@ async function readSections(state, repos) {
   for (const repo of repos) detections.set(repo, { loading: true });
   drawTable(state);
   await Promise.all(repos.map(async (repo) => {
-    detections.set(repo, await detectRepo(repo).catch((err) => ({ error: err.message })));
+    detections.set(repo, await detectRepo(repo).then((detection) => ({ detection }), (err) => ({ error: err.message })));
     if (state.detections === detections && $('#table')) { // still the same links, on this page
       drawTable(state);
       drawSave(state);

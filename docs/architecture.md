@@ -50,7 +50,9 @@ site. The engine repository never runs anything for others. See [decisions.md](d
    issues, file histories…
 6. **Run the analyzers** of the selected sections (`scripts/analyzers/index.js`). Each returns plain JSON;
    a failing analyzer only marks its own section as failed.
-7. **Write `data.json`** ([data-format.md](data-format.md)) and, with `--history`, the updated
+7. **Add the facts the setup page needs** (`scripts/lib/known.js`), so that reconfiguring costs the visitor few
+   requests.
+8. **Write `data.json`** ([data-format.md](data-format.md)) and, with `--history`, the updated
    `history.json` (`scripts/lib/snapshots.js`): the previous snapshots are read before step 4 and given to the
    Trends analyzer as `ctx.history`.
 
@@ -87,7 +89,8 @@ the build always detect the same type.
 │   ├── build.js             entry point
 │   ├── serve.js             local static server
 │   ├── lib/                 infrastructure: args, git, git log, GitHub client, identities, context,
-│   │   │                    file histories, time helpers, output, snapshots (history.json),
+│   │   │                    file histories, time helpers, output, snapshots (history.json), known (facts
+│   │   │                    for the setup page),
 │   │   │                    trends (series rebuilt from past events), repo-target (clone + detect
 │   │   │                    one repository), group and group-context (group targets)
 │   │   ├── routes/          readers of file-based routes and endpoint declarations
@@ -103,7 +106,8 @@ the build always detect the same type.
 │       │                    identity (name and picture), links (files, commits), theme
 │       ├── sections/        one renderer per section, registry in index.js
 │       ├── dashboard/       dashboard page entry, tabs
-│       └── setup/           setup: entry, state and read-target (choices), probe (GitHub reads), ranking
+│       └── setup/           setup: entry, state and read-target (choices), probe (GitHub reads), memory (what was
+│                            already read), ranking
 │                            (picking repositories), current (reconfiguring), links-page and config-page
 │                            with its cards: repos-view, display-card, timezone-field, timezones
 └── tests/                   node:test suites, including the code-rule checks

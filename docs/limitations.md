@@ -11,7 +11,7 @@
 | **Regex readers miss unusual code** (routes built dynamically, models declared indirectly) | No code is executed or fully parsed. | — |
 | **Notebooks over 1 MB** (large outputs) are counted with 0 cells | Files over 1 MB are not read, for safety. | Clear outputs before committing. |
 | **Profile contributions** show public contributions only, and without a token only 90 days of events | That is what the GitHub API exposes. | — |
-| **Setup page** can make 60 API calls per hour per visitor | Anonymous GitHub API limit. | Write the config by hand from [the examples](../examples). |
+| **Setup page** can make 60 API calls per hour per connection (shared by everyone behind the same IP address) | The page runs in the visitor's browser, without a token: anything in it would be public. | What the build or this browser has already read costs nothing. Otherwise wait for the time shown, or write the config by hand from [the examples](../examples). |
 | **Snapshot metrics start at the first build** (watchers, followers…) | GitHub does not publish their past values. Lines, open issues, contributors and stars are rebuilt from history instead. | — |
 | **Groups cost one clone per member** and more API calls | Each member is cloned and read. | `limits.groupRepos` (20) caps the members; lower the other limits for big organizations. |
 | **The setup page takes at most 10 listed or picked repositories** | 2 anonymous API calls each, of 60 per hour. | Choose all the repositories of an account, or write the config by hand (`limits.groupRepos`, 20 by default). |

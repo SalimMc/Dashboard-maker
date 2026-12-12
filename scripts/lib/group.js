@@ -10,6 +10,7 @@ import { prepareRepo } from './repo-target.js';
 import { createGroupContext } from './group-context.js';
 import { runSections } from '../analyzers/index.js';
 import { defaultSections, repoSectionsFor, sectionInfo } from '../../site/js/shared/sections.js';
+import { reposPath } from '../../site/js/shared/github-facts.js';
 import { isGroupCandidate } from '../../site/js/shared/targets.js';
 
 /**
@@ -27,7 +28,7 @@ export async function listGroupRepos(config, gh) {
   let infos;
   if (target.org) {
     const excluded = new Set((target.exclude || []).map((r) => r.toLowerCase()));
-    const all = await gh.rest(`/users/${target.org}/repos?type=owner&sort=pushed&per_page=100`, { all: true, maxItems: limits.repos });
+    const all = await gh.rest(reposPath(target.org), { all: true, maxItems: limits.repos });
     infos = all.filter((r) => isGroupCandidate(r) && !excluded.has(r.full_name.toLowerCase()));
   } else {
     const found = await Promise.all(target.repos.map((repo) => gh.rest(`/repos/${repo}`).catch((err) => ({ full_name: repo, error: err.message }))));

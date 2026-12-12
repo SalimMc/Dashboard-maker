@@ -4,12 +4,14 @@
  * manifest files are downloaded from raw.githubusercontent.com, which does not count in that limit.
  * A list of repositories costs 2 calls per repository (MAX_PROBED at most); the repositories of an account cost 1,
  * plus 1 per repository whose sections are shown. Commits are counted with the search API, which has its own limit.
+ * What was read recently, by this browser or by the build, costs nothing (memory.js).
  */
 
 import { detectProject } from '../shared/detect.js';
 import { manifestPaths } from '../shared/frameworks.js';
 import { isIgnoredPath } from '../shared/languages.js';
-import { isGroupCandidate } from '../shared/targets.js';
+import { accountFacts, factKey, groupFacts, repoFacts, reposPath } from '../shared/github-facts.js';
+import { FRESH, recall } from './memory.js';
 import { samplePages } from './ranking.js';
 
 const API = 'https://api.github.com';
@@ -21,15 +23,34 @@ export const MAX_PROBED = 10;
 const COMMIT_PAGES = 4;
 
 /**
+ * Error of GitHub not answering, as opposed to a target that does not exist: an older fact can replace the answer.
+ * @param {string} message - Text for the person.
+ * @returns {Error} Error marked `unavailable`.
+ */
+const unavailable = (message) => Object.assign(new Error(message), { unavailable: true });
+
+/**
+ * Message for a reached request limit.
+ * @param {string | null} reset - X-RateLimit-Reset header (unix seconds).
+ * @returns {string} Text, with the local time at which requests work again when it is known.
+ */
+export function limitMessage(reset) {
+  const at = Number(reset) ? new Date(Number(reset) * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
+  return `GitHub answers 60 requests per hour to a connection, and yours has used them. ${at ? `Try again at ${at}.` : 'Try again in a few minutes.'}`;
+}
+
+/**
  * GET a GitHub API path and parse the JSON, with readable errors.
  * @param {string} path - API path such as "/repos/o/r".
  * @returns {Promise<any>} The JSON body.
  */
 async function api(path) {
-  const res = await fetch(API + path, { headers: { Accept: 'application/vnd.github+json' } });
+  const res = await fetch(API + path, { headers: { Accept: 'application/vnd.github+json' } }).catch(() => {
+    throw unavailable('GitHub cannot be reached. Check your connection.');
+  });
   if (res.status === 404) throw new Error('Not found on GitHub. Is it public and spelled right?');
-  if (res.status === 403 || res.status === 429) throw new Error('GitHub limits anonymous requests to 60 per hour. Wait a bit, or type the config by hand (see the docs).');
-  if (!res.ok) throw new Error(`GitHub answered ${res.status}.`);
+  if (res.status === 403 || res.status === 429) throw unavailable(limitMessage(res.headers.get('x-ratelimit-reset')));
+  if (!res.ok) throw unavailable(`GitHub answered ${res.status}.`);
   return res.json();
 }
 
@@ -52,42 +73,32 @@ async function raw(repo, path) {
 /**
  * Detects the type of a repository from the files of its default branch (1 API call).
  * @param {string} repo - "owner/name".
- * @returns {Promise<{detection: object, truncated: boolean}>} Detection, and whether the file list was cut by GitHub.
+ * @returns {Promise<object>} Detection.
  */
-export async function detectRepo(repo) {
-  const tree = await api(`/repos/${repo}/git/trees/HEAD?recursive=1`);
-  const paths = tree.tree.filter((e) => e.type === 'blob').map((e) => e.path);
+export const detectRepo = (repo) => recall(factKey('detection', repo), FRESH.long, async () => {
+  const { tree } = await api(`/repos/${repo}/git/trees/HEAD?recursive=1`);
+  const paths = tree.filter((e) => e.type === 'blob').map((e) => e.path);
   const wanted = manifestPaths(paths, isIgnoredPath);
   const contents = await Promise.all(wanted.map((p) => raw(repo, p)));
-  const manifests = Object.fromEntries(wanted.map((p, i) => [p, contents[i]]));
-  return { detection: detectProject({ paths, manifests }), truncated: Boolean(tree.truncated) };
-}
+  return detectProject({ paths, manifests: Object.fromEntries(wanted.map((p, i) => [p, contents[i]])) });
+});
 
 /**
  * Reads a repository and detects its type.
  * @param {string} repo - "owner/name".
- * @returns {Promise<{info: object, detection: object, truncated: boolean}>} Repository facts and detection.
+ * @returns {Promise<{row: object, detection: object}>} Facts (repoFacts()) and detection.
  */
 export async function probeRepo(repo) {
-  const info = await api(`/repos/${repo}`);
-  return { info, ...(await detectRepo(repo)) };
+  const row = await recall(factKey('repo', repo), FRESH.long, async () => repoFacts(await api(`/repos/${repo}`)));
+  return { row, detection: await detectRepo(repo) };
 }
 
 /**
- * Reads a user or organization profile.
+ * Reads a user or organization.
  * @param {string} login - GitHub login.
- * @returns {Promise<{info: object}>} Profile facts.
+ * @returns {Promise<{login: string, type: string}>} Facts (accountFacts()).
  */
-export async function probeUser(login) {
-  return { info: await api(`/users/${login}`) };
-}
-
-/**
- * The facts shown about a repository.
- * @param {object} r - Repository from the API.
- * @returns {{repo: string, description: string | null, language: string | null, pushed: string}} Facts.
- */
-const rowOf = (r) => ({ repo: r.full_name, description: r.description, language: r.language, pushed: r.pushed_at });
+export const probeUser = (login) => recall(factKey('account', login), FRESH.long, async () => accountFacts(await api(`/users/${login}`)));
 
 /**
  * Reads several repositories and detects the type of each.
@@ -98,22 +109,16 @@ export async function probeRepos(repos) {
   if (repos.length > MAX_PROBED) {
     throw new Error(`This page reads up to ${MAX_PROBED} repositories (GitHub's anonymous limit). For more, use an organization link or write the config by hand (see the docs).`);
   }
-  return Promise.all(repos.map(async (repo) => {
-    const { info, detection } = await probeRepo(repo);
-    return { row: rowOf(info), detection };
-  }));
+  return Promise.all(repos.map(probeRepo));
 }
 
 /**
  * Lists the repositories a group made from a user or organization would contain at the next build:
  * public, not forks, not archived, not empty, most recently pushed first (the first 100).
  * @param {string} login - GitHub login.
- * @returns {Promise<object[]>} Repositories (rowOf()).
+ * @returns {Promise<object[]>} Facts of each repository (repoFacts()).
  */
-export async function probeOrgRepos(login) {
-  const repos = await api(`/users/${login}/repos?type=owner&sort=pushed&per_page=100`);
-  return repos.filter(isGroupCandidate).map(rowOf);
-}
+export const probeOrgRepos = (login) => recall(factKey('repos', login), FRESH.short, async () => groupFacts(await api(reposPath(login))));
 
 const counted = new Map(); // answers of probeCommits(): the search limit is low
 

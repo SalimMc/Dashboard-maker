@@ -171,3 +171,16 @@ day, or a calendar month. Date formats are applied by the site from the same set
 **Why**: `data.json` stays small and every chart agrees. The setup page previews the choice with the same code.
 
 **Rejected**: *sending daily data and grouping in the browser* (about seven times more data for each series).
+
+## 17. The build lends what it has read to the setup page
+
+**Decision**: the build, which has a token, writes the facts about its repositories and their account in `data.json`. The
+setup page uses them, remembers its own reads in the browser (an hour for a list of repositories, a day for the rest),
+and falls back on older ones when GitHub refuses to answer.
+
+**Why**: the page has no token and GitHub allows 60 anonymous requests per hour and per IP address. Reading everything
+again at each opening used them up after a few visits. Now reconfiguring with the same repositories costs none.
+
+**Rejected**: *a token in the page* (it would be public, so anyone could use it); *signing in with GitHub* (it needs a
+server, see decision 1); *asking the visitor to paste a token* (a secret to create and to protect, for a page used
+once in a while).
