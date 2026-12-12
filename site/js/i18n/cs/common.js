@@ -45,4 +45,5 @@ export default {
   'Per month': 'Po měsících',
   'Per day': 'Po dnech',
   'Close': 'Zavřít',
+  'all time': 'celou dobu',
 };

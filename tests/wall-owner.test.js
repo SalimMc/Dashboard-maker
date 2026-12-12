@@ -32,7 +32,7 @@ const group = {
 
 test('the facts are those of the account the dashboard was made for', () => {
   const facts = wallFacts(group, TODAY);
-  assert.deepEqual([facts.today.n, facts.hours[23], facts.hours[0], facts.written], [3, 5, 0, 90000]);
+  assert.deepEqual([facts.today.n, facts.hours[23], facts.hours[0]], [3, 5, 0]);
   assert.deepEqual(facts.waiting.map((c) => c.n), [1]); // asked from ann, and not a draft
   assert.deepEqual([facts.me.pulls.map((c) => c.n), facts.me.issues.map((i) => i.n)], [[5], [8]]);
   assert.deepEqual(facts.records.map((r) => [r.id, r.place]), [['commits', 2], ['lines', 1]]); // against somebody, among the first three
@@ -64,6 +64,6 @@ test('every scene of a person can be drawn', () => {
   const facts = wallFacts(full, TODAY);
   const page = { people: {}, title: 'ann', target: full.target };
   const shown = Object.keys(SCENES).filter((name) => SCENES[name](facts, page, 0));
-  assert.deepEqual(['today', 'reviews', 'race', 'issues', 'pulls', 'record', 'goals', 'year', 'books', 'hours'].filter((name) => !shown.includes(name)), []);
+  assert.deepEqual(['today', 'reviews', 'race', 'issues', 'pulls', 'record', 'goals', 'year', 'hours'].filter((name) => !shown.includes(name)), []);
   assert.doesNotMatch(shown.map((name) => SCENES[name](facts, page, 0)).join(''), /undefined|NaN/);
 });

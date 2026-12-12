@@ -164,11 +164,12 @@ export function fmtDateTime(iso) {
 }
 
 /**
- * Short name of a day of the week.
+ * Name of a day of the week.
  * @param {number} index - Index in WEEKDAYS (Monday = 0).
+ * @param {'short'|'long'} [weekday] - Length.
  * @returns {string} For example "Mon".
  */
-export const weekdayName = (index) => inWords(new Date(Date.UTC(2024, 0, 1 + index)), { weekday: 'short' }); // 1 January 2024 was a Monday
+export const weekdayName = (index, weekday = 'short') => inWords(new Date(Date.UTC(2024, 0, 1 + index)), { weekday }); // 1 January 2024 was a Monday
 
 /**
  * Days of the week in display order.

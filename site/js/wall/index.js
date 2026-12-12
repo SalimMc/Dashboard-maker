@@ -1,5 +1,5 @@
 /**
- * @file Second screen (#live): a page to leave open next to the code. A big scene changes by itself (scenes.js); beside it, the
+ * @file Second screen (#live): a page to leave open next to the code. A big scene changes by itself (scenes.js, extras/); beside it, the
  * time, what happens on GitHub (feed.js) and a focus timer (focus.js). The edge of the screen glows with the state of
  * the checks. The controls appear when the pointer moves; the screen is kept on.
  */
@@ -11,6 +11,8 @@ import { enter } from '../core/motion.js';
 import { followAccounts } from './accounts/follow.js';
 import { ACCOUNT_SCENES } from './accounts/scene.js';
 import { showTime } from './clock.js';
+import { createDeck, roundOf } from './extras/deck.js';
+import { extraCards } from './extras/index.js';
 import { dayFacts, wallFacts, wallRepos } from './facts.js';
 import { followGitHub } from './feed.js';
 import { focusHtml, wireFocus } from './focus.js';
@@ -38,7 +40,7 @@ const frame = () => `<div class="wall"><section class="wall-stage"><div class="w
     <a class="btn" href="#"><span class="arrow">←</span> ${esc(t('Dashboard'))}</a></div></div>`;
 
 /**
- * Changes the scene every few seconds, or on demand. Scenes without data are left out.
+ * Changes the scene every few seconds, or on demand. Scenes without data are left out, and extra ones come between the others.
  * @param {HTMLElement} wall - Page.
  * @param {object} facts - Facts (facts.js); read again each time, since the live commits add to them.
  * @param {object} page - Page context.
@@ -52,9 +54,12 @@ function runShow(wall, facts, page) {
   let turn = 0;
   let timer;
   let paused = false;
+  const pick = createDeck();
   const show = (by) => {
     clearTimeout(timer);
-    names = Object.keys(SCENES).filter((id) => SCENES[id](facts, page, turn)); // GitHub can give one something to show
+    const cards = extraCards(facts, page, utcDay());
+    const usual = Object.keys(SCENES).filter((id) => SCENES[id](facts, page, turn)); // GitHub can give one something to show
+    names = roundOf(usual, Object.values(cards).some((list) => list.length));
     if (!names.length) { // a profile without activity: the rest of the page still lives
       name = null;
       dots.replaceChildren();
@@ -67,7 +72,7 @@ function runShow(wall, facts, page) {
     name = names[at];
     const el = $('.wall-scene', wall);
     el.dataset.scene = name;
-    el.innerHTML = `<div class="card">${SCENES[name](facts, page, turn)}</div>`;
+    el.innerHTML = `<div class="card">${SCENES[name]?.(facts, page, turn) ?? pick(`${turn} ${name}`, cards).draw()}</div>`;
     enter(el);
     dots.innerHTML = names.map((_, i) => `<button type="button" value="${i}" aria-label="${i + 1} / ${names.length}"${i === at ? ' aria-current="true"' : ''}><i></i></button>`).join('');
     if (!paused) timer = setTimeout(() => show(1), SCENE_MS);

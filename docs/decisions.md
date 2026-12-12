@@ -277,3 +277,13 @@ GitHub allows per minute to a build.
 
 **Rejected**: *the repositories listed by the profile* (those of organizations are missing); *the contributions of GraphQL* (one year at most, and nothing
 without a token); *keeping a repository that just left* (more than the number asked for would be cloned).
+
+## 26. The second screen mixes what matters now with cards that change
+
+**Decision**: the usual scenes come back at each round, and a card from a deck comes after every two of them. The deck goes from one kind of card to
+another, and shows each card once before any comes back. Cards are made from `data.json`, except the new repositories of GitHub.
+
+**Why**: what to do and what happens now has to come back often; the rest is only pleasant the first times. A deck never repeats itself too soon, which
+a random choice does.
+
+**Rejected**: *a longer fixed list* (the reviews would come back too rarely); *facts from other sites* (one more service would see the visitor's address).

@@ -13,9 +13,11 @@ import { medal } from '../sections/achievements.js';
 import { ACHIEVEMENTS } from '../sections/awards-catalog.js';
 import { LIVE } from '../sections/awards-live.js';
 import { places, valueOf, who } from '../sections/ranking.js';
-import { restScene, scene } from './scene.js';
+import { pageOf, restScene, scene } from './scene.js';
 
 const MAX_ROWS = 5;
+/** Achievements close enough to be shown. */
+const MAX_GOALS = 9;
 /** Days of the year scene: 53 weeks, so that its last column is this one. */
 const YEAR_DAYS = 371;
 /** Per column of the board (scripts/lib/pull-board.js): text and tone. */
@@ -66,10 +68,10 @@ export function record({ records, me }, page, turn) {
     <ol>${ranking.slice(0, 3).map((row, i) => `<li class="metal-${4 - order[i]}${isMe(row) ? ' mine' : ''}"><b class="place">${order[i]}</b>${who(row, page)}<b>${esc(valueOf(id, row))}</b></li>`).join('')}</ol></div></div>`);
 }
 
-/** The three achievements whose next level is the closest. */
-export function goals({ me }) {
+/** The achievements whose next level is the closest, the next ones at each round. */
+export function goals({ me }, page, turn) {
   if (!me?.goals.length) return '';
-  return scene(t('Almost there'), `<ul class="wall-goals">${me.goals.slice(0, 3).map(({ id, value, next, level }, i) => {
+  return scene(t('Almost there'), `<ul class="wall-goals">${pageOf(me.goals.slice(0, MAX_GOALS), 3, turn).map(({ id, value, next, level }, i) => {
     const [icon, name, rule] = ACHIEVEMENTS[id];
     return `<li class="metal-${level}" style="--i:${i}">${medal(icon, level)}<div><h3>${esc(t(name))}</h3><p class="muted">${esc(t(rule))}</p><div class="progress"><i style="width:${((value / next) * 100).toFixed(1)}%"></i></div></div>
       <b>${counter(value)}<span class="muted"> / ${fmtNum(next)}</span></b></li>`;

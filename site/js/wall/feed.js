@@ -9,6 +9,7 @@ import { burst } from '../core/motion.js';
 import { nameOf, person } from '../core/ui.js';
 import { buddyEvents, buddyReads } from './buddies.js';
 import { eventLink, KINDS, peopleOf, textOf } from './event-view.js';
+import { discovered, discoverReads } from './extras/discover.js';
 import { commitEvents, itemEvents, itemKey, mergeFeed, mergeOpen, nextReads, openItems, readGitHub, runState } from './github.js';
 import { everyMinute } from './loop.js';
 
@@ -100,11 +101,12 @@ export function followGitHub(wall, { repos, facts, page, since, signal, onChange
     items: (data) => receive(itemEvents(data.items)), commits: (data) => receive(commitEvents(data.items)), runs: (data) => showChecks(runState(data)),
     reviews: (data) => showReviews(openItems(data.items)), issues: (data) => showIssues(openItems(data.items)),
     buddyItems: showBuddies('buddyItems'), buddyCommits: showBuddies('buddyCommits'),
+    discover: (data) => { facts.discovered = discovered(facts.discovered, data.items); },
   };
 
   draw();
   everyMinute(async (minute) => {
-    const reads = [...nextReads(minute, repos, since.slice(0, 10), facts.me?.login), ...buddyReads(minute, facts.buddies?.logins || [])];
+    const reads = [...nextReads(minute, repos, since.slice(0, 10), facts.me?.login), ...buddyReads(minute, facts.buddies?.logins || []), ...discoverReads(minute, facts.language)];
     for (const { kind, limit, path } of reads) {
       if (Date.now() < until[limit]) continue;
       const answer = await readGitHub(path);

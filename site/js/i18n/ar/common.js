@@ -45,4 +45,5 @@ export default {
   'Per month': 'حسب الشهر',
   'Per day': 'حسب اليوم',
   'Close': 'إغلاق',
+  'all time': 'كل الوقت',
 };

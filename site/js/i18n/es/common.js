@@ -45,4 +45,5 @@ export default {
   'Per month': 'Por mes',
   'Per day': 'Por día',
   'Close': 'Cerrar',
+  'all time': 'todo el tiempo',
 };

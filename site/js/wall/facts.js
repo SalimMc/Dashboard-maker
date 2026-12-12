@@ -12,6 +12,9 @@ import { shownVideos } from './videos/list.js';
 const RECENT_DAYS = 28;
 const MAX_REPOS = 10;
 const MAX_PLANETS = 8;
+const MAX_RUNNERS = 6;
+/** Hotspots kept, shown a few at a time. */
+const MAX_FILES = 12;
 /** Galaxy, in percent of its width: radius of the sun, room for a name under each orbit, widest planet; and the smallest planet, as a part of the biggest. */
 const [SUN, GAP, MAX_WIDE, MIN_PLANET] = [8.5, 4, 14, 0.3];
 /** Part of a file, in percent, from which it is also the business of the person. */
@@ -77,24 +80,33 @@ export function lastDays(day, today, length = 7) {
 }
 
 /**
- * Planets of the galaxy: the projects, the folders of the only one, or the languages of a profile.
+ * Languages of the person, or of the code.
  * @param {object} data - data.json content.
- * @returns {{name: string, size: number, n: number, word: 'commit'|'line'|'byte'}[]} Biggest first; `size` from 0 to 1.
+ * @returns {{language: string, lines: number}[] | undefined} Most lines first.
  */
-export function planets(data) {
+const languagesOf = (data) => dataOf(data, 'work')?.languages || dataOf(data, 'code')?.languages;
+
+/**
+ * Planets of the galaxies: the projects, or the folders of the only one, then the languages.
+ * @param {object} data - data.json content.
+ * @returns {{name: string, size: number, n: number, word: 'commit'|'line'|'byte'}[][]} One list per galaxy that is known, biggest
+ *   first; `size` from 0 to 1.
+ */
+export function skiesOf(data) {
   const projects = dataOf(data, 'work')?.repos || dataOf(data, 'projects')?.repos;
   const folders = dataOf(data, 'code')?.folders;
-  const bodies = projects?.length > 1 ? projects.map((r) => ({ name: r.repo, n: r.commits || 0, word: 'commit' }))
-    : folders ? folders.map((f) => ({ name: f.folder, n: f.lines, word: 'line' }))
-      : (dataOf(data, 'languages')?.byBytes || []).map((l) => ({ name: l.language, n: l.bytes, word: 'byte' }));
-  const shown = bodies.filter((b) => b.n).sort((a, b) => b.n - a.n).slice(0, MAX_PLANETS);
-  return shown.map((b) => ({ ...b, size: Math.sqrt(b.n / shown[0].n) }));
+  const places = projects?.length > 1 ? projects.map((r) => ({ name: r.repo, n: r.commits || 0, word: 'commit' })) : (folders || []).map((f) => ({ name: f.folder, n: f.lines, word: 'line' }));
+  const languages = languagesOf(data)?.map((l) => ({ name: l.language, n: l.lines, word: 'line' })) || (dataOf(data, 'languages')?.byBytes || []).map((l) => ({ name: l.language, n: l.bytes, word: 'byte' }));
+  return [places, languages].map((bodies) => {
+    const shown = bodies.filter((b) => b.n).sort((a, b) => b.n - a.n).slice(0, MAX_PLANETS);
+    return shown.map((b) => ({ ...b, size: Math.sqrt(b.n / shown[0].n) }));
+  }).filter((shown) => shown.length);
 }
 
 /**
  * Places the planets so that none ever touches another one: those of an orbit turn together, evenly spaced, and orbits are as
  * far from each other as their biggest planets and a name need. The biggest planet is alone on the first one.
- * @param {{size: number}[]} bodies - From planets(), biggest first.
+ * @param {{size: number}[]} bodies - A list of skiesOf(), biggest first.
  * @returns {{far: number, wide: number, from: number, lap: number}[]} The same planets with their distance from the sun and their
  *   width, in percent of the width of the galaxy, their first angle (degrees) and the time of a turn (seconds).
  */
@@ -114,6 +126,19 @@ export function orbitsOf(bodies) {
 }
 
 /**
+ * People by commits, most first: in the current period, in the one before and since the beginning.
+ * @param {{start: string, end: number, people: [string, number][]}[]} periods - Periods of the Activity section.
+ * @returns {{people: [string, number][], when: 'now'|'always'|object}[]} Races; `when` is the period for the one before.
+ */
+export function racesOf(periods) {
+  if (!periods.length) return [];
+  const all = new Map();
+  for (const [login, n] of periods.flatMap((p) => p.people)) all.set(login, (all.get(login) || 0) + n);
+  const before = periods.length > 1 ? [{ when: periods.at(-2), people: periods.at(-2).people }, { when: 'always', people: [...all].sort((a, b) => b[1] - a[1]) }] : [];
+  return [{ when: 'now', people: periods.at(-1).people }, ...before].map((r) => ({ ...r, people: r.people.slice(0, MAX_RUNNERS) }));
+}
+
+/**
  * Everything the scenes need.
  * @param {object} data - data.json content.
  * @param {string} today - Day, YYYY-MM-DD.
@@ -128,18 +153,20 @@ export function wallFacts(data, today) {
   const heatmap = (me && dataOf(data, 'work')?.heatmap) || activity?.heatmap;
   const ofMine = (h) => !me || h.owners?.some((o) => o.login === me.login && o.share >= MY_SHARE);
   return {
+    data, // for the extra scenes (extras/)
+    discovered: [], // read live (extras/discover.js), some of them in the main language
+    language: languagesOf(data)?.[0]?.language,
     me,
     buddies: me && data.settings?.buddies?.length ? { logins: data.settings.buddies, news: [] } : null, // read live (buddies.js)
     accounts: me && { list: (data.settings?.accounts || []).map(parseAccount).filter(Boolean), state: {}, missing: new Set() }, // read live (accounts/)
     videos: me && { channels: data.channels || [], list: shownVideos(data.channels || [], {}) }, // then live (videos/)
     today: dayFacts(data, today),
-    race: activity?.periods?.at(-1)?.people.slice(0, 6) || [],
+    races: racesOf(activity?.periods || []),
     hours: heatmap && [...Array(24).keys()].map((h) => heatmap.reduce((n, day) => n + day[h], 0)),
     waiting: me ? me.waiting : board && open.sort((a, b) => a.updated.localeCompare(b.updated)),
-    planets: planets(data),
+    skies: skiesOf(data),
     records: me ? me.records : each('badges').flatMap((s) => s.data.live.map((badge) => ({ ...badge, repo: s.repo }))),
-    written: dataOf(data, 'work')?.add || (activity?.added || []).reduce((a, b) => a + b, 0),
-    hotspots: each('code').flatMap((s) => (s.data.hotspots || []).filter((h) => !h.test && ofMine(h)).slice(0, 4).map((h) => ({ ...h, repo: s.repo || data.target.repo }))).sort((a, b) => b.score - a.score).slice(0, 4),
+    hotspots: each('code').flatMap((s) => (s.data.hotspots || []).filter((h) => !h.test && ofMine(h)).slice(0, MAX_FILES).map((h) => ({ ...h, repo: s.repo || data.target.repo }))).sort((a, b) => b.score - a.score).slice(0, MAX_FILES),
     commits: activity?.recent || dataOf(data, 'work')?.recent || [],
   };
 }

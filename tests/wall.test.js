@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { eventsSince } from '../site/js/dashboard/since.js';
 import { places } from '../site/js/sections/ranking.js';
-import { dayFacts, lastDays, orbitsOf, planets, wallFacts, wallRepos } from '../site/js/wall/facts.js';
+import { dayFacts, lastDays, orbitsOf, racesOf, skiesOf, wallFacts, wallRepos } from '../site/js/wall/facts.js';
 import { clockOf, focusAt } from '../site/js/wall/focus.js';
 import { commitEvents, itemEvents, mergeFeed, mergeOpen, nextReads, openItems, runState, searches } from '../site/js/wall/github.js';
 import { SCENES } from '../site/js/wall/scenes.js';
@@ -58,8 +58,15 @@ test('a dashboard without sections has no scene, and one repository turns its fo
   const empty = wallFacts({ target: { kind: 'repo', repo: 'o/x' }, sections: [] }, '2026-12-12');
   assert.deepEqual(Object.keys(SCENES).filter((name) => SCENES[name](empty, { people: {}, title: 'x' }, 0)), []);
   const folders = [{ folder: 'lib', lines: 25 }, { folder: 'app', lines: 100 }, { folder: 'void', lines: 0 }];
-  assert.deepEqual(planets({ target: { repo: 'o/x' }, sections: [section('code', { folders })] }).map((p) => [p.name, p.size]), [['app', 1], ['lib', 0.5]]);
-  assert.deepEqual(planets({ target: {}, sections: [section('languages', { byBytes: [{ language: 'C', bytes: 4 }] })] }).map((p) => [p.name, p.word]), [['C', 'byte']]);
+  assert.deepEqual(skiesOf({ target: { repo: 'o/x' }, sections: [section('code', { folders })] })[0].map((p) => [p.name, p.size]), [['app', 1], ['lib', 0.5]]);
+  assert.deepEqual(skiesOf({ target: {}, sections: [section('languages', { byBytes: [{ language: 'C', bytes: 4 }] })] })[0].map((p) => [p.name, p.word]), [['C', 'byte']]);
+});
+
+test('the race goes from this period to the one before, then to all of them', () => {
+  const races = racesOf([{ people: [['ann', 9], ['bob', 1]] }, { people: [['bob', 12]] }]);
+  assert.deepEqual(races.map((r) => r.people), [[['bob', 12]], [['ann', 9], ['bob', 1]], [['bob', 13], ['ann', 9]]]);
+  assert.equal(racesOf([{ people: [['ann', 1]] }]).length, 1);
+  assert.deepEqual(racesOf([]), []);
 });
 
 test('reads stay well under the limits of a connection, and cover every repository each minute', () => {

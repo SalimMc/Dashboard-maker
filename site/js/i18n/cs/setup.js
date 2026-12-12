@@ -53,7 +53,6 @@ export default {
   'the last month': 'poslední měsíc',
   'the last 3 months': 'poslední 3 měsíce',
   'the last year': 'poslední rok',
-  'all time': 'celou dobu',
   'GitHub’s commit search did not answer, so the repositories are in order of last push. Wait a minute, then choose the period again.': 'Vyhledávání commitů na GitHubu neodpovědělo, repozitáře jsou proto seřazené podle posledního pushe. Počkej minutu a vyber období znovu.',
   'Repositories I pick': 'Repozitáře, které vyberu',
   'the ones ticked below, and only them': 'zaškrtnuté níže a jen ty',

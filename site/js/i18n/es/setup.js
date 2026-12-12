@@ -53,7 +53,6 @@ export default {
   'the last month': 'el último mes',
   'the last 3 months': 'los últimos 3 meses',
   'the last year': 'el último año',
-  'all time': 'todo el tiempo',
   'GitHub’s commit search did not answer, so the repositories are in order of last push. Wait a minute, then choose the period again.': 'La búsqueda de commits de GitHub no respondió, así que los repositorios están en orden de último push. Espera un minuto y vuelve a elegir el periodo.',
   'Repositories I pick': 'Los repositorios que elijo',
   'the ones ticked below, and only them': 'los marcados abajo, y solo esos',

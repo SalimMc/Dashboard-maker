@@ -53,7 +53,6 @@ export default {
   'the last month': 'الشهر الأخير',
   'the last 3 months': 'الأشهر الثلاثة الأخيرة',
   'the last year': 'السنة الأخيرة',
-  'all time': 'كل الوقت',
   'GitHub’s commit search did not answer, so the repositories are in order of last push. Wait a minute, then choose the period again.': 'لم يستجب البحث عن الإيداعات في GitHub، لذا رُتبت المستودعات حسب آخر دفع. يمكن الانتظار دقيقة ثم اختيار الفترة من جديد.',
   'Repositories I pick': 'المستودعات التي أختارها',
   'the ones ticked below, and only them': 'المحددة أدناه، وهي فقط',
