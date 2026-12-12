@@ -72,8 +72,8 @@ async function starDates(ctx) {
   const count = ctx.repoInfo.stargazers_count;
   if (ctx.kind !== 'repo' || !count || count > MAX_STAR_DATES) return null; // groups: stars come from the snapshots
   const stars = await ctx.gh.rest(`/repos/${ctx.repo}/stargazers?per_page=100`,
-    { all: true, maxItems: MAX_STAR_DATES, accept: 'application/vnd.github.star+json' });
-  return stars.map((s) => unix(s.starred_at)).filter(Boolean);
+    { all: true, maxItems: MAX_STAR_DATES, accept: 'application/vnd.github.star+json' }).catch(() => null); // some repositories refuse it (403)
+  return stars && stars.map((s) => unix(s.starred_at)).filter(Boolean);
 }
 
 /**

@@ -54,6 +54,16 @@ export function listFiles(dir) {
 }
 
 /**
+ * Lists the tags, latest first.
+ * @param {string} dir - Repository folder.
+ * @returns {{tag: string, time: number}[]} Names and dates (unix seconds): of the tag, or of its commit for a lightweight one.
+ */
+export function listTags(dir) {
+  return git(dir, 'for-each-ref', 'refs/tags', '--sort=-creatordate', '--format=%(creatordate:unix) %(refname:strip=2)').split('\n').filter(Boolean)
+    .map((line) => ({ time: Number(line.slice(0, line.indexOf(' '))), tag: line.slice(line.indexOf(' ') + 1) })).filter((t) => t.time);
+}
+
+/**
  * Reads a tracked file as text, refusing symbolic links, paths leaving the clone and files over MAX_TEXT_BYTES.
  * @param {string} dir - Repository folder.
  * @param {string} rel - Repository-relative path.

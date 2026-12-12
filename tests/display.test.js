@@ -9,7 +9,7 @@ import { fmtDateTime, fmtHour, periodLabels, perPeriod, setDateStyle, weekdayOrd
 import { foldRest, LISTED } from '../site/js/core/fold.js';
 import { defaultTitle, LOGO, pictureOf } from '../site/js/core/identity.js';
 import { untilNextCheck, updateFor } from '../site/js/dashboard/live.js';
-import { BY_REPO, repoNav, resolveHash, sameSection, tabLinks } from '../site/js/dashboard/tabs.js';
+import { BY_REPO, repoHash, repoNav, resolveHash, sameSection, tabLinks } from '../site/js/dashboard/tabs.js';
 import { fmtHours } from '../site/js/sections/pull-requests.js';
 import { searchZones } from '../site/js/setup/timezones.js';
 import { createPeriod } from '../site/js/shared/period.js';
@@ -92,6 +92,8 @@ test('the sections of each repository are gathered in one tab', () => {
   const [projects, a, aActivity, b] = sections;
   assert.deepEqual(resolveHash(sections, ''), { tab: 'projects', section: projects });
   assert.deepEqual(resolveHash(sections, BY_REPO), { tab: BY_REPO, section: a });
+  assert.equal(resolveHash(sections, repoHash(sections, a.repo).slice(1)).section, a);
+  assert.equal(repoHash(sections, 'o/unknown'), null);
   assert.deepEqual(resolveHash(sections, 'activity--o--a'), { tab: BY_REPO, section: aActivity });
   assert.equal(sameSection(sections, 'o/b', 'activity'), b); // no such page there: its first one
   assert.equal(tabLinks(sections, BY_REPO).match(/<a /g).length, 2);

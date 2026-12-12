@@ -1,11 +1,11 @@
 /**
  * @file Renderer of the "Badges" section (data: scripts/analyzers/repo/badges.js): podium of the people with the most
- * badges, records that can still be taken (a click shows the ranking), and moments nobody can take away.
+ * badges, moments nobody can take away, and records that can still be taken (a click turns the card: the ranking is on its back).
  */
 
 import { fmtDate } from '../core/dates.js';
 import { foldRest } from '../core/fold.js';
-import { $$, esc, fmtNum } from '../core/format.js';
+import { $, $$, esc, fmtNum } from '../core/format.js';
 import { count, t } from '../core/i18n.js';
 import { avatar, card, nameOf, person, pill } from '../core/ui.js';
 import { FIXED, LIVE, UNITS } from './awards-catalog.js';
@@ -35,7 +35,7 @@ function podium(tally, page) {
 }
 
 /**
- * Card of a record: its holders, and its ranking behind a click.
+ * Card of a record: its holders, and its ranking on the back, which is inert until the card is turned.
  * @param {object} badge - Live badge.
  * @param {object} page - Page context.
  * @returns {string} HTML.
@@ -44,8 +44,24 @@ function record({ id, ranking }, page) {
   const [icon, name, rule, unit] = LIVE[id];
   const holders = ranking.filter(([, v]) => v === ranking[0][1]);
   const rows = ranking.map(([login, v]) => `<li>${person(login, page.people)}<span class="muted small">${esc(UNITS[unit](v))}</span></li>`).join('');
-  return `<details class="card badge"><summary><span class="badge-icon" aria-hidden="true">${icon}</span><div><h3>${esc(t(name))}</h3><p class="muted small">${esc(t(rule))}</p>
-    ${holders.slice(0, 3).map(([login]) => person(login, page.people)).join('')}${holders.length > 3 ? pill(`+${holders.length - 3}`) : ''}${pill(UNITS[unit](ranking[0][1]), 'info')}${holders.length > 1 ? pill(t('tie'), 'warn') : ''}</div></summary><ol>${rows}</ol></details>`;
+  const title = `<h3>${esc(t(name))}</h3>`;
+  return `<article class="flip"><button type="button" aria-pressed="false" aria-label="${esc(`${t(name)}: ${t('Ranking')}`)}"></button><div class="flip-inner"><div class="card badge"><span class="badge-icon" aria-hidden="true">${icon}</span><div>${title}<p class="muted small">${esc(t(rule))}</p>
+    ${holders.slice(0, 3).map(([login]) => person(login, page.people)).join('')}${holders.length > 3 ? pill(`+${holders.length - 3}`) : ''}${pill(UNITS[unit](ranking[0][1]), 'info')}${holders.length > 1 ? pill(t('tie'), 'warn') : ''}</div></div>
+    <div class="card flip-back" inert><header><span aria-hidden="true">${icon}</span>${title}</header><ol>${rows}</ol></div></div></article>`;
+}
+
+/**
+ * Shows one side of a card.
+ * @param {HTMLElement} flip - The card.
+ * @param {boolean} turned - Whether its back is shown.
+ * @returns {void}
+ */
+function turn(flip, turned) {
+  flip.classList.toggle('turned', turned);
+  $('button', flip).setAttribute('aria-pressed', String(turned));
+  const [front, back] = $('.flip-inner', flip).children;
+  front.inert = turned;
+  back.inert = !turned;
 }
 
 /**
@@ -72,9 +88,9 @@ export function render(el, data, page) {
     el.innerHTML = card(t('Badges'), `<p class="empty">${esc(t('Nothing yet.'))}</p>`);
     return;
   }
-  const part = (title, note, items, draw) => (items.length ? `<div class="part"><h2>${esc(title)}</h2><span class="muted small">${esc(note)}</span></div><div>${foldRest(items, (some) => `<div class="badges">${some.map((b) => draw(b, page)).join('')}</div>`)}</div>` : '');
+  const part = (title, note, items, draw) => (items.length ? `<div class="part"><h2>${esc(title)}</h2><span class="muted small">${esc(note)}</span></div><div class="badges">${items.map((b) => draw(b, page)).join('')}</div>` : '');
   el.innerHTML = `${card(t('Badges per person'), podium(data.tally, page), count(data.live.length + data.fixed.length, 'badge'))}
-    ${part(t('Records'), t('anybody can still take them: click on one to see the ranking'), data.live, record)}
-    ${part(t('Moments'), t('nobody can take them away'), data.fixed, moment)}`;
-  for (const badge of $$('details.badge', el)) badge.addEventListener('toggle', () => badge.open && $$('details.badge[open]', el).forEach((b) => { if (b !== badge) b.open = false; }));
+    ${part(t('Moments'), t('nobody can take them away'), data.fixed, moment)}
+    ${part(t('Records'), t('anybody can still take them: click on one to see the ranking'), data.live, record)}`;
+  for (const flip of $$('.flip', el)) flip.addEventListener('click', () => turn(flip, !flip.classList.contains('turned')));
 }

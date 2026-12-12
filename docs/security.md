@@ -5,7 +5,7 @@
 - A dashboard is built by **its owner's** GitHub Actions, in **its owner's** repository, with the automatic
   `GITHUB_TOKEN` of that repository. The engine repository never builds anything for others.
 - The token can write only to the dashboard repository, and only with the permissions its workflows grant:
-  `contents: write` for the history branch, `pages: write`, `id-token: write`, plus `actions: write` for the
+  `contents: write` for the history branch and the banner of the README, `pages: write`, `id-token: write`, plus `actions: write` for the
   refresh loop. Each job of the build then keeps only what it needs
   ([workflows.md](workflows.md#buildyml-build-and-deploy)). It can only *read* public data elsewhere.
 - No secret is ever needed or stored. Nothing is sent to any service other than GitHub.
@@ -20,14 +20,14 @@
 | **Command injection through names** | The repository name is validated against GitHub's naming rules (`isRepoFullName`) and git is always called with an argument array, never through a shell. Workflow inputs reach scripts through environment variables, never through `${{ }}` inside `run:` commands. |
 | **Cross-site scripting** through titles, descriptions or file names shown on the dashboard | Every value from GitHub goes through `esc()` before `innerHTML`; `core/ui.js` helpers escape for you. |
 | **Token leakage** | `actions/checkout` runs with `persist-credentials: false`; the token is passed in the environment, never on a command line; the analyzed clone uses an anonymous HTTPS URL. |
-| **Engine supply chain** (dashboards run engine code with their token) | Dashboards pin a tag (`@v1`) of a public repository. Engine code runs only in the build job, whose token is read-only: a faulty or malicious engine version cannot write to the dashboard repository. The one job that writes (`save-history`) runs a few lines of shell from the workflow file, no engine code. The token never reaches beyond the dashboard repository. Owners who want full control can pin a commit SHA instead. |
+| **Engine supply chain** (dashboards run engine code with their token) | Dashboards pin a tag (`@v1`) of a public repository. Engine code runs only in the build job, whose token is read-only: a faulty or malicious engine version cannot write to the dashboard repository. The jobs that write (`save-history`, `readme`) run a few lines of shell from the workflow file, no engine code. The token never reaches beyond the dashboard repository. Owners who want full control can pin a commit SHA instead. |
 | **Setup page** | It runs in the visitor's browser and only calls the public GitHub API (read-only, anonymous). The config is committed by the visitor themself in GitHub's own editor. |
 
 ## Privacy
 
 The dashboard only shows data GitHub already publishes for public repositories and profiles. Git commit
 emails are used to match authors to GitHub accounts but are **never written** to `data.json`. The display choices of a visitor
-(language, theme, folded parts) stay in their browser.
+(language, theme, folded parts) stay in their browser. Opening a Gallery loads its pictures from GitHub (`raw.githubusercontent.com`).
 
 ## Reporting a problem
 

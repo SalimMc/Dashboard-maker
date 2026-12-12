@@ -138,4 +138,5 @@ export default {
   '# language': { one: '# jazyk', few: '# jazyky', many: '# jazyka', other: '# jazyků' },
   '# year': { one: '# rok', few: '# roky', many: '# roku', other: '# let' },
   '# badge': { one: '# odznak', few: '# odznaky', many: '# odznaku', other: '# odznaků' },
+  'Ranking': 'Pořadí',
 };

@@ -1,14 +1,12 @@
 /**
  * @file Renderer of the "Achievements" section (data: scripts/analyzers/user/achievements.js): a collection of medals that
- * go from bronze to diamond, the latest ones, and how far the next level is.
+ * go from bronze to diamond, how many reached each metal, and how far the next level is.
  */
 
 import { fmtDate } from '../core/dates.js';
 import { esc, fmtNum } from '../core/format.js';
 import { t } from '../core/i18n.js';
 import { ACHIEVEMENTS, LEVELS, UNITS } from './awards-catalog.js';
-
-const LATEST = 5;
 
 /** Days during which a level is new. */
 const NEW_DAYS = 7;
@@ -22,7 +20,7 @@ const reached = (a) => a.days.filter(Boolean).length;
 
 /**
  * A medal: its metal is the level reached.
- * @param {string} icon - Icon.
+ * @param {string} icon - What is in it: an icon, or HTML.
  * @param {number} level - Level reached, 0 when locked.
  * @returns {string} HTML.
  */
@@ -46,6 +44,18 @@ function achievementCard(a, since) {
 }
 
 /**
+ * How many achievements reached a metal.
+ * @param {string} name - Name of the level, in English.
+ * @param {number} level - From 1 to 4.
+ * @param {object[]} list - Achievements.
+ * @returns {string} HTML.
+ */
+function tier(name, level, list) {
+  const [n, all] = [list.filter((a) => a.days[level - 1]).length, list.length].map(fmtNum);
+  return `<li aria-label="${esc(`${t(name)}: ${n} / ${all}`)}">${medal(`<b>${n}</b>`, level)}<b>${esc(t(name))}</b><span class="muted small">/ ${all}</span></li>`;
+}
+
+/**
  * Renders the section.
  * @param {HTMLElement} el - Section element.
  * @param {object} data - Section data.
@@ -55,13 +65,10 @@ export function render(el, data) {
   const won = data.list.reduce((n, a) => n + reached(a), 0);
   const all = data.list.length * LEVELS.length;
   const since = new Date(Date.now() - NEW_DAYS * 86400000).toISOString().slice(0, 10);
-  const latest = data.list.flatMap((a) => a.days.map((day, i) => ({ id: a.id, day, level: i + 1 }))).filter((x) => x.day)
-    .sort((a, b) => b.day.localeCompare(a.day) || b.level - a.level).slice(0, LATEST);
   const inOrder = [...data.list].sort((a, b) => reached(b) - reached(a));
   el.innerHTML = `
     <div class="card collection"><div class="collection-total"><div class="ring" style="--part:${((won / all) * 100).toFixed(1)}%"><b>${fmtNum(won)}</b><span class="muted small">/ ${fmtNum(all)}</span></div>
-      <div><h3>${esc(t('Collection'))}</h3><p class="muted small">${esc(t('Each achievement has four levels. Once reached, a level is kept forever.'))}</p>
-      <div class="chips">${LEVELS.map((name, i) => `<span class="pill"><i class="dot metal-${i + 1}"></i>${esc(t(name))} <b>${fmtNum(data.list.filter((a) => a.days[i]).length)}</b></span>`).join('')}</div></div></div>
-      ${latest.length ? `<ol class="latest">${latest.map((x) => `<li>${medal(ACHIEVEMENTS[x.id][0], x.level)}<b>${esc(t(ACHIEVEMENTS[x.id][1]))}</b><span class="muted small">${esc(t(LEVELS[x.level - 1]))} · ${esc(fmtDate(x.day))}</span></li>`).join('')}</ol>` : `<p class="muted small">${esc(t('Nothing yet.'))}</p>`}</div>
+      <div><h3>${esc(t('Collection'))}</h3><p class="muted small">${esc(t('Each achievement has four levels. Once reached, a level is kept forever.'))}</p></div></div>
+      <ol class="tiers">${LEVELS.map((name, i) => tier(name, i + 1, data.list)).join('')}</ol></div>
     <div class="awards">${inOrder.map((a) => achievementCard(a, since)).join('')}</div>`;
 }

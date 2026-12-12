@@ -53,7 +53,7 @@ When nothing matches, the type is `library` (1 point always) and the project is 
 |  | `machine-learning` | deep learning library (7), training scripts or model files (2) |
 |  | `data-pipeline` | data pipeline tool (9) |
 |  | `data-science` | Jupyter notebooks (3), five notebooks or more (3), data / machine learning libraries (3), R notebooks (4) |
-|  | `dataset` | mostly data files (6) |
+|  | `dataset` | mostly data files, or a `datapackage.json` (6) |
 | system | `operating-system` | kernel or boot files (9) |
 |  | `compiler` | grammar or compiler stages (6) |
 |  | `robotics` | ROS package (9) |
@@ -80,7 +80,7 @@ When nothing matches, the type is `library` (1 point always) and the project is 
 |  | `latex` | mostly LaTeX or Typst (7) |
 |  | `notes` | Obsidian vault (9), mostly Markdown pages (5) |
 |  | `awesome-list` | curated list (10) |
-|  | `profile-readme` | repository named after its owner (12) |
+|  | `profile-readme` | repository named after its owner, without a package (12) |
 |  | `music` | mostly audio files or scores (6) |
 |  | `cad` | 3D model files (8) |
 |  | `fonts` | font sources (8) |
@@ -127,6 +127,12 @@ Project-specific ones follow `recommended()` in [`sections.js`](../site/js/share
 |---|---|
 | Screens | family is `mobile`, or the `mvvm` trait |
 | Courses | type is `course-notes` |
+| Components | type with its own vocabulary: `smart-contracts`, `hardware`, `robotics`, `embedded`, `graphics`, `compiler`, `formal-proofs`, `scientific`, `api-spec`, `monorepo`, `test-automation`, `machine-learning`, `data-pipeline`, `ai-app`, `mcp-server`, `bot`, `component-library`, `static-site`, `scripts`, `dotfiles` |
+| Versions | packages and plugins (except `template` and `scripts`), `desktop`, `component-library`, `game-mod`, `compiler` |
+| Infrastructure | `kubernetes`, `infrastructure`, `docker-image`, or trait `docker` |
+| Documents | `resume`, `slides`, `book`, `latex`, `notes`, `awesome-list`, `docs-site` |
+| Exercises | `algorithms`, `coursework` |
+| Gallery | `design`, `music`, `cad`, `fonts`, `dataset` |
 | Routes & API | type is `web-fullstack` or `web-backend`, or `web-frontend` with a framework |
 | Data model | at least one database technology |
 | Game content | family is `game` |

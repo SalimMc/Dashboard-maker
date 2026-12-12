@@ -18,7 +18,7 @@ const INSIDE = String.raw`\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})+)\}`;
 
 const TITLE = new RegExp(String.raw`^[ \t]*\\(?!sub)\w*title(?:\[[^\]]{0,300}\])?${INSIDE}`, 'm');
 const CHAPTER = new RegExp(String.raw`^[ \t]*\\chapter(?:\[[^\]]{0,300}\])?${INSIDE}`, 'gm');
-const SECTION = new RegExp(String.raw`^[ \t]*\\section(?:\[[^\]]{0,300}\])?${INSIDE}`, 'gm');
+const SECTION = new RegExp(String.raw`^[ \t]*\\(?:cv)?section(?:\[[^\]]{0,300}\])?${INSIDE}`, 'gm');
 
 /**
  * Whether a file is a PDF.
@@ -85,12 +85,13 @@ export function titleOf(text) {
 export function withIncludes(path, read) {
   const folder = path.slice(0, path.lastIndexOf('/') + 1);
   const seen = new Set();
-  const visit = (file) => {
-    const text = seen.has(file) ? null : read(file);
-    if (text == null) return [];
+  const visit = (...places) => { // LaTeX reads from the folder it runs in: that of the document, or the root
+    const file = places.find((p) => !seen.has(p) && read(p) != null);
+    if (!file) return [];
+    const text = read(file);
     seen.add(file);
     const names = [...text.replace(/(^|[^\\])%.*$/gm, '$1').matchAll(/\\(?:input|include|subfile)\{([^{}]+)\}/g)].map((m) => m[1].trim().replace(/^\.\//, ''));
-    return [{ path: file, text }, ...names.flatMap((name) => visit(`${folder}${name}${/\.\w+$/.test(name) ? '' : '.tex'}`))];
+    return [{ path: file, text }, ...names.map((name) => (/\.\w+$/.test(name) ? name : `${name}.tex`)).flatMap((name) => visit(`${folder}${name}`, name))];
   };
   return visit(path);
 }

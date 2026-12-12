@@ -41,7 +41,6 @@ export default {
   '# unit test file': { one: '# archivo de pruebas unitarias', other: '# archivos de pruebas unitarias' },
   'no notes': 'sin apuntes',
   'Weeks with notes': 'Semanas con apuntes',
-  'Documents': 'Documentos',
   'changed {ago}': 'modificado {ago}',
   'Words': 'Palabras',
   'Formulas': 'Fórmulas',

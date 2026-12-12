@@ -49,12 +49,13 @@ function languages(list) {
 }
 
 /**
- * Card of a repository: what the person did there, and its curve.
+ * Card of a repository: what the person did there, and its curve. The whole card opens the page of the repository.
  * @param {object} r - Row of `data.repos`.
  * @param {number[]} commits - Their commits per period.
+ * @param {string | null} hash - Page of the repository in the dashboard; GitHub without it.
  * @returns {string} HTML.
  */
-const project = (r, commits) => `<article class="card project"><header><h3>${link(`https://github.com/${r.repo}`, baseName(r.repo))}</h3><span class="muted small">${r.last ? esc(ago(r.last)) : ''}</span></header>
+const project = (r, commits, hash) => `<article class="card project"><header><h3>${hash ? `<a href="${esc(hash)}">${esc(baseName(r.repo))}</a>` : link(`https://github.com/${r.repo}`, baseName(r.repo))}</h3><span class="muted small">${r.last ? esc(ago(r.last)) : ''}</span></header>
   ${r.description ? `<p class="muted small" dir="auto">${esc(r.description)}</p>` : ''}${sparkline(commits)}
   <div class="project-share" title="${esc(t('share: commits of this person among those of the repository'))}"><i style="width:${share(r.commits, r.allCommits)}"></i></div>
   <p class="small"><b>${share(r.commits, r.allCommits)}</b> <span class="muted">${esc(t('of the commits'))}</span></p>
@@ -73,7 +74,7 @@ export function render(el, data, page) {
   const pulls = data.pulls.map((p) => `${itemLink(page, p)}${repoTag(p.repo)}${stateTag(p)}<span class="muted small">${esc(ago(p.merged || p.created))}</span>`);
   el.innerHTML = `
     ${page.together?.profile ? '' : `<div class="hero">${workFigures(data)}</div>`}
-    <div class="projects">${data.repos.map((r, i) => project(r, data.perRepo[i].commits)).join('')}</div>
+    <div class="projects">${data.repos.map((r, i) => project(r, data.perRepo[i].commits, page.repoHash?.(r.repo))).join('')}</div>
     <div class="grid2">${rhythm(data, page)}</div>
     ${metricCard('work-metrics')}
     <div class="grid2">

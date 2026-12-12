@@ -97,4 +97,10 @@ export default {
   'Badges': 'Badges',
   'Achievements': 'Succès',
   'Courses': 'Cours',
+  'Components': 'Composants',
+  'Versions': 'Versions',
+  'Infrastructure': 'Infrastructure',
+  'Exercises': 'Exercices',
+  'Documents': 'Documents',
+  'Gallery': 'Galerie',
 };

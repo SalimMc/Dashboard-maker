@@ -80,7 +80,7 @@ Each analyzer documents its output at the top of its file, under "Output":
 | Section | File |
 |---|---|
 | overview, contributors, activity, pull-requests, issues, code, badges | `scripts/analyzers/repo/<id>.js` |
-| screens, courses, routes, data-model, game, notebooks | `scripts/analyzers/repo/<id>.js` |
+| screens, courses, routes, data-model, game, notebooks, components, package, infrastructure, documents, exercises, gallery | `scripts/analyzers/repo/<id>.js` |
 | profile, achievements, work, repositories, languages, contributions | `scripts/analyzers/user/<id>.js` |
 | trends (every kind) | `scripts/analyzers/trends.js`, with `repo/trends.js` (repositories and groups) and `user/trends.js` |
 | projects (groups) | `scripts/analyzers/group/projects.js` |

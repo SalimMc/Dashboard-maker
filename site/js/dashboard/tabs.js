@@ -51,6 +51,17 @@ export function resolveHash(sections, hash) {
 export const sameSection = (sections, repo, id) => sections.find((s) => s.repo === repo && s.id === id) || sections.find((s) => s.repo === repo);
 
 /**
+ * Hash of the page of a repository, for links from other sections.
+ * @param {object[]} sections - data.sections.
+ * @param {string} repo - "owner/name".
+ * @returns {string | null} For example "#overview--owner--name", or null when the dashboard has no page for it.
+ */
+export function repoHash(sections, repo) {
+  const first = sections.find((s) => s.repo === repo);
+  return first ? `#${keyOf(first)}` : null;
+}
+
+/**
  * Links of the top bar.
  * @param {object[]} sections - data.sections.
  * @param {string} [tab] - Open tab; none on the Settings page.

@@ -20,6 +20,12 @@ import * as languages from './languages.js';
 import * as contributions from './contributions.js';
 import * as achievements from './achievements.js';
 import * as courses from './courses.js';
+import * as packageSection from './package.js';
+import * as infrastructure from './infrastructure.js';
+import * as documents from './documents.js';
+import * as exercises from './exercises.js';
+import * as gallery from './gallery.js';
+import * as components from './components.js';
 import * as badges from './badges.js';
 import * as work from './work.js';
 import * as trends from './trends.js';
@@ -29,5 +35,6 @@ import * as projects from './projects.js';
 export const RENDERERS = {
   overview, projects, contributors, activity, 'pull-requests': pullRequests, issues, code,
   screens, routes, 'data-model': dataModel, game, notebooks,
-  profile, repositories, languages, contributions, work, achievements, badges, courses, trends,
+  profile, repositories, languages, contributions, work, achievements, badges, courses,
+  package: packageSection, infrastructure, documents, exercises, gallery, components, trends,
 };

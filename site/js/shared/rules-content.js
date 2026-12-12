@@ -7,7 +7,7 @@
 import { MANIFEST_PATTERNS } from './frameworks.js';
 
 const { PKG, PY } = MANIFEST_PATTERNS;
-const COURSE = /(course|cours|lecture|lesson|week|chapter|exercise|homework|cheat-?sheet|exam)[^/]*(\/[^/]+)?\.(tex|md|typ)$/i;
+const COURSE = /(course|cours|lecture|lesson|week|chapter|exercise|homework|cheat-?sheet|exam(?!ple))[^/]*(\/[^/]+)?\.(tex|md|typ)$/i;
 const AUDIO = /\.(mp3|m4a|wav|flac|ogg|mid|midi|mscz|ly)$/i;
 const IMAGE = /\.(png|jpe?g|svg|webp|gif|psd|ai|sketch|fig|xd)$/i;
 const SHADER = /\.(glsl|frag|vert|hlsl|wgsl|metal|shader|comp)$/;
@@ -44,19 +44,19 @@ export const CONTENT_RULES = [
   ['coursework', 5, 'labs or assignments', (p) => p.sources > 0 && p.count(/(^|\/)(homework|assignment|exercise|lab|tp|td|hw|pset|serie)[-_ ]?\d+/i) >= 3],
 
   ['course-notes', 11, 'lectures written in LaTeX, Typst or Markdown', (p) => p.count(COURSE) >= 3 && p.writing > 0.6],
-  ['resume', 8, 'resume file', (p) => p.has(/(^|\/)(resume|cv|curriculum)[^/]*\.(tex|typ|md|json|html)$/i) && p.sources <= 10],
+  ['resume', 8, 'resume file', (p) => p.has(/(^|\/)(resume|cv|curriculum)[^/]*\.(tex|typ|md|json|html)$/i) && (p.sources <= 10 || p.language('TeX') > 0.5)],
   ['slides', 7, 'slide deck', (p) => p.has(/(^|\/)(slides?|presentation|talk)[^/]*\.(md|tex|html|typ|key|pptx)$/i) && p.sources <= 10],
   ['book', 8, 'book sources', (p) => p.has(/(^|\/)(book\.toml|SUMMARY\.md|_bookdown\.yml)$/) || p.count(/(^|\/)chapters?\/[^/]+\.(tex|md|adoc|typ)$/i) >= 4],
   ['latex', 7, 'mostly LaTeX or Typst', (p) => p.language('TeX') > 0.5 || p.has(/\.typ$/)],
   ['notes', 9, 'Obsidian vault', (p) => p.has(/^\.obsidian\//)],
   ['notes', 5, 'mostly Markdown pages', (p) => p.count(/\.(md|org|adoc)$/i) >= 8 && noCode(p)],
-  ['awesome-list', 10, 'curated list', (p) => p.named(/^awesome\b/)],
-  ['profile-readme', 12, 'repository named after its owner', (p) => p.profile && p.has(/^README\.md$/i)],
+  ['awesome-list', 10, 'curated list', (p) => p.named(/^awesome\b(?!-(cv|resume))/)],
+  ['profile-readme', 12, 'repository named after its owner', (p) => p.profile && p.has(/^README\.md$/i) && !p.has(PKG) && !p.has(PY) && p.sources <= 10],
   ['music', 6, 'mostly audio files or scores', (p) => p.share(AUDIO) > 0.3],
   ['cad', 8, '3D model files', (p) => p.has(/\.(scad|step|stp|f3d|fcstd|sldprt|blend)$/i) || p.count(/\.(stl|3mf)$/i) >= 2],
   ['fonts', 8, 'font sources', (p) => p.has(/\.(glyphs|ufo|sfd)(\/|$)/) || p.share(/\.(ttf|otf|woff2?)$/i) > 0.4],
   ['design', 4, 'mostly images', (p) => p.share(IMAGE) > 0.7 && noCode(p)],
-  ['dataset', 6, 'mostly data files', (p) => p.share(/\.(csv|tsv|parquet|jsonl|geojson|xlsx?)$/i) > 0.5],
+  ['dataset', 6, 'mostly data files', (p) => p.share(/\.(csv|tsv|parquet|jsonl|geojson|xlsx?)$/i) > 0.5 || p.has(/^datapackage\.json$/)],
 
   ['template', 7, 'template repository', (p) => p.named(/(^|[-_])(template|boilerplate|starter|skeleton)([-_]|$)/) || p.has(/(^|\/)(cookiecutter\.json|copier\.ya?ml)$/)],
   ['static-site', 6, 'GitHub Pages repository', (p) => p.named(/\.github\.io$/)],

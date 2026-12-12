@@ -22,6 +22,12 @@ import * as languages from './user/languages.js';
 import * as contributions from './user/contributions.js';
 import * as achievements from './user/achievements.js';
 import * as courses from './repo/courses.js';
+import * as packageSection from './repo/package.js';
+import * as infrastructure from './repo/infrastructure.js';
+import * as documents from './repo/documents.js';
+import * as exercises from './repo/exercises.js';
+import * as gallery from './repo/gallery.js';
+import * as components from './repo/components.js';
 import * as badges from './repo/badges.js';
 import * as work from './user/work.js';
 import * as trends from './trends.js';
@@ -32,7 +38,8 @@ import { sectionInfo } from '../../site/js/shared/sections.js';
 export const ANALYZERS = {
   overview, projects, contributors, activity, 'pull-requests': pullRequests, issues, code,
   screens, routes, 'data-model': dataModel, game, notebooks,
-  profile, repositories, languages, contributions, work, achievements, badges, courses, trends,
+  profile, repositories, languages, contributions, work, achievements, badges, courses,
+  package: packageSection, infrastructure, documents, exercises, gallery, components, trends,
 };
 
 /**

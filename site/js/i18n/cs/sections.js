@@ -188,4 +188,5 @@ export default {
   '{n} PRs merged': 'Sloučené PR: {n}',
   '{n} issues solved': 'Vyřešené issues: {n}',
   '# contribution': { one: '# příspěvek', few: '# příspěvky', many: '# příspěvku', other: '# příspěvků' },
+  'over the past year': 'za poslední rok',
 };

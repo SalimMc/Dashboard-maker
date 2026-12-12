@@ -36,6 +36,7 @@ const fakeGh = {
     if (p.includes('/pulls')) return [{ number: 1, title: 'Home', state: 'closed', user: { login: 'bob' }, created_at: '2026-01-06T10:00:00Z', merged_at: '2026-01-06T12:00:00Z' }];
     if (p.includes('/issues')) return [{ number: 2, title: 'Bug', state: 'open', user: { login: 'ann' }, created_at: '2026-01-07T10:00:00Z', labels: [], assignees: [] }, { number: 1, pull_request: {} }];
     if (p.includes('/languages')) return { Kotlin: 120 };
+    if (p.includes('/releases')) return [];
     if (p.includes('/stargazers')) return [{ starred_at: '2026-01-06T10:00:00Z' }, { starred_at: '2026-01-14T10:00:00Z' }];
     throw new Error(`unexpected ${p}`);
   },

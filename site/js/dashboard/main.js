@@ -24,10 +24,10 @@ import { errorCard } from '../core/ui.js';
 import { targetUrl } from '../shared/targets.js';
 import { updateFor, watchData } from './live.js';
 import { renderSettings, SETTINGS } from './settings.js';
-import { onPage, repoNav, resolveHash, tabLinks } from './tabs.js';
+import { onPage, repoHash, repoNav, resolveHash, tabLinks } from './tabs.js';
 
 /** Dictionary files this page needs (site/js/i18n/). */
-const TEXTS = ['common', 'catalog', 'dashboard', 'sections', 'awards', 'project'];
+const TEXTS = ['common', 'catalog', 'dashboard', 'sections', 'awards', 'project', 'special'];
 
 /**
  * Repositories of a group, for the filters.
@@ -88,7 +88,7 @@ function show(data, page) {
   $('#main').innerHTML = `${section.repo ? `<div class="repo-nav">${repoNav(data.sections, section)}</div>` : ''}<div class="stack">${shown.map((s, i) => `${i ? `<h2 class="part">${esc(t(s.title))}</h2>` : ''}<section class="stack"></section>`).join('')}</div>`;
   const together = Object.fromEntries(shown.map((s) => [s.id, s.data]));
   drawIn($('#main'));
-  $$('section', $('#main')).forEach((el, i) => renderSection(el, shown[i], { ...page, together }));
+  $$('section', $('#main')).forEach((el, i) => renderSection(el, shown[i], { ...page, together, repoHash: (repo) => repoHash(data.sections, repo) }));
 }
 
 /**

@@ -106,4 +106,10 @@ export default {
   'Who holds which record (most commits, night owl, fastest merge…), and who was there for the great moments.': 'من يحمل كل رقم قياسي (أكثر الإيداعات، بومة الليل، أسرع دمج…) ومن حضر اللحظات الكبرى.',
   'Levels this person reaches one after the other, with their date. They are saved and never lost.': 'المستويات التي يبلغها هذا الشخص واحدًا تلو الآخر مع تواريخها. تُحفظ ولا تضيع أبدًا.',
   'The courses of a repository of notes, from its folders: weeks, documents, chapters and size.': 'مقررات مستودع الملاحظات انطلاقًا من مجلداته: الأسابيع والمستندات والفصول والحجم.',
+  'What the project is made of, in the words of its type: contracts, circuits, theorems, shaders, language models, bot commands…': 'مما يتكوّن المشروع بمفردات نوعه: عقود ودوائر ومبرهنات ومظلّلات ونماذج لغوية وأوامر روبوتات…',
+  'Releases and their rhythm, commands, permissions and dependencies of what people install.': 'الإصدارات ووتيرتها، والأوامر والأذونات والاعتماديات لما يُثبَّت.',
+  'Docker images and services, Kubernetes and Terraform resources, and GitHub workflows.': 'صور Docker وخدماته، وموارد Kubernetes وTerraform، ومسارات عمل GitHub.',
+  'Books, reports, slides and notes: size, parts, citations, links and what is left to do.': 'كتب وتقارير وعروض وملاحظات: الحجم والأجزاء والاقتباسات والروابط وما بقي.',
+  'Challenges and assignments solved, in which language and at what pace.': 'التحديات والواجبات المحلولة، وبأي لغة وبأي وتيرة.',
+  'Pictures, audio, scores, 3D models, fonts and data tables of the repository.': 'صور وأصوات ونوتات ونماذج ثلاثية الأبعاد وخطوط وجداول بيانات المستودع.',
 };

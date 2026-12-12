@@ -97,4 +97,10 @@ export default {
   'Badges': 'Odznaky',
   'Achievements': 'Úspěchy',
   'Courses': 'Předměty',
+  'Components': 'Komponenty',
+  'Versions': 'Verze',
+  'Infrastructure': 'Infrastruktura',
+  'Exercises': 'Cvičení',
+  'Documents': 'Dokumenty',
+  'Gallery': 'Galerie',
 };

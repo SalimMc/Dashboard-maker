@@ -188,4 +188,5 @@ export default {
   '{n} PRs merged': '{n} طلبات سحب مدمجة',
   '{n} issues solved': '{n} مشكلات محلولة',
   '# contribution': { zero: '# مساهمة', one: 'مساهمة واحدة', two: 'مساهمتان', few: '# مساهمات', many: '# مساهمة', other: '# مساهمة' },
+  'over the past year': 'خلال السنة الماضية',
 };

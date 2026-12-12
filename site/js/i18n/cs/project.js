@@ -41,7 +41,6 @@ export default {
   '# unit test file': { one: '# soubor jednotkových testů', few: '# soubory jednotkových testů', many: '# souboru jednotkových testů', other: '# souborů jednotkových testů' },
   'no notes': 'bez poznámek',
   'Weeks with notes': 'Týdny s poznámkami',
-  'Documents': 'Dokumenty',
   'changed {ago}': 'změněno {ago}',
   'Words': 'Slova',
   'Formulas': 'Vzorce',

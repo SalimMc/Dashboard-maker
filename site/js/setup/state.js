@@ -143,7 +143,8 @@ export function sectionRows(state) {
 }
 
 /**
- * Config of the current choices.
+ * Config of the current choices. Sections are only listed when they are not the recommended ones: otherwise the dashboard
+ * follows the recommendations, and gets the sections added later.
  * @param {object} state - Page state.
  * @returns {object | null} Config, or null when no repository is ticked.
  */
@@ -153,9 +154,9 @@ export function chosenConfig(state) {
   const inOrder = (ids) => SECTION_IDS.filter((id) => ids.includes(id));
   const shown = sectionRows(state).filter((r) => r.status === 'ready').map((r) => ({ repo: r.repo, picked: inOrder(r.chosen), recommended: r.recommended }));
   const { type, detectedType } = state.detection || {};
-  const profile = profileSections(state);
+  const [general, profile] = [generalSections(state), profileSections(state)];
   return buildConfig({
-    target, projectType: type !== detectedType ? type : null, sections: generalSections(state).filter((s) => s.on).map((s) => s.id),
+    target, projectType: type !== detectedType ? type : null, sections: general.every((s) => s.on === s.isRecommended) ? undefined : general.filter((s) => s.on).map((s) => s.id),
     repoSections: target.kind === 'group' ? mergeRepoSections(currentConfig(state)?.repoSections, shown, target) : {},
     profileSections: profile.every((s) => s.on) ? undefined : profile.filter((s) => s.on).map((s) => s.id),
     settings: chosenSettings(state), limits: state.saved?.limits,

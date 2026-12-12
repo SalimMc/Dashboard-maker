@@ -41,7 +41,6 @@ export default {
   '# unit test file': { zero: '# ملف اختبار وحدة', one: 'ملف اختبار وحدة واحد', two: 'ملفا اختبار وحدة', few: '# ملفات اختبار وحدة', many: '# ملف اختبار وحدة', other: '# ملف اختبار وحدة' },
   'no notes': 'لا ملاحظات',
   'Weeks with notes': 'أسابيع فيها ملاحظات',
-  'Documents': 'المستندات',
   'changed {ago}': 'عُدّل {ago}',
   'Words': 'الكلمات',
   'Formulas': 'الصيغ',

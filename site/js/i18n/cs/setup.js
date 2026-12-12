@@ -106,4 +106,10 @@ export default {
   'Who holds which record (most commits, night owl, fastest merge…), and who was there for the great moments.': 'Kdo drží který rekord (nejvíc commitů, noční sova, nejrychlejší sloučení…) a kdo byl u velkých okamžiků.',
   'Levels this person reaches one after the other, with their date. They are saved and never lost.': 'Úrovně, kterých tato osoba postupně dosahuje, s datem. Ukládají se a nikdy se neztratí.',
   'The courses of a repository of notes, from its folders: weeks, documents, chapters and size.': 'Předměty repozitáře s poznámkami podle jeho složek: týdny, dokumenty, kapitoly a velikost.',
+  'What the project is made of, in the words of its type: contracts, circuits, theorems, shaders, language models, bot commands…': 'Z čeho se projekt skládá, slovy svého typu: kontrakty, obvody, věty, shadery, jazykové modely, příkazy bota…',
+  'Releases and their rhythm, commands, permissions and dependencies of what people install.': 'Vydání a jejich rytmus, příkazy, oprávnění a závislosti toho, co se instaluje.',
+  'Docker images and services, Kubernetes and Terraform resources, and GitHub workflows.': 'Docker obrazy a služby, zdroje Kubernetes a Terraform a workflow GitHubu.',
+  'Books, reports, slides and notes: size, parts, citations, links and what is left to do.': 'Knihy, zprávy, prezentace a poznámky: velikost, části, citace, odkazy a co zbývá udělat.',
+  'Challenges and assignments solved, in which language and at what pace.': 'Vyřešené úlohy a úkoly, v jakém jazyce a jakým tempem.',
+  'Pictures, audio, scores, 3D models, fonts and data tables of the repository.': 'Obrázky, zvuk, partitury, 3D modely, písma a datové tabulky repozitáře.',
 };

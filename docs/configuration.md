@@ -102,11 +102,14 @@ automatic `GITHUB_TOKEN`, which cannot see private repositories of other account
 
 | Target | Section ids |
 |---|---|
-| `repo` | `overview`, `contributors`, `activity`, `pull-requests`, `issues`, `code`, `badges`, `screens`, `routes`, `data-model`, `game`, `notebooks`, `courses`, `trends` |
+| `repo` | `overview`, `contributors`, `activity`, `pull-requests`, `issues`, `code`, `badges`, `screens`, `routes`, `data-model`, `game`, `notebooks`, `courses`, `components`, `package`, `infrastructure`, `documents`, `exercises`, `gallery`, `trends` |
 | `user` | `profile`, `repositories`, `languages`, `contributions`, `trends` |
 | `group` (`sections`) | `projects`, `contributors`, `activity`, `pull-requests`, `issues`, `code`, `badges`, `trends` |
-| `group` (`repoSections`) | `overview`, `contributors`, `activity`, `pull-requests`, `issues`, `code`, `badges`, `screens`, `routes`, `data-model`, `game`, `notebooks`, `courses`, `trends` |
+| `group` (`repoSections`) | `overview`, `contributors`, `activity`, `pull-requests`, `issues`, `code`, `badges`, `screens`, `routes`, `data-model`, `game`, `notebooks`, `courses`, `components`, `package`, `infrastructure`, `documents`, `exercises`, `gallery`, `trends` |
 | `group` (`profileSections`) | `profile`, `achievements`, `work`, `contributions`, `languages`, `repositories` |
+
+Without the key, the recommended sections are shown, with those that later versions add. The setup page writes it only when the
+choice is not the recommended one; a dashboard whose config lists its sections keeps exactly these.
 
 A section of the wrong target kind is an error. On the dashboard of a person, `contributors` and `badges` in `sections` are
 ignored: the **Profile** tab shows their own work and achievements instead. What each one shows: [sections.md](sections.md).

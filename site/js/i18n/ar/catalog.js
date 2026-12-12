@@ -97,4 +97,10 @@ export default {
   'Badges': 'الشارات',
   'Achievements': 'الإنجازات',
   'Courses': 'المقررات',
+  'Components': 'المكوّنات',
+  'Versions': 'الإصدارات',
+  'Infrastructure': 'البنية التحتية',
+  'Exercises': 'التمارين',
+  'Documents': 'المستندات',
+  'Gallery': 'المعرض',
 };

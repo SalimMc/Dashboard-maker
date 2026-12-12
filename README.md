@@ -27,7 +27,7 @@ troubleshooting: [docs/getting-started.md](docs/getting-started.md).
 | For a repository | For a group of repositories | For a profile |
 |---|---|---|
 | Overview, Contributors, Activity, Pull requests, Issues, Code (hotspots, languages, folders), Badges, Trends | Projects (one row per repository), then Contributors, Activity, Pull requests, Issues, Code, Badges and Trends over all of them; for a person, a Profile page with their work and their achievements | Profile, Repositories, Languages, Contributions, Trends |
-| plus, depending on the project: Screens, Routes & API, Data model, Game content, Notebooks, Courses | plus **By repository**: the pages of each one, with the tabs its code calls for | |
+| plus, depending on the project: Screens, Routes & API, Data model, Game content, Notebooks, Courses, Components, Versions, Infrastructure, Documents, Exercises, Gallery | plus **By repository**: the pages of each one, with the tabs its code calls for | |
 
 Details: [docs/sections.md](docs/sections.md). Configuration reference:
 [docs/configuration.md](docs/configuration.md).

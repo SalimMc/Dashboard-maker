@@ -27,6 +27,17 @@ const always = () => true;
 /** Routes need a server, or a front-end framework with file-based routing: plain HTML sites have none. */
 const hasRoutes = (d) => ['web-fullstack', 'web-backend'].includes(d.type) || (d.type === 'web-frontend' && d.frameworks?.length > 0);
 
+/** Types that people install, besides the packages and the plugins. */
+const INSTALLED = ['desktop', 'component-library', 'game-mod', 'compiler'];
+const SERVERS = ['kubernetes', 'infrastructure', 'docker-image'];
+/** Types written to be read; course notes have their own section. */
+const WRITTEN = ['resume', 'slides', 'book', 'latex', 'notes', 'awesome-list', 'docs-site'];
+const MEDIA = ['design', 'music', 'cad', 'fonts', 'dataset'];
+/** Types with their own vocabulary: see scripts/lib/component-rules.js. */
+const WITH_COMPONENTS = ['smart-contracts', 'hardware', 'robotics', 'embedded', 'graphics', 'compiler', 'formal-proofs', 'scientific', 'api-spec', 'monorepo',
+  'test-automation', 'machine-learning', 'data-pipeline', 'ai-app', 'mcp-server', 'bot', 'component-library', 'static-site', 'scripts', 'dotfiles'];
+const isInstalled = (d) => INSTALLED.includes(d.type) || inFamily(d, 'plugin') || (inFamily(d, 'package') && !['template', 'scripts'].includes(d.type));
+
 /** @type {SectionInfo[]} In display order. */
 export const SECTIONS = [
   { id: 'overview', target: 'repo', group: 'per-repo', title: 'Overview', description: 'Repository facts, totals, languages and the detected project type.', recommended: always },
@@ -43,6 +54,12 @@ export const SECTIONS = [
   { id: 'game', target: 'repo', group: 'per-repo', title: 'Game content', description: 'Engine, scenes, scripts and assets (images, sounds, models…).', recommended: (d) => inFamily(d, 'game') },
   { id: 'notebooks', target: 'repo', group: 'per-repo', title: 'Notebooks', description: 'Jupyter notebooks with their cells, and the data files of the repository.', recommended: (d) => d.type === 'data-science' || d.traits.notebooks > 0 },
   { id: 'courses', target: 'repo', group: 'per-repo', title: 'Courses', description: 'The courses of a repository of notes, from its folders: weeks, documents, chapters and size.', recommended: (d) => d.type === 'course-notes' },
+  { id: 'components', target: 'repo', group: 'per-repo', title: 'Components', description: 'What the project is made of, in the words of its type: contracts, circuits, theorems, shaders, language models, bot commands…', recommended: (d) => WITH_COMPONENTS.includes(d.type) },
+  { id: 'package', target: 'repo', group: 'per-repo', title: 'Versions', description: 'Releases and their rhythm, commands, permissions and dependencies of what people install.', recommended: isInstalled },
+  { id: 'infrastructure', target: 'repo', group: 'per-repo', title: 'Infrastructure', description: 'Docker images and services, Kubernetes and Terraform resources, and GitHub workflows.', recommended: (d) => SERVERS.includes(d.type) || d.traits.docker },
+  { id: 'documents', target: 'repo', group: 'per-repo', title: 'Documents', description: 'Books, reports, slides and notes: size, parts, citations, links and what is left to do.', recommended: (d) => WRITTEN.includes(d.type) },
+  { id: 'exercises', target: 'repo', group: 'per-repo', title: 'Exercises', description: 'Challenges and assignments solved, in which language and at what pace.', recommended: (d) => ['algorithms', 'coursework'].includes(d.type) },
+  { id: 'gallery', target: 'repo', group: 'per-repo', title: 'Gallery', description: 'Pictures, audio, scores, 3D models, fonts and data tables of the repository.', recommended: (d) => MEDIA.includes(d.type) },
   { id: 'profile', target: 'user', title: 'Profile', description: 'Who the person or organization is, followers and totals.', recommended: always },
   { id: 'repositories', target: 'user', title: 'Repositories', description: 'Most starred and most recently pushed repositories.', recommended: always },
   { id: 'languages', target: 'user', title: 'Languages', description: 'Languages used across the repositories.', recommended: always },

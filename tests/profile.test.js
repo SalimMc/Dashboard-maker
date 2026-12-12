@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { analyze, languagesWritten } from '../scripts/analyzers/user/work.js';
 import { runGroupSections } from '../scripts/lib/group.js';
 import { onPage, resolveHash, tabLinks } from '../site/js/dashboard/tabs.js';
+import { workFigures } from '../site/js/sections/profile-figures.js';
 import { normalizeConfig } from '../site/js/shared/config.js';
 import { createPeriod } from '../site/js/shared/period.js';
 import { dayClock, shareBar, skyline, sparkline } from '../site/js/core/figures.js';
@@ -91,4 +92,12 @@ test('drawings keep to their box, also without data', () => {
   assert.equal(dayClock(new Array(24).fill(0), 'x').match(/class="ray"/g).length, 24);
   assert.ok(!dayClock(new Array(24).fill(0), 'x').includes('class="big"')); // no busiest hour without commits
   assert.match(shareBar([{ name: 'A', value: 3 }, { name: 'B', value: 1 }]), /A · 75%/);
+});
+
+test('the banner shows the year of GitHub when it is known, the repositories of the dashboard otherwise', () => {
+  const work = { commits: 12, allCommits: 24, add: 1, del: 0, prsMerged: 0, issuesSolved: 0, issuesOpened: 0, activeDays: 3, longestStreak: 2, first: null };
+  const year = { source: 'graphql', kinds: { commits: 345 }, days: [['2026-01-01', 1], ['2026-01-02', 0]], longestStreak: 67 };
+  assert.match(workFigures(work, year), /345[^]*past year[^]*67 days/);
+  assert.match(workFigures(work, { ...year, source: 'events', kinds: null }), />12<[^]*50%[^]*2 days/);
+  assert.match(workFigures(work), />12</);
 });

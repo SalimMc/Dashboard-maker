@@ -138,4 +138,5 @@ export default {
   '# language': { zero: '# لغة', one: 'لغة واحدة', two: 'لغتان', few: '# لغات', many: '# لغة', other: '# لغة' },
   '# year': { zero: '# سنة', one: 'سنة واحدة', two: 'سنتان', few: '# سنوات', many: '# سنة', other: '# سنة' },
   '# badge': { zero: '# شارة', one: 'شارة واحدة', two: 'شارتان', few: '# شارات', many: '# شارة', other: '# شارة' },
+  'Ranking': 'الترتيب',
 };

@@ -34,15 +34,35 @@ Common rules:
 | **Game content** | engine, scenes, scripts per language, assets per category with sizes | clone, git log |
 | **Courses** | for repositories of course notes: share of each course, then per course its size, activity, weeks with notes, documents and chapters, see below | clone, git log |
 | **Notebooks** | notebooks with their cells and kernel, data files per format | clone, git log |
+| **Components** | what the project is made of, in the words of its type: contracts, circuits, theorems, shaders, language models, bot commands…; how many of each, the biggest ones, the list, see below | clone, git log |
+| **Versions** (`package`) | releases (or git tags) with their downloads and rhythm, commits waiting since the latest one; then per manifest: version, license, commands, permissions or inputs, dependencies | `GET /releases`, clone, git log |
+| **Infrastructure** | Docker images and their base, Compose services, Kubernetes, Terraform and Bicep resources, GitHub workflows with their triggers and jobs | clone, git log |
+| **Documents** | per document: words and reading time, slides, formulas, images, citations, links, what is left to do, its parts and its PDF; lines written over time | clone, git log |
+| **Exercises** | solved challenges and assignments, by set; per week, per language, per person | clone, git log |
+| **Gallery** | pictures, audio to play, scores, 3D models, fonts, and the tables of a dataset with their rows and columns | clone, git log; the browser loads pictures and audio from `raw.githubusercontent.com` |
 
 ### Badges
 
+The moments come first, then the records; everything is shown at once.
+
 - **Records** (`scripts/lib/badges-live.js`) belong to the person with the best value today: anybody can take them. People with
-  the same value all hold the badge. A click shows the ranking.
+  the same value all hold the badge. A click turns the card over: the ranking is on its back.
 - **Moments** (`scripts/lib/badges-fixed.js`) never change hands. Those about a beginning (first commit, jubilees) are left out
   when `limits` cut the history, because the real first one is then unknown.
 - Icons, names, rules and units: `site/js/sections/awards-catalog.js`, shared with the [achievements](#achievements). Hours are
   in `settings.timezone`. Commits written by a script count like the others.
+
+### Components
+
+Each kind is a rule of `scripts/lib/component-rules.js`: the files it applies to, the pattern of a name, what is counted inside
+(functions of a contract, tests of a suite) and the mark of something unfinished (`sorry` in Lean, `Admitted` in Coq). Some rules
+only apply to some types, because their words mean something else elsewhere. Tests are left out, except in test suites. The names
+shown are in `site/js/sections/components.js`. 2000 files are read per rule, 1000 components are listed.
+
+### Exercises
+
+An exercise is a file or a folder with a number: `day-07/`, `homework3/`, `0001-two-sum.py`, `2020/1.py`. Its set is the folder that
+holds it, its author and date those of its first file. Without any number in the repository, each source file is an exercise.
 
 ### Hotspots
 
@@ -162,8 +182,8 @@ ones. Snapshot metrics start at the first build that includes the section.
 
 | Section | Shows | Sources |
 |---|---|---|
-| **Profile** | banner in the colors of the picture, with the numbers of the person and one bar per active day; avatar, bio, company, location, followers, public repositories, stars and forks earned | `GET /users`, `/users/{login}/repos` |
-| **Achievements** | people only: medals from bronze to diamond with the day each level was reached, the latest ones, and how far the next level is, see below | git log, pull requests, issues of the members, the account |
+| **Profile** | banner in the colors of the picture, with the numbers of the person and one bar per day; commits, active days and streak are those of the past year everywhere on GitHub, like the calendar below them, and the rest comes from the repositories of the dashboard; avatar, bio, company, location, followers, public repositories, stars and forks earned | `GET /users`, `/users/{login}/repos` |
+| **Achievements** | people only: medals from bronze to diamond with the day each level was reached, how many reached each metal, and how far the next level is, see below | git log, pull requests, issues of the members, the account |
 | **Repositories** | most starred (forks excluded), recently pushed, repositories created per year, topics | `/users/{login}/repos` |
 | **Languages** | main language of every repository; bytes per language of the 15 most recently pushed | `/repos/{repo}/languages` |
 | **Contributions** | contribution calendar of the last year, totals per kind, streaks | GraphQL `contributionsCollection` (public events of the last 90 days without a token) |

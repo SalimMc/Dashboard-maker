@@ -58,6 +58,7 @@ Repository context (`createRepoContext`):
 | `histories()` | `Promise<Map>` | creator, last author and commit count per path (`scripts/lib/history.js`) |
 | `pulls()`, `issues()` | `Promise<object[]>` | API objects with `login` (issues exclude pull requests) |
 | `period` | `Period` | week or month of the charts: pass it to the helpers of `time.js` and `trends.js` |
+| `tags()` | `{tag, time}[]` | git tags, latest first (not in a group context) |
 | `people` | object | identities seen so far |
 | `hidden(login)` | boolean | true for bots when `hideBots` |
 | `history` | `object[]` | previous daily snapshots, for the Trends section (`scripts/lib/snapshots.js`); `[]` without `--history`. Members of a group have their own |

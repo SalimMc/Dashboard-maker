@@ -13,8 +13,10 @@ How the look of the site is organized, and how to change it without breaking a t
 | `site/css/awards.css` | dashboard page only: medals, podium, badges; the classes `metal-0` … `metal-4` give the metal of a level |
 | `site/css/screens.css` | dashboard page only: cards and timeline of the screens; the classes `status-…` give the color of a status |
 | `site/css/courses.css` | dashboard page only: cards of the courses |
+| `site/css/special.css` | dashboard page only: components, versions, infrastructure, documents, exercises, gallery |
 | `site/css/setup.css` | setup page only: links, cells to tick, section table, display card |
 | `site/logo.svg` | generic logo: top bar and browser tab of dashboards about repositories |
+| `site/banner.svg` | banner that the builds put in the README of a dashboard repository |
 | `site/js/core/identity.js` | name and picture: the GitHub picture of the profile or organization, the logo otherwise |
 | `site/js/core/dates.js` | every date, hour and period label, written as `settings` asks: never format a date elsewhere |
 | `site/js/core/ui.js` | HTML building blocks: `card`, `kpis`, `table`, `pill`, `person`, `barList`, `chartBox`… |

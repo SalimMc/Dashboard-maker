@@ -106,4 +106,10 @@ export default {
   'Who holds which record (most commits, night owl, fastest merge…), and who was there for the great moments.': 'Quién tiene cada récord (más commits, ave nocturna, fusión más rápida…) y quién estuvo en los grandes momentos.',
   'Levels this person reaches one after the other, with their date. They are saved and never lost.': 'Niveles que esta persona alcanza uno tras otro, con su fecha. Se guardan y nunca se pierden.',
   'The courses of a repository of notes, from its folders: weeks, documents, chapters and size.': 'Los cursos de un repositorio de apuntes, a partir de sus carpetas: semanas, documentos, capítulos y tamaño.',
+  'What the project is made of, in the words of its type: contracts, circuits, theorems, shaders, language models, bot commands…': 'De qué está hecho el proyecto, con las palabras de su tipo: contratos, circuitos, teoremas, shaders, modelos de lenguaje, comandos de bot…',
+  'Releases and their rhythm, commands, permissions and dependencies of what people install.': 'Las versiones y su ritmo, los comandos, los permisos y las dependencias de lo que se instala.',
+  'Docker images and services, Kubernetes and Terraform resources, and GitHub workflows.': 'Imágenes y servicios de Docker, recursos de Kubernetes y Terraform, y flujos de trabajo de GitHub.',
+  'Books, reports, slides and notes: size, parts, citations, links and what is left to do.': 'Libros, informes, diapositivas y apuntes: tamaño, partes, citas, enlaces y lo que queda por hacer.',
+  'Challenges and assignments solved, in which language and at what pace.': 'Retos y tareas resueltos, en qué lenguaje y a qué ritmo.',
+  'Pictures, audio, scores, 3D models, fonts and data tables of the repository.': 'Imágenes, audio, partituras, modelos 3D, fuentes y tablas de datos del repositorio.',
 };

@@ -29,6 +29,7 @@ jobs:
 | `engine-ref` | `v1` | Engine version to check out. Keep it equal to the ref after `@`. |
 | `engine-repository` | `SalimMc/Dashboard-maker` | Engine repository; change it only to run a fork of the engine. |
 | `config-path` | `dashboard.config.json` | Config file in the caller's repository. The newest file of `dashboard-configs/` next to it wins ([configuration.md](configuration.md#where-the-build-finds-it)). |
+| `readme-banner` | `true` | Keep a banner with the link of the site at the top of the README ([below](#readme-banner)). |
 
 Jobs, each with only the permissions it needs:
 
@@ -37,9 +38,10 @@ Jobs, each with only the permissions it needs:
 | **build** | `contents: read` | check out the caller's repository into `host/` and the engine into `engine/` (both without persisted credentials), set up Node 24, read the history ([below](#history)), run `node engine/scripts/build.js --out public --history history/history.json`, upload `public/` as the Pages artifact and `history.json` as the `dashboard-history` artifact (kept one day) |
 | **save-history** | the caller's | only when the build produced `history.json`: commit it to the `data` branch and push. A few shell lines, no engine code |
 | **deploy** | `pages: write`, `id-token: write` | `actions/configure-pages` then `actions/deploy-pages` into the `github-pages` environment |
+| **readme** | the caller's | put the link of the site at the top of the README of the caller's repository. A few shell lines, no engine code |
 
 All engine code runs in **build**, whose token cannot write anything, even to the dashboard repository. The
-only job able to write runs no code from the engine or from the analyzed repository.
+jobs able to write run no code from the engine or from the analyzed repository.
 
 Why `engine-ref` exists: a called workflow cannot know which ref it was called with, so it cannot check out
 "its own" code by itself. The default is set to the major tag the file is published under (see
@@ -49,12 +51,12 @@ Why `engine-ref` exists: a called workflow cannot know which ref it was called w
 
 | Permission | Why |
 |---|---|
-| `contents: write` | check out the caller's repository (build, read-only); push `history.json` to its `data` branch (save-history only). With `contents: read`, everything works except the history |
+| `contents: write` | check out the caller's repository (build, read-only); push `history.json` to its `data` branch (save-history) and the banner to its README (readme). With `contents: read`, everything works except these two |
 | `pages: write` | deploy to Pages |
 | `id-token: write` | required by `actions/deploy-pages` to prove the deployment's origin |
 
 The caller grants the union of what its jobs need; the build and deploy jobs of `build.yml` then narrow it down.
-`save-history` declares nothing and gets what the caller grants: GitHub refuses to start the whole workflow when
+`save-history` and `readme` declare nothing and get what the caller grants: GitHub refuses to start the whole workflow when
 a job asks for more than that, and dashboards created before v1.1.0 grant `contents: read`
 (`tests/workflows.test.js` checks that no job asks for more than they do). The analyzed
 repository needs no permission at all: it is public and only read.
@@ -77,6 +79,20 @@ written to the engine, to the starter or to the analyzed repository.
 The token is passed per command with `http.extraheader`, never stored in `.git/config`. Pushes made with
 the automatic token start no workflow, so saving the history cannot loop. Without the Trends and Achievements sections, no
 branch is created. Format of the file: [data-format.md](data-format.md#history-file).
+
+### README banner
+
+After each deployment, the README of the dashboard repository starts with a banner that links to the site (`site/banner.svg`, served by
+the site itself), between two comments: `<!-- dashboard-banner:start … -->` and `<!-- dashboard-banner:end -->`. Only what is between
+them is ever replaced, and a commit is made only when it changes: the first time, or when the address of the site does. The commit is
+made by `github-actions[bot]` with the automatic token, so it starts no build. A repository without a Markdown README, or a refused
+write, only gives a warning. To do without it:
+
+```yaml
+    uses: SalimMc/Dashboard-maker/.github/workflows/build.yml@v1
+    with:
+      readme-banner: false
+```
 
 ## `refresh.yml`: rebuild loop
 

@@ -94,6 +94,14 @@ test('the dashboard of a person offers their profile, not the list of contributo
   assert.deepEqual(pick(['work']), ['work']);
 });
 
+test('the general sections are written only when they are not the recommended ones', () => {
+  const state = (sections) => stateWith({ scope: 'group', account: { login: 'o', type: 'Organization' }, sections });
+  assert.equal(chosenConfig(state(null)).sections, undefined);
+  const all = generalSections(state(null)).map((s) => s.id);
+  assert.ok(all.includes('badges'));
+  assert.deepEqual(chosenConfig(state(all.filter((id) => id !== 'badges'))).sections, all.filter((id) => id !== 'badges'));
+});
+
 test('the section table offers special sections only where they were found', () => {
   const html = sectionTable(sectionRows(stateWith({ ticked: new Set(['o/a', 'o/b', 'o/c']) })));
   assert.match(html, /data-repo="o\/a" value="screens"[^>]*checked/);

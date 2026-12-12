@@ -138,4 +138,5 @@ export default {
   '# language': { one: '# langage', other: '# langages' },
   '# year': { one: '# an', other: '# ans' },
   '# badge': { one: '# badge', other: '# badges' },
+  'Ranking': 'Classement',
 };

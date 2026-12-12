@@ -20,15 +20,23 @@ export function fileLocation(page, path) {
 }
 
 /**
- * URL of a file on GitHub.
- * @param {object} page - Page context (target).
- * @param {string} path - Path as found in the section data.
- * @returns {string} The URL (not escaped).
+ * URL made from the place of a file.
+ * @param {(repo: string, rel: string) => string} build - Builds the URL from "owner/name" and the encoded path.
+ * @returns {(page: object, path: string) => string} Takes the page context and the path as found in the section data; gives the URL (not escaped).
  */
-export function fileUrl(page, path) {
+const urlOf = (build) => (page, path) => {
   const { repo, rel } = fileLocation(page, path);
-  return `https://github.com/${repo}/blob/HEAD/${rel.split('/').map(encodeURIComponent).join('/')}`;
-}
+  return build(repo, rel.split('/').map(encodeURIComponent).join('/'));
+};
+
+/** URL of a file on GitHub. */
+export const fileUrl = urlOf((repo, rel) => `https://github.com/${repo}/blob/HEAD/${rel}`);
+
+/** URL of a file or a folder on GitHub, which redirects to the right page. */
+export const treeUrl = urlOf((repo, rel) => `https://github.com/${repo}/tree/HEAD/${rel}`);
+
+/** URL of the content of a file, for pictures and sounds. */
+export const rawUrl = urlOf((repo, rel) => `https://raw.githubusercontent.com/${repo}/HEAD/${rel}`);
 
 /**
  * Link to a file on GitHub, showing its path (in a group, without the owner: "name/src/a.kt").

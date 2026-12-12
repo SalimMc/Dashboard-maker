@@ -188,4 +188,5 @@ export default {
   '{n} PRs merged': '{n} PR fusionadas',
   '{n} issues solved': '{n} issues resueltas',
   '# contribution': { one: '# contribución', other: '# contribuciones' },
+  'over the past year': 'en el último año',
 };

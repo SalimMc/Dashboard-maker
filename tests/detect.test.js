@@ -119,6 +119,9 @@ test('many kinds of projects are told apart', () => {
     'rust-crate': [['Cargo.toml', 'src/lib.rs'], { 'Cargo.toml': '[package]\nname = "x"\n' }],
     'python-package': [['pyproject.toml', 'x/a.py'], { 'pyproject.toml': '[project]\nname = "x"\n' }],
     'static-site': [['index.html', 'style.css']],
+    resume: [['README.md', 'examples/cv.tex', 'examples/cv/work.tex', 'examples/cv/skills.tex'], {}, 'me/Awesome-CV'],
+    dataset: [['datapackage.json', 'data/gdp.csv', 'scripts/process.py', 'README.md']],
+    'npm-package': [['package.json', 'README.md', 'index.js'], { 'package.json': '{ "name": "chalk", "exports": "./index.js", "main": "index.js" }' }, 'chalk/chalk'],
   };
   for (const [type, [paths, manifests = {}, repo = 'me/thing']] of Object.entries(cases)) assert.equal(detectProject({ paths, manifests, repo }).type, type);
 });

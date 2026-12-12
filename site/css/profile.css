@@ -28,12 +28,14 @@
 
 /* Repositories of the person */
 .projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px; }
-.project { display: flex; flex-direction: column; gap: 12px; }
+.project { position: relative; display: flex; flex-direction: column; gap: 12px; }
 .project p { margin: 0; }
 .project header, .project footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .project footer { justify-content: flex-start; margin-top: auto; }
 .project h3 { font-size: 19px; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .project h3 a { color: var(--text); }
+.project h3 a::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); } /* the link covers the card */
+.project:hover { border-color: var(--accent); }
 .project-share { height: 6px; overflow: hidden; border-radius: 99px; background: var(--surface2); }
 .project-share i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
 .spark { direction: ltr; width: 100%; height: 64px; margin-top: auto; }

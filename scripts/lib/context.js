@@ -6,7 +6,7 @@
  * therefore costs nothing, and two sections needing the pull requests share one download.
  */
 
-import { listFiles, readText, fileSize } from './git.js';
+import { listFiles, listTags, readText, fileSize } from './git.js';
 import { readCommits } from './gitlog.js';
 import { createIdentities } from './identities.js';
 import { fileHistories } from './history.js';
@@ -106,7 +106,7 @@ export function createRepoContext({ config, dir, gh, repoInfo, repo = config.tar
 
   return {
     kind: 'repo', repo, dir, gh, settings, limits, repoInfo, period: createPeriod(settings),
-    files, ownFiles, commits, histories, pulls, issues, hidden,
+    files, ownFiles, commits, histories, pulls, issues, hidden, tags: once(() => listTags(dir)),
     people: ids.people, seen: ids.fromApiUser,
     readText: (rel) => readText(dir, rel),
     fileSize: (rel) => fileSize(dir, rel),
