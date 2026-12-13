@@ -9,6 +9,7 @@ How the look of the site is organized, and how to change it without breaking a t
 | `site/css/base.css` | design tokens (colors, radius, shadow) for light and dark themes; elements shared by both pages: top bar, cards, grids, pills, buttons, scroll bars |
 | `site/css/themes.css` | colors of the themes, for light and dark |
 | `site/css/themes-special.css` | gallery of the settings; fonts, shapes and backgrounds of the themes that have their own |
+| `site/css/themes-armor.css` | the same for Jarvis and Mark III, which share their shapes; their stronger colors on screens that go beyond sRGB |
 | `site/css/motion.css` | movement: cards that appear, answers to the pointer, windows over the page |
 | `site/css/wall.css`, `wall-scenes.css`, `wall-sites.css`, `wall-extras.css` | dashboard page only: second screen, its later scenes, those about other sites, and the cards between them |
 | `site/css/boards.css` | dashboard page only: week navigation, pull request board, issues per person, hotspots, settings |
@@ -77,6 +78,8 @@ How the look of the site is organized, and how to change it without breaking a t
 2. Add its two blocks to `site/css/themes.css`, `[data-palette="<id>"][data-theme="light"]` and `"dark"`, with the same tokens as the
    others. Put the eight `--cat-…` in an order where neighbours stay distinct, also for color-blind people.
 3. Fonts, shapes and backgrounds go to `themes-special.css`, in rules starting with `:root[data-palette="<id>"]`.
+   Colors beyond sRGB go in `@media (color-gamut: p3)`, written `color(display-p3 r g b)`: `css()` of
+   `site/js/core/format.js` gives charts the closest plain color.
 4. Run `npm test`: it checks that both modes are complete and that the texts contrast enough.
 
 ## Adding a language

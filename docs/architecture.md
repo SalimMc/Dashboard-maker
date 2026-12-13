@@ -114,7 +114,7 @@ the build always detect the same type.
 │   ├── index.html, setup.html, logo.svg, banner.svg (README of the dashboards)
 │   ├── flags/               one picture per language, for the language menu
 │   ├── css/                 base.css (shared), dashboard.css, boards.css, profile.css, awards.css, screens.css,
-│   │                        courses.css, special.css, data-model.css, wall.css, wall-scenes.css, wall-sites.css, wall-extras.css, setup.css, themes.css, themes-special.css, motion.css
+│   │                        courses.css, special.css, data-model.css, wall.css, wall-scenes.css, wall-sites.css, wall-extras.css, setup.css, themes.css, themes-special.css, themes-armor.css, motion.css
 │   └── js/
 │       ├── shared/          code shared with the build (see above); rules-apps and rules-content: detection rules
 │       ├── core/            browser helpers: format, ui (HTML pieces), charts, dates (formats of the settings),

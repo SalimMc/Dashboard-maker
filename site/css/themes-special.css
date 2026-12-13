@@ -28,19 +28,6 @@
   background: radial-gradient(circle, var(--bg) 0 1.5%, transparent 1.7%), radial-gradient(circle, color-mix(in srgb, var(--accent) 55%, var(--cat-4)) 0 13%, var(--accent) 13% 14%, transparent 14.3%),
   conic-gradient(transparent 0 6%, color-mix(in srgb, var(--text) 22%, transparent) 12%, transparent 18% 50%, color-mix(in srgb, var(--text) 22%, transparent) 62%, transparent 68%), repeating-radial-gradient(circle, var(--surface) 0 4px, var(--border) 4px 5px); animation: turn 9s linear infinite; }
 
-/* Jarvis: a blue grid, glass panels with lit corners, and a dial that turns behind them. */
-[data-palette="jarvis"] { --font: Rajdhani, Inter, system-ui, sans-serif; --radius: 3px; --glow: color-mix(in srgb, var(--accent) 45%, transparent); }
-:root[data-palette="jarvis"] body { font-size: 15.5px; font-weight: 500; background: radial-gradient(70vw 70vh at 75% 20%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%),
-  repeating-linear-gradient(0deg, color-mix(in srgb, var(--accent) 7%, transparent) 0 1px, transparent 1px 44px), repeating-linear-gradient(90deg, color-mix(in srgb, var(--accent) 7%, transparent) 0 1px, transparent 1px 44px), var(--bg); background-attachment: fixed; }
-:root[data-palette="jarvis"] :is(.card, .kpi) { --line: linear-gradient(var(--accent) 0 0); border-color: color-mix(in srgb, var(--accent) 24%, transparent); box-shadow: inset 0 0 34px color-mix(in srgb, var(--accent) 6%, transparent);
-  background: var(--line) 0 0 / 16px 2px, var(--line) 0 0 / 2px 16px, var(--line) 100% 100% / 16px 2px, var(--line) 100% 100% / 2px 16px, color-mix(in srgb, var(--surface) 72%, transparent); background-repeat: no-repeat; }
-:root[data-palette="jarvis"] :is(.modal, .save-bar, .wall-news .card) { background-color: var(--surface); }
-:root[data-palette="jarvis"] :is(h2, h3):not(:has(bdi, a)) { letter-spacing: .06em; text-transform: uppercase; } /* names from GitHub stay as they are */
-:root[data-palette="jarvis"] .badge h3 { letter-spacing: .02em; text-transform: none; }
-:root[data-palette="jarvis"][data-theme="dark"] :is(.kpi .v, .figures dd, .wall-time, .wall-numbers b) { color: var(--accent); text-shadow: 0 0 18px var(--glow); }
-:root[data-palette="jarvis"] :is(.icon-btn, .btn, .tabs, .pick-pill, .menu > summary) { border-radius: 3px; }
-:root[data-palette="jarvis"] body::before, :root[data-palette="jarvis"] body::after { content: ""; position: fixed; z-index: -1; inset-block-end: -170px; inset-inline-end: -170px; width: 560px; aspect-ratio: 1; border: 2px dashed var(--glow); border-radius: 50%; opacity: .55; animation: turn 60s linear infinite; }
-:root[data-palette="jarvis"] body::after { inset-block-end: -90px; inset-inline-end: -90px; width: 400px; border: 14px solid transparent; border-block-color: color-mix(in srgb, var(--accent) 22%, transparent); outline: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); outline-offset: 12px; animation: turn 24s linear infinite reverse; }
 @keyframes turn { to { transform: rotate(1turn); } }
 
 /* Pixel: a console of the eighties. Borders are drawn with shadows, which leaves the corners out, and moves go by steps. */

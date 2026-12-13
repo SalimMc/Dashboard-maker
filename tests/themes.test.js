@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { ENGINE_ROOT } from '../scripts/lib/output.js';
+import { plainColor } from '../site/js/core/format.js';
 import { countAt } from '../site/js/core/motion.js';
 import { DEFAULT_THEME, THEMES, themeGallery } from '../site/js/dashboard/themes.js';
 
@@ -51,6 +52,11 @@ test('texts can be read in every theme, and series are visible on their card', (
     for (let i = 1; i <= 8; i++) check(`cat-${i}`, 'surface', name.startsWith(DEFAULT_THEME) ? 2.3 : 2.6);
   }
   assert.deepEqual(weak, []);
+});
+
+test('charts get a plain color from one beyond sRGB', () => {
+  assert.equal(plainColor('color(display-p3 0 .7 1)'), '#00b3ff');
+  assert.equal(plainColor('#18b0ff'), '#18b0ff');
 });
 
 test('the gallery shows each theme in both modes, and ticks the one in use', () => {

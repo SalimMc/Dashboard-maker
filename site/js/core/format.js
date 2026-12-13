@@ -82,8 +82,15 @@ export function fmtBytes(bytes) {
 }
 
 /**
+ * Color that Chart.js can read: one beyond sRGB, "color(display-p3 …)", becomes the closest hexadecimal one.
+ * @param {string} value - Color.
+ * @returns {string} The same color when it is written in another way.
+ */
+export const plainColor = (value) => value.replace(/^color\(display-p3 ([\d. ]+)\)$/, (_, parts) => `#${parts.split(' ').map((c) => Math.round(c * 255).toString(16).padStart(2, '0')).join('')}`);
+
+/**
  * Current value of a CSS custom property, e.g. css('--muted'); used to give charts the theme colors.
  * @param {string} name - Property name.
  * @returns {string} The value.
  */
-export const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+export const css = (name) => plainColor(getComputedStyle(document.documentElement).getPropertyValue(name).trim());

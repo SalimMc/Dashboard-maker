@@ -1,6 +1,6 @@
 /**
  * @file Themes the visitor can choose, and the tiles that show them. Their colors are in css/themes.css, for light and dark:
- * a theme is an id here, its two blocks there, and effects in css/themes-special.css when it has some.
+ * a theme is an id here, its two blocks there, and effects in css/themes-special.css or themes-armor.css when it has some.
  */
 
 import { esc } from '../core/format.js';
@@ -14,6 +14,7 @@ export const THEMES = [
   { id: DEFAULT_THEME, name: later('Violet') },
   { id: 'github', name: 'GitHub' },
   { id: 'jarvis', name: 'Jarvis' },
+  { id: 'mark3', name: 'Mark III' },
   { id: 'jazz', name: later('Jazz lounge') },
   { id: 'pixel', name: later('Pixel art') },
   { id: 'forest', name: later('Woodland') },
