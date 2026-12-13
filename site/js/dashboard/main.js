@@ -3,7 +3,7 @@
  *
  * Loads data.json, then:
  *   - not configured  -> redirects to setup.html;
- *   - fatal error     -> shows it (repository not found, too big…);
+ *   - fatal error     -> shows it (repository not found, too big…), but the second screen of a person still opens;
  *   - otherwise       -> shows the section named in the URL hash (#code), or the first one. Tabs and the
  *                        "By repository" page are described in tabs.js, the Settings page (#settings) in settings.js,
  *                        the second screen (#live) in js/wall/.
@@ -25,6 +25,7 @@ import { initTheme } from '../core/theme.js';
 import { errorCard } from '../core/ui.js';
 import { targetUrl } from '../shared/targets.js';
 import { openWall, WALL } from '../wall/index.js';
+import { ownerOf } from '../wall/owner-facts.js';
 import { updateFor, watchData } from './live.js';
 import { renderSettings, SETTINGS } from './settings.js';
 import { watchSince } from './since.js';
@@ -152,7 +153,7 @@ function draw(data, opening = false) {
   const label = labelOf(data.target);
   Object.assign($('#targetLink'), { href: targetUrl(data.target), textContent: label === title ? t('View on GitHub') : label });
   showAge(data);
-  if (data.fatal) {
+  if (data.fatal && !(location.hash === `#${WALL}` && ownerOf(data))) {
     showSince(null);
     $('#main').innerHTML = errorCard(t('The dashboard could not be built'), data.fatal);
     return;

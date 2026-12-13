@@ -8,7 +8,7 @@
  */
 
 import { groupFacts, reposPath } from '../../site/js/shared/github-facts.js';
-import { rankRepos, topRepos } from '../../site/js/shared/repo-ranking.js';
+import { commitsBy, rankRepos, topRepos } from '../../site/js/shared/repo-ranking.js';
 
 const DAY = 86400000;
 const SLICES = 10;
@@ -43,7 +43,7 @@ async function rankByCommits({ login, count, days }, own, gh, now) {
   const commits = [];
   for (const slice of slicesOf(days, now)) { // one at a time, as GitHub asks for searches
     const { total_count: total, items } = await search(slice, 100);
-    commits.push(...items.map((c) => ({ ...c, weight: Math.max(1, total / items.length) })));
+    commits.push(...commitsBy(login, items).map((c) => ({ ...c, weight: Math.max(1, total / items.length) })));
   }
   const ranked = rankRepos(own, commits);
   const worked = ranked.filter((r) => r.commits).slice(0, Math.min(MAX_COUNTED, count + MARGIN));

@@ -5,6 +5,15 @@
  */
 
 /**
+ * Commits of a person in an answer of the commit search. GitHub ignores a login it cannot search, such as that of an account without
+ * any activity, and then answers with anybody's commits.
+ * @param {string} login - Person searched.
+ * @param {{author: {login: string} | null}[]} items - Items of the answer.
+ * @returns {object[]} Theirs.
+ */
+export const commitsBy = (login, items) => items.filter((c) => c.author?.login?.toLowerCase() === login.toLowerCase());
+
+/**
  * Orders the repositories a person can pick, most worked on first: those with the most commits by that person,
  * wherever they are hosted (an organization's repository counts too), then their other repositories in their
  * original order. A commit that is also in a repository of the profile counts only there: the other one is a copy.

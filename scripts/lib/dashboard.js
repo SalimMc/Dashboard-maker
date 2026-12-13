@@ -32,6 +32,21 @@ async function prepare(config, gh, workDir, log) {
 }
 
 /**
+ * Reads what the second screen of a person follows, apart from their own work: it does not depend on their repositories.
+ * @param {object} config - Normalized config.
+ * @param {object} gh - GitHub client.
+ * @param {{saved?: object[], log: (m: string) => void}} options - Channels of the previous build, and logger.
+ * @returns {Promise<{buddies?: object, channels?: object[]}>} See buddies.js and channels.js; nothing when the dashboard is not about a person.
+ */
+async function readFollowed({ target, settings }, gh, { saved, log }) {
+  if (!accountOf(target, settings)) return {};
+  return {
+    ...(settings.buddies.length ? { buddies: await readBuddies(settings.buddies, gh) } : {}),
+    ...(settings.channels.length ? { channels: await readChannels(settings.channels, { saved, log }) } : {}),
+  };
+}
+
+/**
  * Builds the full data.json content of a configured dashboard.
  * @param {object} saved - Normalized config (shared/config.js).
  * @param {{token: string | null, workDir: string, host: object, engine: string, history?: object,
@@ -42,12 +57,13 @@ export async function buildDashboard(saved, { token, workDir, host, engine, hist
   const gh = createGitHub({ token });
   const config = await followTop(saved, gh, { last: history.followed, log });
   const base = { configured: true, engine, host, generatedAt: new Date().toISOString(), config: saved, target: config.target, settings: config.settings };
+  const followed = await readFollowed(config, gh, { saved: history.channels, log });
   let ctx;
   let detection;
   try {
     ({ ctx, detection } = await prepare(config, gh, workDir, log));
   } catch (err) {
-    return { ...base, fatal: err.message };
+    return { ...base, fatal: err.message, sections: [], ...followed }; // the second screen still works
   }
   ctx.history = history.snapshots;
   ctx.saved = history.achievements;
@@ -60,9 +76,6 @@ export async function buildDashboard(saved, { token, workDir, host, engine, hist
     sections = await runSections(ids, ctx, detection, log);
   }
   const known = await knownFacts(ctx, detection);
-  const person = accountOf(config.target, config.settings);
-  const buddies = person && config.settings.buddies.length ? await readBuddies(config.settings.buddies, gh) : null;
-  const channels = person ? await readChannels(config.settings.channels, { saved: history.channels, log }) : [];
   log(`${gh.calls()} API calls`);
-  return { ...base, detection, people: ctx.people || {}, sections, known, ...(buddies ? { buddies } : {}), ...(channels.length ? { channels } : {}) };
+  return { ...base, detection, people: ctx.people || {}, sections, known, ...followed };
 }

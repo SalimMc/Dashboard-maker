@@ -57,7 +57,7 @@ async function main() {
   }
   const history = readHistoryFile(opts.history, config.target);
   const data = await buildDashboard(config, { token: opts.token, workDir: opts.work, host, engine, history, log: console.log });
-  const next = nextHistory(history, data.sections, data.channels);
+  const next = data.fatal ? null : nextHistory(history, data.sections, data.channels);
   if (opts.history && next) {
     writeHistoryFile(opts.history, data.target, next);
     console.log(`History: ${next.snapshots.length} snapshots (${history.snapshots.length} before this build), ${Object.keys(next.achievements?.days || {}).length} levels reached`);

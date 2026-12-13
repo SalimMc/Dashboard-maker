@@ -76,6 +76,7 @@ export async function readTarget(state, target) {
   if (target.kind === 'user') {
     state.account = await probeUser(target.login);
     await setScope(state, initialScope(state.saved, state.account));
+    if (!state.repos.length) await setScope(state, 'profile'); // nothing to tick: the profile can still be saved
   } else if (target.kind === 'repo') {
     const { detection } = await probeRepo(target.repo);
     const type = savedFor(state.saved, target)?.projectType || detection.type;

@@ -12,6 +12,7 @@ import { detectProject } from '../shared/detect.js';
 import { manifestPaths } from '../shared/frameworks.js';
 import { isIgnoredPath } from '../shared/languages.js';
 import { accountFacts, factKey, groupFacts, repoFacts, reposPath } from '../shared/github-facts.js';
+import { commitsBy } from '../shared/repo-ranking.js';
 import { FRESH, recall } from './memory.js';
 import { samplePages } from './ranking.js';
 
@@ -139,8 +140,8 @@ export async function probeCommits(login, days) {
   try {
     const first = await search(1);
     const others = await Promise.all(samplePages(first.total_count, COMMIT_PAGES).slice(1).map(search));
-    const commits = [first, ...others].flatMap((r) => r.items);
-    counted.set(key, { commits, scale: Math.max(1, first.total_count / (commits.length || 1)) });
+    const commits = commitsBy(login, [first, ...others].flatMap((r) => r.items));
+    counted.set(key, { commits, scale: commits.length ? Math.max(1, first.total_count / commits.length) : 1 });
     return counted.get(key);
   } catch {
     return null; // optional information: some accounts are not searchable either

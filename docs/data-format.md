@@ -24,7 +24,7 @@ next to the site files; both pages read it.
   "config": { … },                           // the normalized config: the setup page starts from it when reconfiguring
   "target": { "kind": "repo", "repo": "owner/name" },
   "settings": { "title": null, "timezone": "UTC", "period": "week", … }, // every key, see configuration.md
-  "fatal": "…",                              // only when the target could not be prepared; nothing below exists then
+  "fatal": "…",                              // only when the target could not be prepared: `sections` is empty then, and only `buddies` and `channels` follow
   "detection": { … } | null,                 // repositories only, see below
   "people": { "<login>": { "login", "name", "avatar", "url", "bot" } },
   "sections": [

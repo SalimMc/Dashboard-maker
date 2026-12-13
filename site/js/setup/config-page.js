@@ -63,7 +63,7 @@ function drawSave(state) {
   $('#summary').innerHTML = config
     ? `<b>${esc(state.scope === 'profile' || !repos ? defaultTitle(config.target) : count(repos, 'repository', 'repositories'))}</b><span class="muted"> · ${esc(`${count(tabs, 'tab')}. ${state.host.repo
       ? t('GitHub opens with the file ready: click “Commit changes”, and the dashboard is rebuilt in 2 to 5 minutes.') : t('Local preview: the dashboard repository is unknown, copy the file below.')}`)}</span>`
-    : `<b>${esc(t('Tick at least one repository.'))}</b>`;
+    : `<b>${esc(state.repos.length ? t('Tick at least one repository.') : t('No public repository.'))}</b>`;
   $('#output').value = text;
   const save = $('#save');
   if (config && state.host.repo) save.href = newFileUrl(state.host.repo, state.host.branch, text);

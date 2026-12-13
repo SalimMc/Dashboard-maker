@@ -28,7 +28,7 @@ function githubWith(counts, type = 'User') {
     searches.push(q);
     const repo = /repo:(\S+)/.exec(q)?.[1];
     if (repo) return { total_count: counts[repo], items: [] };
-    const items = Object.keys(counts).map((full_name) => ({ sha: full_name, repository: { full_name, fork: full_name.startsWith('copy/'), private: false } }));
+    const items = Object.keys(counts).map((full_name) => ({ sha: full_name, author: { login: full_name.startsWith('stranger/') ? 'other' : 'Me' }, repository: { full_name, fork: full_name.startsWith('copy/'), private: false } }));
     return { total_count: items.length, items };
   };
   return { rest, searches };
@@ -41,6 +41,11 @@ test('the build follows the repositories with the most commits of now, whoever h
   assert.ok(gh.searches.length <= 30, 'GitHub allows 30 searches a minute');
   assert.ok(gh.searches.includes('author:me repo:team/app author-date:>=2026-09-13'));
   assert.deepEqual(config.target.repos, ['me/old']); // the config itself does not change
+});
+
+test('commits of strangers, which GitHub gives for a login it cannot search, are left out', async () => {
+  const { target } = await followTop(config, githubWith({ 'stranger/app': 40 }), { now: NOW });
+  assert.deepEqual(target.repos, ['me/recent', 'me/old']);
 });
 
 test('an organization follows its last pushed repositories, and the other targets stay as they are', async () => {
