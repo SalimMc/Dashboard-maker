@@ -39,6 +39,9 @@ contacted only when it has a link: `api.chess.com`, `lichess.org`, `api.github.c
 channels `youtube.com`, `youtube-nocookie.com` and `i.ytimg.com`; and the servers of the profile pictures (`images.chesscomfiles.com`, `gravatar.com`,
 `cdn.discordapp.com`…). The last answers stay in the browser (`localStorage`). The build reads the pages and feeds of the channels on `youtube.com`.
 
+The lofi radio of the second screen needs no setting, but contacts nobody until the visitor opens its list: then the official player of YouTube runs in the page as above
+(`youtube.com`, `youtube-nocookie.com`, `i.ytimg.com`), and playing a live lets YouTube count the view and show its advertisements. The titles go through `esc()`.
+
 Opening a Gallery loads its pictures from GitHub (`raw.githubusercontent.com`).
 
 ## Reporting a problem

@@ -114,7 +114,7 @@ the build always detect the same type.
 │   ├── index.html, setup.html, logo.svg, banner.svg (README of the dashboards)
 │   ├── flags/               one picture per language, for the language menu
 │   ├── css/                 base.css (shared), dashboard.css, boards.css, profile.css, awards.css, screens.css,
-│   │                        courses.css, special.css, data-model.css, wall.css, wall-scenes.css, wall-sites.css, wall-extras.css, setup.css, themes.css, themes-special.css, themes-armor.css, motion.css
+│   │                        courses.css, special.css, data-model.css, wall.css, wall-scenes.css, wall-sites.css, wall-extras.css, wall-lofi.css, setup.css, themes.css, themes-special.css, themes-armor.css, motion.css
 │   └── js/
 │       ├── shared/          code shared with the build (see above); rules-apps and rules-content: detection rules
 │       ├── core/            browser helpers: format, ui (HTML pieces), charts, dates (formats of the settings),
@@ -125,7 +125,7 @@ the build always detect the same type.
 │       │                    (activity-period, activity-markdown, pull-board, code-hotspots, trends-daily, profile-figures, awards-catalog, awards-live, ranking, data-diagram, project-report,
 │       │                    screen-card, screen-status, screen-timeline)
 │       ├── dashboard/       dashboard page entry, tabs, settings page, themes (gallery), live (new data in an open page), since (what happened after the build)
-│       ├── wall/            second screen: entry, facts and owner-facts, scene (frame), scenes and scenes-owner, feed, event-view and github (what happens now), buddies (news of the people, organizations and repositories followed), accounts/ (the person on other sites, one module per site), videos/ (YouTube channels), extras/ (cards between the scenes: one file per kind, deck picks the next one), news (announcements, also on the other pages), loop and memory (reading every minute, last answers), clock, focus (timer)
+│       ├── wall/            second screen: entry, facts and owner-facts, scene (frame), scenes and scenes-owner, feed, event-view and github (what happens now), buddies (news of the people, organizations and repositories followed), accounts/ (the person on other sites, one module per site), videos/ (YouTube channels, and the player of YouTube), lofi/ (live radios: lives on air, picker, player, and deck with the timer), extras/ (cards between the scenes: one file per kind, deck picks the next one), news (announcements, also on the other pages), loop and memory (reading every minute, last answers), clock, focus (timer)
 │       └── setup/           setup: entry, state and read-target (choices), probe (GitHub reads), memory (what was
 │                            already read), ranking
 │                            (picking repositories), current (reconfiguring), link-rows (one field per link), links-page and config-page

@@ -1,44 +1,17 @@
 /**
  * @file Last videos of a YouTube channel, live and without a key: the official player
  * (https://developers.google.com/youtube/iframe_api_reference) lists a playlist without playing it, and every channel has a
- * playlist of its videos. The script of YouTube is loaded on the first reading only.
+ * playlist of its videos.
  */
 
-const SCRIPT = 'https://www.youtube.com/iframe_api';
+import { HOST, loadApi, readerBox } from './youtube.js';
+
 const TIMEOUT_MS = 12000;
 const MAX_IDS = 15;
 /** Beginnings of the playlists of a channel: its videos without the Shorts (not documented by YouTube), and all of them. */
 export const LISTS = ['UULF', 'UU'];
 /** Tries of a playlist: about one reading in ten comes back empty, at random. */
 const TRIES = 3;
-
-let loading;
-
-/**
- * Loads the script of YouTube.
- * @returns {Promise<object>} Its `YT` object.
- */
-function loadApi() {
-  loading ||= new Promise((resolve, reject) => {
-    const script = Object.assign(document.createElement('script'), { src: SCRIPT });
-    const fail = () => {
-      loading = null; // the next reading tries again
-      script.remove();
-      reject(new Error('YouTube cannot be reached'));
-    };
-    const timer = setTimeout(fail, TIMEOUT_MS);
-    script.onerror = () => {
-      clearTimeout(timer);
-      fail();
-    };
-    window.onYouTubeIframeAPIReady = () => {
-      clearTimeout(timer);
-      resolve(window.YT);
-    };
-    document.head.append(script);
-  });
-  return loading;
-}
 
 /**
  * Reads a playlist with a new player: one that is used again answers with the previous playlist.
@@ -48,10 +21,7 @@ function loadApi() {
  */
 async function readList(list) {
   const YT = await loadApi();
-  const box = Object.assign(document.createElement('div'), { className: 'video-reader' });
-  box.setAttribute('aria-hidden', 'true');
-  box.append(document.createElement('div'));
-  document.body.append(box);
+  const box = readerBox();
   let player;
   let timer;
   try {
@@ -59,7 +29,7 @@ async function readList(list) {
       const end = (ids, refused = false) => resolve({ ids: (ids || []).filter((id) => /^[\w-]{11}$/.test(id)).slice(0, MAX_IDS), refused });
       timer = setTimeout(end, TIMEOUT_MS);
       player = new YT.Player(box.firstChild, {
-        host: 'https://www.youtube-nocookie.com', width: 200, height: 200, playerVars: { listType: 'playlist', list, autoplay: 0 },
+        host: HOST, width: 200, height: 200, playerVars: { listType: 'playlist', list, autoplay: 0 },
         events: { onReady: ({ target }) => end(target.getPlaylist()), onError: () => end([], true) },
       });
     });

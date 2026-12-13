@@ -4,8 +4,7 @@
  */
 
 import { $, ago, baseName, esc } from '../core/format.js';
-import { later, t } from '../core/i18n.js';
-import { burst } from '../core/motion.js';
+import { t } from '../core/i18n.js';
 import { nameOf } from '../core/ui.js';
 import { addNews, buddyEvents, buddyReads } from './buddies.js';
 import { eventLink, KINDS, newsOf, peopleOf, textOf } from './event-view.js';
@@ -14,7 +13,6 @@ import { everyMinute } from './loop.js';
 import { newsAmong } from './news.js';
 
 const MINUTE = 60000;
-const CHECKS = { ok: later('Checks passed'), bad: later('Checks failed'), pending: later('Checks running') };
 
 /**
  * Row of the feed.
@@ -42,7 +40,6 @@ export function followGitHub(wall, { repos, facts, page, since, signal, onChange
   const seen = new Set(feed.map((e) => e.id));
   const started = Date.now();
   const until = { search: 0, core: 0 }; // when GitHub refuses, per limit
-  let checks = null;
 
   const draw = (fresh = []) => {
     const ids = new Set(fresh.map((e) => e.id));
@@ -85,12 +82,9 @@ export function followGitHub(wall, { repos, facts, page, since, signal, onChange
     if (changed) onChange(['buddies']);
   };
   const showChecks = (run) => {
-    const link = $('.wall-ci', wall);
     if (!run) return;
-    Object.assign(link, { hidden: false, href: run.url, textContent: `${t(CHECKS[run.state])} · ${run.branch}`, title: run.name });
-    wall.dataset.checks = run.state;
-    if (checks === 'pending' && run.state === 'ok') burst(link, ['✅', '✨'], 10);
-    checks = run.state;
+    wall.dataset.checks = run.state; // the edge of the screen says it; only a failure is written
+    Object.assign($('.wall-ci', wall), { hidden: run.state !== 'bad', href: run.url, textContent: `${t('Checks failed')} · ${run.branch}`, title: run.name });
   };
   const use = {
     items: (data) => receive(itemEvents(data.items)), commits: (data) => receive(commitEvents(data.items)), runs: (data) => showChecks(runState(data)),

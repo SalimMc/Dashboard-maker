@@ -18,11 +18,11 @@
   repeating-linear-gradient(0deg, var(--wire) 0 1px, transparent 1px var(--cell)), repeating-linear-gradient(90deg, var(--wire) 0 1px, transparent 1px var(--cell)), var(--bg); background-attachment: fixed; }
 
 /* Panels: gold corners on the large ones, blue on the small ones */
-:root:is([data-palette="jarvis"], [data-palette="mark3"]) :is(.card, .kpi, .focus) { --line: linear-gradient(var(--accent) 0 0); border-color: color-mix(in srgb, var(--accent) 40%, transparent); box-shadow: inset 0 0 50px color-mix(in srgb, var(--accent) 7%, transparent);
+:root:is([data-palette="jarvis"], [data-palette="mark3"]) :is(.card, .kpi, .focus, .lofi-open) { --line: linear-gradient(var(--accent) 0 0); border-color: color-mix(in srgb, var(--accent) 40%, transparent); box-shadow: inset 0 0 50px color-mix(in srgb, var(--accent) 7%, transparent);
   background: var(--line) 0 0 / 16px 2px, var(--line) 0 0 / 2px 16px, var(--line) 100% 100% / 16px 2px, var(--line) 100% 100% / 2px 16px, color-mix(in srgb, var(--surface) 72%, transparent); background-repeat: no-repeat; }
 :root:is([data-palette="jarvis"], [data-palette="mark3"]) .card { --line: linear-gradient(var(--hot) 0 0); }
-:root[data-palette="mark3"] :is(.card, .kpi, .focus) { border-color: color-mix(in srgb, var(--border) 85%, transparent); box-shadow: inset 0 0 50px color-mix(in srgb, var(--halo) 5%, transparent); }
-:root:is([data-palette="jarvis"], [data-palette="mark3"]) :is(.modal, .save-bar, .wall-news .card) { background-color: var(--surface); }
+:root[data-palette="mark3"] :is(.card, .kpi, .focus, .lofi-open) { border-color: color-mix(in srgb, var(--border) 85%, transparent); box-shadow: inset 0 0 50px color-mix(in srgb, var(--halo) 5%, transparent); }
+:root:is([data-palette="jarvis"], [data-palette="mark3"]) :is(.modal, .save-bar, .wall-news .card, .lofi-list.wide) { background-color: var(--surface); }
 :root:is([data-palette="jarvis"], [data-palette="mark3"]) :is(h2, h3):not(:has(bdi, a)) { letter-spacing: .06em; text-transform: uppercase; } /* names from GitHub stay as they are */
 :root:is([data-palette="jarvis"], [data-palette="mark3"]) .badge h3 { letter-spacing: .02em; text-transform: none; }
 :root:is([data-palette="jarvis"], [data-palette="mark3"]) :is(.icon-btn, .btn, .tabs, .pick-pill, .menu > summary) { border-radius: 3px; }

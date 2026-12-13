@@ -288,3 +288,16 @@ another, and shows each card once before any comes back. Cards are made from `da
 a random choice does.
 
 **Rejected**: *a longer fixed list* (the reviews would come back too rarely); *facts from other sites* (one more service would see the visitor's address).
+
+## 27. The lofi radio plays in the official player, with its advertisements
+
+**Decision**: the lives on air are read when the visitor opens the list, not during the build. The player lists the playlist of the lives of the channel
+(`UULV…`), then is asked about each video without playing it: a live on air has a length of 0, one that ended has a very large one, and those YouTube only
+plays on its own site give an error. The player stays in `<body>`, over its place, so that the screen can be drawn again without stopping the music.
+The corner says that the live is starting until the time of the video moves.
+
+**Why**: a live can end at any time, so a list made by the build would be wrong. One player is enough for the whole list, in about four seconds, and the lives
+found last time show at once.
+
+**Rejected**: *hiding, muting or skipping the advertisements, or playing the sound only* (the terms of YouTube forbid it, and the player says nothing about
+advertisements); *starting the music by itself* (browsers refuse sound before a click); *the pictures `…_live.jpg`* (they stay after the live ended).

@@ -202,8 +202,9 @@ holds the section it comes from.
 | Your accounts (a person, with `settings.accounts`) | four accounts per scene, with what changed since the last visit. Chess.com: ratings, best ones, games, followers, last games; Lichess: ratings, progress, games; GitHub: followers and repositories; GitLab: public activity; Stack Overflow: reputation, gain of the day, badges; Discord: members and people online. A game, a new follower, reputation, a badge, an activity or a new member (servers up to 1,000 members) is announced in large, with who the follower is on GitHub (up to 100 followers) | public API of each site: Chess.com and Lichess every 5 minutes, GitHub, GitLab and Discord every 10, Stack Overflow every 15; shared between the accounts of a same site |
 | New videos (a person, with `settings.channels`) | the last videos of the channels without the Shorts, four per channel at most; a new one is announced in large, and a click opens it | the build, then the YouTube player, one channel per minute and each one every 5 minutes at most |
 | Live on GitHub | commits, pull requests and issues; what is new is announced in large | GitHub API, every minute |
-| Edge of the screen | green, red or orange: last run of the checks on a push, in the most active repository | GitHub API, every two minutes |
+| Edge of the screen | green, red or orange: last run of the checks on a push, in the most active repository; only a failure is also written, under the time | GitHub API, every two minutes |
 | Focus | 25 minutes of work, 5 of rest; goes on when the page is reloaded | the browser |
+| Lofi | a button next to the timer lists the live radios of the YouTube channel Lofi Girl that are on air, in the column or enlarged; the one that is picked plays in the corner, above the timer, with a pause button | the YouTube player, when the list is opened |
 
 The dashboard of a person, or of a group with an `account`, only shows what is theirs: the reviews asked from them and not yet given, the records they
 hold or where they are second or third, their own days, hours and projects, and the hotspots they wrote at least a quarter of. Only the race of commits

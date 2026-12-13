@@ -1,6 +1,6 @@
 /**
  * @file Second screen (#live): a page to leave open next to the code. A big scene changes by itself (scenes.js, extras/); beside it, the
- * time, what happens on GitHub (feed.js) and a focus timer (focus.js). The edge of the screen glows with the state of
+ * time, what happens on GitHub (feed.js), a focus timer (focus.js) and a lofi radio (lofi/). The edge of the screen glows with the state of
  * the checks. The controls appear when the pointer moves; the screen is kept on.
  */
 
@@ -15,7 +15,8 @@ import { createDeck, roundOf } from './extras/deck.js';
 import { extraCards } from './extras/index.js';
 import { dayFacts, wallFacts, wallRepos } from './facts.js';
 import { followGitHub } from './feed.js';
-import { focusHtml, wireFocus } from './focus.js';
+import { wireFocus } from './focus.js';
+import { deckHtml, wireLofi } from './lofi/deck.js';
 import { createNews } from './news.js';
 import { SCENES } from './scenes.js';
 import { followVideos } from './videos/follow.js';
@@ -33,7 +34,7 @@ const IDLE_MS = 3000;
  */
 const frame = () => `<div class="wall"><section class="wall-stage"><div class="wall-scene"></div><nav class="wall-dots" aria-label="${esc(t('Scenes'))}"></nav></section>
   <aside class="wall-side"><header><div class="wall-time" dir="ltr"></div><div class="wall-date"></div><a class="wall-ci" target="_blank" rel="noopener" hidden></a></header>
-    <section class="wall-feed"><h2><i class="live-dot"></i>${esc(t('Live on GitHub'))}</h2><ol class="feed"></ol></section>${focusHtml()}</aside>
+    <section class="wall-feed"><h2><i class="live-dot"></i>${esc(t('Live on GitHub'))}</h2><ol class="feed"></ol></section>${deckHtml()}</aside>
   <div class="wall-news" role="status"></div>
   <div class="wall-controls"><button type="button" class="icon-btn" data-do="pause" title="${esc(t('Pause'))}" aria-label="${esc(t('Pause'))}" aria-pressed="false">❚❚</button>
     <button type="button" class="icon-btn" data-do="full" title="${esc(t('Full screen'))}" aria-label="${esc(t('Full screen'))}">⛶</button>
@@ -128,6 +129,7 @@ export function openWall(el, data, page) {
   const facts = wallFacts(data, day);
   const show = runShow(wall, facts, page);
   const drawFocus = wireFocus(wall);
+  wireLofi(wall, signal);
 
   const pause = $('[data-do=pause]', wall);
   const togglePause = () => {
