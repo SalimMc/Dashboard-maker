@@ -5,7 +5,8 @@
 
 import { esc } from '../core/format.js';
 import { later, t } from '../core/i18n.js';
-import { commitUrl, itemUrl } from '../core/links.js';
+import { commitUrl, itemUrl, releaseUrl } from '../core/links.js';
+import { person } from '../core/ui.js';
 
 /** Per kind of event: mark, text (for an issue, then for a pull request when it differs), and what is thrown around its announcement. */
 export const KINDS = {
@@ -14,6 +15,7 @@ export const KINDS = {
   opened: ['💡', [later('New issue'), later('New pull request')], ['💡']],
   updated: ['💬', [later('New activity')]],
   commit: ['🔨', [later('New commit')]],
+  release: ['📦', [later('New release')], ['📦', '✨']],
   review: ['👀', [later('Your review is requested')], ['👀', '✨']],
 };
 
@@ -36,9 +38,27 @@ export const textOf = ({ kind, pull }) => {
 };
 
 /**
+ * Address of an event on GitHub.
+ * @param {object} event - Event.
+ * @param {object} page - Page context.
+ * @returns {string} URL, not escaped.
+ */
+export const eventUrl = (event, page) => ({ commit: commitUrl, release: releaseUrl }[event.kind] || itemUrl)(page, event);
+
+/**
+ * Announcement of an event.
+ * @param {object} event - Event.
+ * @param {object} page - Page context.
+ * @returns {object} See createNews() in news.js.
+ */
+export const newsOf = (event, page) => ({
+  icon: KINDS[event.kind][0], label: textOf(event), title: event.title, symbols: KINDS[event.kind][2], by: person(event.login, peopleOf(event, page)), url: eventUrl(event, page),
+});
+
+/**
  * Link of the title of an event.
  * @param {object} event - Event.
  * @param {object} page - Page context.
  * @returns {string} HTML.
  */
-export const eventLink = (event, page) => `<a class="item" dir="auto" href="${esc((event.kind === 'commit' ? commitUrl : itemUrl)(page, event))}" target="_blank" rel="noopener">${esc(event.title)}</a>`;
+export const eventLink = (event, page) => `<a class="item" dir="auto" href="${esc(eventUrl(event, page))}" target="_blank" rel="noopener">${esc(event.title)}</a>`;

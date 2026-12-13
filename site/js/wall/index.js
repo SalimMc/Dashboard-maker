@@ -173,7 +173,7 @@ export function openWall(el, data, page) {
   tick();
   const seconds = setInterval(tick, 1000);
   stayAwake(signal);
-  const announce = createNews(wall, signal);
+  const announce = createNews($('.wall-news', wall), signal);
   followGitHub(wall, { repos: wallRepos(data), facts, page, since: data.generatedAt, signal, onChange: show.refresh, announce });
   if (facts.me) {
     followAccounts(facts.accounts, { signal, onChange: () => show.refresh(Object.keys(ACCOUNT_SCENES)), announce });

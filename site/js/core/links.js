@@ -68,6 +68,14 @@ export const commitUrl = (page, commit) => `https://github.com/${commit.repo || 
 export const itemUrl = (page, item) => `https://github.com/${item.repo || page.target.repo}/issues/${item.n}`;
 
 /**
+ * URL of a release on GitHub.
+ * @param {object} page - Page context (target).
+ * @param {{tag: string, repo?: string}} release - Release; `repo` when it is not the one of the page.
+ * @returns {string} The URL (not escaped).
+ */
+export const releaseUrl = (page, release) => `https://github.com/${release.repo || page.target.repo}/releases/tag/${encodeURIComponent(release.tag)}`;
+
+/**
  * Link to a pull request or an issue: its number and its title, as it was written.
  * @param {object} page - Page context (target).
  * @param {{n: number, title: string, repo?: string}} item - Item.

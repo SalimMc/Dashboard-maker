@@ -9,6 +9,7 @@ import { places } from '../site/js/sections/ranking.js';
 import { dayFacts, lastDays, orbitsOf, racesOf, skiesOf, wallFacts, wallRepos } from '../site/js/wall/facts.js';
 import { clockOf, focusAt } from '../site/js/wall/focus.js';
 import { commitEvents, itemEvents, mergeFeed, mergeOpen, nextReads, openItems, runState, searches } from '../site/js/wall/github.js';
+import { newsAmong } from '../site/js/wall/news.js';
 import { SCENES } from '../site/js/wall/scenes.js';
 
 const MINUTE = 60000;
@@ -146,4 +147,13 @@ test('items read live replace those of their repositories only', () => {
   assert.deepEqual(mergeOpen([a, b], [c], ['o/a']), { items: [c, b], changed: true });
   assert.equal(mergeOpen([b, a], [a], ['o/a']).changed, false);
   assert.deepEqual(mergeOpen(null, [], ['o/a']), { items: [], changed: true });
+});
+
+test('what happens is announced once, whatever the page', () => {
+  const from = Date.parse('2026-12-12T10:00:00Z');
+  const event = (id, kind, time) => ({ id, kind, time: `2026-12-12T${time}Z` });
+  const events = [event('u', 'updated', '10:06:00'), event('b', 'commit', '10:05:00'), event('a', 'opened', '10:04:00'), event('old', 'commit', '09:50:00')];
+  assert.equal(newsAmong(events, from).id, 'b');
+  assert.equal(newsAmong(events, from), undefined, 'neither again, nor the ones it was picked among');
+  assert.equal(newsAmong([event('c', 'merged', '10:07:00'), ...events], from).id, 'c');
 });

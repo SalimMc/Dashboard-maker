@@ -115,7 +115,7 @@ export default {
   'Challenges and assignments solved, in which language and at what pace.': 'التحديات والواجبات المحلولة، وبأي لغة وبأي وتيرة.',
   'Pictures, audio, scores, 3D models, fonts and data tables of the repository.': 'صور وأصوات ونوتات ونماذج ثلاثية الأبعاد وخطوط وجداول بيانات المستودع.',
   'Buddies': 'الأصدقاء',
-  'Their new commits, pull requests and issues show up on your second screen. Paste the links of their GitHub profiles.': 'تظهر إيداعاتهم وطلبات السحب والمشكلات الجديدة على شاشتك الثانية. الصق روابط ملفاتهم على GitHub.',
+  'Their new commits, pull requests and issues show up on your second screen. Paste links of people, organizations or repositories on GitHub.': 'تظهر إيداعاتهم وطلبات السحب والمشكلات الجديدة على شاشتك الثانية. الصق روابط أشخاص أو مؤسسات أو مستودعات على GitHub.',
   'Add a buddy': 'إضافة صديق',
   'Add an account': 'إضافة حساب',
   'Add a channel': 'إضافة قناة',

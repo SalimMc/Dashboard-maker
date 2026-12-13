@@ -4,6 +4,7 @@
  */
 
 import { createGitHub } from './github.js';
+import { readBuddies } from './buddies.js';
 import { readChannels } from './channels.js';
 import { createUserContext } from './context.js';
 import { knownFacts } from './known.js';
@@ -59,7 +60,9 @@ export async function buildDashboard(saved, { token, workDir, host, engine, hist
     sections = await runSections(ids, ctx, detection, log);
   }
   const known = await knownFacts(ctx, detection);
-  const channels = accountOf(config.target, config.settings) ? await readChannels(config.settings.channels, { saved: history.channels, log }) : [];
+  const person = accountOf(config.target, config.settings);
+  const buddies = person && config.settings.buddies.length ? await readBuddies(config.settings.buddies, gh) : null;
+  const channels = person ? await readChannels(config.settings.channels, { saved: history.channels, log }) : [];
   log(`${gh.calls()} API calls`);
-  return { ...base, detection, people: ctx.people || {}, sections, known, ...(channels.length ? { channels } : {}) };
+  return { ...base, detection, people: ctx.people || {}, sections, known, ...(buddies ? { buddies } : {}), ...(channels.length ? { channels } : {}) };
 }

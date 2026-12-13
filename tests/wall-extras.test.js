@@ -5,7 +5,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createDeck, roundOf } from '../site/js/wall/extras/deck.js';
-import { discovered, discoverReads } from '../site/js/wall/extras/discover.js';
 import { memoriesOf, projectsOf, questionOf, rhythmsOf, totalsOf } from '../site/js/wall/extras/facts.js';
 import { extraCards } from '../site/js/wall/extras/index.js';
 import { wallFacts } from '../site/js/wall/facts.js';
@@ -65,7 +64,6 @@ test('a question has one answer, hidden among the next ones', () => {
 test('every card can be drawn, escapes its texts, and an empty dashboard has none', () => {
   const page = { people: {}, title: 'x' };
   const facts = wallFacts(person, '2026-12-12');
-  facts.discovered = discovered([], [{ full_name: 'x/"new"', description: '<script>', stargazers_count: 5, created_at: '2026-12-10T00:00:00Z', owner: {} }]);
   const cards = extraCards(facts, page, '2026-12-12');
   assert.deepEqual(Object.entries(cards).filter(([, list]) => !list.length).map(([kind]) => kind), ['person']); // the dashboard is about one
   assert.ok(cards.number.some((c) => c.id === 'books'));
@@ -77,16 +75,6 @@ test('every card can be drawn, escapes its texts, and an empty dashboard has non
   }
   const empty = wallFacts({ target: { kind: 'repo', repo: 'o/x' }, sections: [] }, '2026-12-12');
   assert.deepEqual(Object.values(extraCards(empty, page, '2026-12-12')).flat(), []);
-});
-
-test('new repositories are read twice an hour at most, also in the main language', () => {
-  const now = Date.parse('2026-12-15T00:00:00Z');
-  const hour = Array.from({ length: 60 }, (_, minute) => discoverReads(minute, 'C++', now)).flat();
-  assert.deepEqual(hour.map((r) => new URLSearchParams(r.path.split('?')[1]).get('q')), ['created:>=2026-12-01', 'created:>=2026-12-01 language:"C++"']);
-  assert.equal(Array.from({ length: 60 }, (_, minute) => discoverReads(minute, undefined, now)).flat().length, 1);
-  const item = (full_name, more) => ({ full_name, description: 'd', stargazers_count: 1, ...more });
-  const known = discovered([], [item('o/a'), item('o/fork', { fork: true }), item('o/silent', { description: null })]);
-  assert.deepEqual(discovered(known, [item('o/b'), item('o/a')]).map((r) => r.repo), ['o/b', 'o/a']);
 });
 
 test('a long list is shown page after page, without a page that is almost empty', () => {

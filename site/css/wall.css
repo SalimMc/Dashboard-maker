@@ -119,7 +119,12 @@
 .wall-news .card { display: flex; align-items: center; gap: 30px; max-width: min(1100px, 86vw); padding: 36px 48px; border: 2px solid var(--accent); background-color: var(--surface); box-shadow: 0 20px 90px color-mix(in srgb, var(--accent) 35%, transparent); animation: news 7s cubic-bezier(.2, 1.2, .4, 1) both; }
 @keyframes news { 0% { opacity: 0; transform: scale(.6) translateY(60px); } 8%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-40px); } }
 .news-picture { width: clamp(90px, 16vw, 300px); max-height: 40vh; border-radius: 14px; object-fit: cover; }
-.wall-news b { color: var(--accent); font-size: 1.2em; } .wall-news h2 { margin: .2em 0 .6em; font-size: 2em; line-height: 1.2; }
+.wall-news b { color: var(--accent); font-size: 1.2em; } .wall-news h2 { margin: .2em 0 .6em; font-size: 2em; line-height: 1.2; overflow-wrap: anywhere; } .wall-news h2 a { color: inherit; text-decoration: none; }
+
+/* The same on the other pages: small, in a corner, and its links can be opened */
+#news { place-items: end; z-index: 12; padding: 18px; }
+#news .card { gap: 16px; box-sizing: border-box; max-width: min(400px, 100%); padding: 14px 20px; border-width: 1px; box-shadow: 0 8px 40px color-mix(in srgb, var(--accent) 25%, transparent); pointer-events: auto; }
+#news .wall-icon { font-size: 30px; } #news b { font-size: .9em; } #news h2 { display: -webkit-box; overflow: hidden; margin: 2px 0 6px; font-size: 1.05em; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } #news h2 a:hover { text-decoration: underline; }
 .wall-controls { position: fixed; z-index: 6; inset-block-end: 10px; inset-inline-start: var(--edge); display: flex; align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); transition: opacity .4s, transform .4s; }
 .idle .wall-controls { opacity: 0; transform: translateY(30px); pointer-events: none; }
 

@@ -6,16 +6,14 @@
 import { $, ago, baseName, esc } from '../core/format.js';
 import { later, t } from '../core/i18n.js';
 import { burst } from '../core/motion.js';
-import { nameOf, person } from '../core/ui.js';
-import { buddyEvents, buddyReads } from './buddies.js';
-import { eventLink, KINDS, peopleOf, textOf } from './event-view.js';
-import { discovered, discoverReads } from './extras/discover.js';
+import { nameOf } from '../core/ui.js';
+import { addNews, buddyEvents, buddyReads } from './buddies.js';
+import { eventLink, KINDS, newsOf, peopleOf, textOf } from './event-view.js';
 import { commitEvents, itemEvents, itemKey, mergeFeed, mergeOpen, nextReads, openItems, readGitHub, runState } from './github.js';
 import { everyMinute } from './loop.js';
+import { newsAmong } from './news.js';
 
 const MINUTE = 60000;
-/** Events of the buddies kept, before those of a same repository are put together. */
-const MAX_NEWS = 200;
 const CHECKS = { ok: later('Checks passed'), bad: later('Checks failed'), pending: later('Checks running') };
 
 /**
@@ -50,10 +48,7 @@ export function followGitHub(wall, { repos, facts, page, since, signal, onChange
     const ids = new Set(fresh.map((e) => e.id));
     $('.wall-feed ol', wall).innerHTML = feed.map((e) => eventRow(e, page, ids)).join('') || `<li class="muted">${esc(t('Nothing yet.'))}</li>`;
   };
-  const announce = (event) => {
-    const [icon, , symbols] = KINDS[event.kind];
-    tell({ icon, label: textOf(event), title: event.title, symbols, by: person(event.login, peopleOf(event, page)) });
-  };
+  const announce = (event) => tell(newsOf(event, page));
   const receive = (events) => {
     const merged = mergeFeed(feed, events.filter((e) => e.time), seen);
     feed = merged.feed;
@@ -66,7 +61,7 @@ export function followGitHub(wall, { repos, facts, page, since, signal, onChange
       onChange(['today', 'days']);
     }
     draw(merged.fresh.filter(isNew));
-    const news = merged.fresh.find((e) => isNew(e) && e.kind !== 'updated');
+    const news = newsAmong(merged.fresh, started);
     if (news) announce(news);
   };
   let asked = null; // reviews known from GitHub
@@ -85,9 +80,9 @@ export function followGitHub(wall, { repos, facts, page, since, signal, onChange
   };
   const met = new Set(); // news of the buddies
   const showBuddies = (kind) => ({ items }) => {
-    const { feed: news, fresh } = mergeFeed(facts.buddies.news, buddyEvents(kind, items, facts.buddies.logins), met, MAX_NEWS);
+    const { news, changed } = addNews(facts.buddies.news, buddyEvents(kind, items, facts.buddies), met);
     facts.buddies.news = news;
-    if (fresh.length) onChange(['buddies']);
+    if (changed) onChange(['buddies']);
   };
   const showChecks = (run) => {
     const link = $('.wall-ci', wall);
@@ -101,12 +96,11 @@ export function followGitHub(wall, { repos, facts, page, since, signal, onChange
     items: (data) => receive(itemEvents(data.items)), commits: (data) => receive(commitEvents(data.items)), runs: (data) => showChecks(runState(data)),
     reviews: (data) => showReviews(openItems(data.items)), issues: (data) => showIssues(openItems(data.items)),
     buddyItems: showBuddies('buddyItems'), buddyCommits: showBuddies('buddyCommits'),
-    discover: (data) => { facts.discovered = discovered(facts.discovered, data.items); },
   };
 
   draw();
   everyMinute(async (minute) => {
-    const reads = [...nextReads(minute, repos, since.slice(0, 10), facts.me?.login), ...buddyReads(minute, facts.buddies?.logins || []), ...discoverReads(minute, facts.language)];
+    const reads = [...nextReads(minute, repos, since.slice(0, 10), facts.me?.login), ...buddyReads(minute, facts.buddies)];
     for (const { kind, limit, path } of reads) {
       if (Date.now() < until[limit]) continue;
       const answer = await readGitHub(path);

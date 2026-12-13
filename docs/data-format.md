@@ -33,6 +33,7 @@ next to the site files; both pages read it.
     { "id": "screens", "key": "screens--owner--app", "title": "Screens · app", "repo": "owner/app", "data": { … } }
   ],
   "known": { "repo:owner/name": { … }, … },   // facts for the setup page, see below
+  "buddies": { "organizations": ["login"], "releases": [{ "repo", "tag", "title", "time" }] }, // only with settings.buddies (a person): which ones are organizations, recent releases of the repositories
   "channels": [{ "url", "id": "UC…" | null, "name", "videos": [{ "id", "title", "channel", "time" }] }] // only with settings.channels (a person)
 }
 ```

@@ -115,7 +115,7 @@ export default {
   'Challenges and assignments solved, in which language and at what pace.': 'Vyřešené úlohy a úkoly, v jakém jazyce a jakým tempem.',
   'Pictures, audio, scores, 3D models, fonts and data tables of the repository.': 'Obrázky, zvuk, partitury, 3D modely, písma a datové tabulky repozitáře.',
   'Buddies': 'Parťáci',
-  'Their new commits, pull requests and issues show up on your second screen. Paste the links of their GitHub profiles.': 'Jejich nové commity, pull requesty a issues se ukážou na tvé druhé obrazovce. Vlož odkazy na jejich GitHub profily.',
+  'Their new commits, pull requests and issues show up on your second screen. Paste links of people, organizations or repositories on GitHub.': 'Jejich nové commity, pull requesty a issues se ukážou na tvé druhé obrazovce. Vlož odkazy na lidi, organizace nebo repozitáře na GitHubu.',
   'Add a buddy': 'Přidat parťáka',
   'Add an account': 'Přidat účet',
   'Add a channel': 'Přidat kanál',

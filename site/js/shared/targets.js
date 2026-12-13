@@ -45,6 +45,7 @@ export function parseTarget(input) {
   text = text.replace(/^(?:https?:\/\/)?(?:www\.)?github\.com\/?/i, '');
   text = text.replace(/\.git$/i, '').replace(/[?#].*$/, '');
   const parts = text.split('/').filter(Boolean);
+  if (parts.length > 1 && parts[0].toLowerCase() === 'orgs') parts.splice(0, parts.length, parts[1]); // github.com/orgs/name/repositories
   if (parts.length === 0) return null;
   if (parts.length === 1) return LOGIN_RE.test(parts[0]) ? { kind: 'user', login: parts[0] } : null;
   const repo = `${parts[0]}/${parts[1]}`;

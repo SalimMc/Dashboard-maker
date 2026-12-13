@@ -242,8 +242,9 @@ changes the numbers (repositories, period, time zone, bots) stays in the config 
 ## 23. Open pages read GitHub for what is new, not for the sections
 
 **Decision**: the page `#live` asks the public API from the visitor's browser: the search of pull requests and issues, and
-that of commits, every minute; the checks every second minute. On the dashboard of a person, a third search reads in turn the reviews asked from them and their issues, and two more follow their buddies. It stops while the page is hidden or GitHub refuses.
-The other pages make the same two searches every two minutes, for the strip "Since this update".
+that of commits, every minute; the checks every second minute. On the dashboard of a person, a third search reads in turn the reviews asked from them and their issues, and up to four more follow their buddies: two for people, two for one repository or organization at a time. It stops while the page is hidden or GitHub refuses.
+The other pages make the same two searches every minute, for the strip "Since this update" and the announcements. Which buddies are organizations, and the last
+release of the repositories followed, are read by the build: one request each, which would count for the 60 requests per hour of the visitor.
 
 **Why**: `data.json` is up to two hours old, and a page left open next to the code has to say what is happening now. One search
 covers every repository and has its own limit (10 per minute), apart from the 60 requests per hour of a connection. GitHub takes
@@ -281,7 +282,7 @@ without a token); *keeping a repository that just left* (more than the number as
 ## 26. The second screen mixes what matters now with cards that change
 
 **Decision**: the usual scenes come back at each round, and a card from a deck comes after every two of them. The deck goes from one kind of card to
-another, and shows each card once before any comes back. Cards are made from `data.json`, except the new repositories of GitHub.
+another, and shows each card once before any comes back. Cards are made from `data.json` only.
 
 **Why**: what to do and what happens now has to come back often; the rest is only pleasant the first times. A deck never repeats itself too soon, which
 a random choice does.

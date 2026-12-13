@@ -19,7 +19,7 @@ export const CHOICES = Object.freeze({
 
 /**
  * Default settings. `account` is the login whose picture and name a group of picked repositories takes: the group
- * was picked from that profile. `buddies` (logins), `accounts` and `channels` (links)
+ * was picked from that profile. `buddies` (logins and "owner/name"), `accounts` and `channels` (links)
  * are what the second screen of a person follows (link-lists.js).
  */
 export const DEFAULT_SETTINGS = Object.freeze({

@@ -1,6 +1,6 @@
 /**
  * @file What the second screen shows of the person a dashboard is about: the reviews asked from them, their pull requests and
- * issues, the records they hold or could take, their next achievements and their year. Pure functions.
+ * issues, the records they hold or could take, their next achievements, their year and their buddies. Pure functions.
  */
 
 import { accountOf } from '../shared/targets.js';
@@ -21,6 +21,23 @@ export const dataOf = (data, id) => data.sections.find((s) => s.id === id && !s.
 export function ownerOf(data) {
   if (dataOf(data, 'profile')?.type === 'Organization' || data.target.org) return null;
   return accountOf(data.target, data.settings);
+}
+
+/**
+ * Buddies of the person, before anything is read live (buddies.js).
+ * @param {object} data - data.json content.
+ * @returns {{people: string[], places: string[], news: object[]} | null} Logins of people, then organizations and "owner/name", and the last
+ *   releases as events (github.js), newest first; null without buddies.
+ */
+export function buddyFacts({ settings, buddies: { organizations = [], releases = [] } = {} }) {
+  const names = settings?.buddies || [];
+  if (!names.length) return null;
+  const isPlace = (name) => name.includes('/') || organizations.includes(name);
+  return {
+    people: names.filter((name) => !isPlace(name)),
+    places: names.filter(isPlace),
+    news: releases.map((r) => ({ ...r, id: `${r.repo}@${r.tag}`, kind: 'release', place: r.repo })).sort((a, b) => b.time.localeCompare(a.time)),
+  };
 }
 
 /**

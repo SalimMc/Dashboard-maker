@@ -56,15 +56,15 @@ export function parseChannel(link) {
   return handle ? { id: null, handle, url: `https://www.youtube.com/@${handle}` } : null;
 }
 
-/** Login of a GitHub profile, or null. */
-const loginOf = (link) => {
+/** Login of a person or an organization of GitHub, "owner/name" of a repository, or null. */
+const buddyOf = (link) => {
   const target = parseTarget(link);
-  return target?.kind === 'user' ? target.login : null;
+  return target?.login ?? target?.repo ?? null;
 };
 
 /** Lists by settings key: most entries, and what is kept of a link (null when it is not one of the list). */
 export const LINK_LISTS = Object.freeze({
-  buddies: { max: 10, read: loginOf },
+  buddies: { max: 10, read: buddyOf },
   accounts: { max: 10, read: (link) => parseAccount(link)?.url ?? null },
   channels: { max: 10, read: (link) => parseChannel(link)?.url ?? null },
 });

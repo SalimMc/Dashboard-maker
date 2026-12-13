@@ -64,7 +64,7 @@ More examples: [`examples/`](../examples).
 | `settings.dateFormat` | no | `day-month` | `day-month` (7 Dec), `month-day` (Dec 7), `numeric` (07/12) or `week-number` (W50 on the charts per week, 7 Dec elsewhere). |
 | `settings.clock` | no | `24h` | `24h` (14:30) or `12h` (2:30 PM). |
 | `settings.account` | no | none | Login whose name and picture the dashboard takes. The setup page writes it when the repositories were picked from a profile. |
-| `settings.buddies` | no | none | Dashboard of a person only: up to 10 GitHub logins or profile links whose news the [second screen](sections.md#second-screen) shows. The list is public, like the whole file. |
+| `settings.buddies` | no | none | Dashboard of a person only: up to 10 people, organizations or repositories of GitHub (login, `owner/name` or link) whose news the [second screen](sections.md#second-screen) shows. The list is public, like the whole file. |
 | `settings.accounts` | no | none | Dashboard of a person only: up to 10 links to their accounts on other sites, for the second screen: `chess.com/member/…`, `lichess.org/@/…`, `github.com/…`, `gitlab.com/…`, `stackoverflow.com/users/…` and `discord.gg/…` (the invitation of a server; pick one that never expires). Public too. |
 | `settings.channels` | no | none | Dashboard of a person only: up to 10 YouTube channels whose new videos the second screen shows: `youtube.com/@…` or `youtube.com/channel/UC…`. Public too. |
 | `limits.commits` | no | `20000` | Most recent commits analyzed. Older commits are ignored. |

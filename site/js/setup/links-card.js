@@ -15,8 +15,8 @@ const WAIT_MS = 600;
 /** Per list: title, explanation, text of the button, examples, link written in the field and mark of a link that was understood. */
 const CARDS = {
   buddies: {
-    title: later('Buddies'), note: later('Their new commits, pull requests and issues show up on your second screen. Paste the links of their GitHub profiles.'), add: later('Add a buddy'),
-    examples: ['https://github.com/…'], linkOf: (login) => `https://github.com/${login}`, mark: (login) => ({ picture: pictureOf({ kind: 'user', login }) }),
+    title: later('Buddies'), note: later('Their new commits, pull requests and issues show up on your second screen. Paste links of people, organizations or repositories on GitHub.'), add: later('Add a buddy'),
+    examples: ['https://github.com/…', 'https://github.com/…/…'], linkOf: (name) => `https://github.com/${name}`, mark: (name) => ({ picture: pictureOf({ kind: 'user', login: name.split('/')[0] }) }),
   },
   accounts: {
     title: later('My accounts'), add: later('Add an account'),

@@ -14,8 +14,8 @@ import { READERS } from '../site/js/wall/accounts/index.js';
 const target = { kind: 'user', login: 'ann' };
 const CHANNEL = 'https://www.youtube.com/channel/UCsBjURrPoezykLs9EqgamOA';
 
-test('buddies are links or logins, each one once', () => {
-  assert.deepEqual(readLinks('buddies', ['https://github.com/Bob', '@cat', 'bob', 'o/a', '?']), { values: ['Bob', 'cat'], wrong: ['o/a', '?'] });
+test('buddies are people, organizations or repositories, each one once', () => {
+  assert.deepEqual(readLinks('buddies', ['https://github.com/Bob', '@cat', 'bob', 'https://github.com/O/a/pulls', 'o/A', 'github.com/orgs/Org/repositories', 'a/b c', '?']), { values: ['Bob', 'cat', 'O/a', 'Org'], wrong: ['a/b c', '?'] });
 });
 
 test('the site of an account is recognized from its link', () => {
@@ -54,10 +54,12 @@ test('the config keeps the lists, and refuses what does not belong to them', () 
 });
 
 test('the cards list the links, escaped, and say what is wrong', () => {
-  const html = linkCards({ buddies: ['bob', 'cat'], accounts: ['https://lichess.org/@/ann'], channels: ['https://www.youtube.com/@Fireship'] });
+  const html = linkCards({ buddies: ['o/a', 'cat'], accounts: ['https://lichess.org/@/ann'], channels: ['https://www.youtube.com/@Fireship'] });
   assert.equal(html.match(/name="link"/g).length, 4, 'one field per link');
   assert.match(html, /value="https:\/\/github\.com\/cat"/);
+  assert.match(html, /value="https:\/\/github\.com\/o\/a"/);
   assert.match(html, /cat\.png/);
+  assert.match(html, /\/o\.png/, 'a repository has the picture of its owner');
   assert.match(html, /pill">Lichess</);
   assert.match(html, /pill">YouTube</);
   const empty = linkCards({ buddies: [], accounts: [], channels: [] });

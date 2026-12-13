@@ -5,7 +5,7 @@
  */
 
 import { parseAccount } from '../shared/link-lists.js';
-import { dataOf, ownerFacts, ownerOf } from './owner-facts.js';
+import { buddyFacts, dataOf, ownerFacts, ownerOf } from './owner-facts.js';
 import { shownVideos } from './videos/list.js';
 
 /** Days the usual day is computed on. */
@@ -154,10 +154,8 @@ export function wallFacts(data, today) {
   const ofMine = (h) => !me || h.owners?.some((o) => o.login === me.login && o.share >= MY_SHARE);
   return {
     data, // for the extra scenes (extras/)
-    discovered: [], // read live (extras/discover.js), some of them in the main language
-    language: languagesOf(data)?.[0]?.language,
     me,
-    buddies: me && data.settings?.buddies?.length ? { logins: data.settings.buddies, news: [] } : null, // read live (buddies.js)
+    buddies: me && buddyFacts(data), // then live (buddies.js)
     accounts: me && { list: (data.settings?.accounts || []).map(parseAccount).filter(Boolean), state: {}, missing: new Set() }, // read live (accounts/)
     videos: me && { channels: data.channels || [], list: shownVideos(data.channels || [], {}) }, // then live (videos/)
     today: dayFacts(data, today),

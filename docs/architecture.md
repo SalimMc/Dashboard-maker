@@ -66,7 +66,7 @@ The site is static HTML, CSS and native ES modules, plus Chart.js from a CDN. It
   the tabs: one per group-wide section, then "By repository", which gathers the sections carrying a `repo`. Above 900 px
   the top bar keeps to one line: the tabs get closer when they do not fit, then scroll. `#settings`
   (`settings.js`) links to the setup page and holds the display choices of the visitor. `#live` (`js/wall/`) is the second screen:
-  `facts.js` takes what it shows from `data.json` (`owner-facts.js` for what belongs to the person of a profile), `scenes.js` and `scenes-owner.js` draw it, and `feed.js` reads GitHub every minute. Above the sections, `since.js` says what happened on GitHub since the build. An open page looks for new data every hour at five past and when the visitor comes back to it (`live.js`) and redraws itself in
+  `facts.js` takes what it shows from `data.json` (`owner-facts.js` for what belongs to the person of a profile), `scenes.js` and `scenes-owner.js` draw it, and `feed.js` reads GitHub every minute. Above the sections, `since.js` says what happened on GitHub since the build, and announces what happens. An open page looks for new data every hour at five past and when the visitor comes back to it (`live.js`) and redraws itself in
   place; it reloads when the engine version changed too.
 - `setup.html` + `js/setup/main.js`: the setup, in two pages of one document: the links, then `#config`. It reads
   the target with the public GitHub API from the visitor's browser, runs the **same** detection code as the build, and
@@ -125,7 +125,7 @@ the build always detect the same type.
 │       │                    (activity-period, activity-markdown, pull-board, code-hotspots, trends-daily, profile-figures, awards-catalog, awards-live, ranking, data-diagram, project-report,
 │       │                    screen-card, screen-status, screen-timeline)
 │       ├── dashboard/       dashboard page entry, tabs, settings page, themes (gallery), live (new data in an open page), since (what happened after the build)
-│       ├── wall/            second screen: entry, facts and owner-facts, scene (frame), scenes and scenes-owner, feed, event-view and github (what happens now), buddies (news of other people), accounts/ (the person on other sites, one module per site), videos/ (YouTube channels), extras/ (cards between the scenes: one file per kind, deck picks the next one), news (announcements), loop and memory (reading every minute, last answers), clock, focus (timer)
+│       ├── wall/            second screen: entry, facts and owner-facts, scene (frame), scenes and scenes-owner, feed, event-view and github (what happens now), buddies (news of the people, organizations and repositories followed), accounts/ (the person on other sites, one module per site), videos/ (YouTube channels), extras/ (cards between the scenes: one file per kind, deck picks the next one), news (announcements, also on the other pages), loop and memory (reading every minute, last answers), clock, focus (timer)
 │       └── setup/           setup: entry, state and read-target (choices), probe (GitHub reads), memory (what was
 │                            already read), ranking
 │                            (picking repositories), current (reconfiguring), link-rows (one field per link), links-page and config-page

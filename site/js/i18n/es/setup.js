@@ -115,7 +115,7 @@ export default {
   'Challenges and assignments solved, in which language and at what pace.': 'Retos y tareas resueltos, en qué lenguaje y a qué ritmo.',
   'Pictures, audio, scores, 3D models, fonts and data tables of the repository.': 'Imágenes, audio, partituras, modelos 3D, fuentes y tablas de datos del repositorio.',
   'Buddies': 'Amigos',
-  'Their new commits, pull requests and issues show up on your second screen. Paste the links of their GitHub profiles.': 'Sus nuevos commits, pull requests e issues aparecen en tu segunda pantalla. Pega los enlaces de sus perfiles de GitHub.',
+  'Their new commits, pull requests and issues show up on your second screen. Paste links of people, organizations or repositories on GitHub.': 'Sus nuevos commits, pull requests e issues aparecen en tu segunda pantalla. Pega enlaces de personas, organizaciones o repositorios de GitHub.',
   'Add a buddy': 'Añadir un amigo',
   'Add an account': 'Añadir una cuenta',
   'Add a channel': 'Añadir un canal',
