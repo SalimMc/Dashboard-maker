@@ -7,7 +7,7 @@ import { $, $$ } from '../../core/format.js';
 import { t } from '../../core/i18n.js';
 import { focusHtml } from '../focus.js';
 import { iconButton, openPicker } from './picker.js';
-import { attach, play, playing, stop, toggle } from './player.js';
+import { attach, cover, play, playing, stop, toggle } from './player.js';
 
 /**
  * The corner.
@@ -49,6 +49,7 @@ export function wireLofi(wall, signal) {
       playing: playing()?.live.id, signal, onPick: (live) => live.id !== playing()?.live.id && play(live),
       onClose: () => {
         close = null;
+        cover();
         deck.scrollIntoView({ block: 'nearest' }); // on a phone, the page is longer than the screen
         $$('[data-lofi=list]', deck).find((b) => b.offsetParent)?.focus({ preventScroll: true });
       },

@@ -5,7 +5,7 @@
 
 import { HOST, loadApi } from '../videos/youtube.js';
 
-/** How often the start of a live is checked (ms). */
+/** How often the start of a live and the place of the player are checked (ms). */
 const CHECK_MS = 500;
 
 let current = null; // { live, state, box, player }
@@ -18,8 +18,8 @@ let tell = () => {};
  */
 export const playing = () => current;
 
-/** Puts the player over its place. */
-function cover() {
+/** Puts the player over its place, to be called when the page around it has changed. */
+export function cover() {
   if (!current || !place) return;
   const { left, top, width, height } = place.getBoundingClientRect();
   Object.assign(current.box.style, { left: `${left + scrollX}px`, top: `${top + scrollY}px`, width: `${width}px`, height: `${height}px` });
@@ -64,7 +64,10 @@ export async function play(live) {
   document.body.append(box);
   const mine = { live, state: 'starting', box, player: null };
   current = mine;
-  mine.timer = setInterval(watchStart, CHECK_MS);
+  mine.timer = setInterval(() => {
+    watchStart();
+    cover(); // nothing tells that the place moved without changing size
+  }, CHECK_MS);
   tell();
   cover();
   const only = (act) => (event) => current === mine && act(event); // events of a player that was replaced
