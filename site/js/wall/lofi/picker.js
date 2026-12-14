@@ -6,7 +6,7 @@ import { $, $$, esc } from '../../core/format.js';
 import { t } from '../../core/i18n.js';
 import { readMemory, saveMemory } from '../memory.js';
 import { thumbnail } from '../videos/list.js';
-import { readLives } from './lives.js';
+import { readLives, withKnown } from './lives.js';
 
 const KEY = 'dashboard-lofi';
 
@@ -74,7 +74,7 @@ export function openPicker(side, { playing, signal, onPick, onClose }) {
   const known = readMemory(KEY).lives || [];
   say(t('Asking YouTube what is on air…'));
   draw(known);
-  readLives({ signal: end.signal, onFound: (found) => known.length || draw(found) }).catch(() => []).then((found) => {
+  readLives({ signal: end.signal, onFound: (found) => draw(withKnown(found, known)) }).catch(() => []).then((found) => {
     if (end.signal.aborted) return;
     draw(found);
     say(found.length ? '' : t('YouTube does not answer. Try again in a moment.'));

@@ -16,6 +16,7 @@ export default {
   'Asking YouTube what is on air…': 'YouTube cherche les lives en cours…',
   'YouTube does not answer. Try again in a moment.': 'YouTube ne répond pas. Réessaie dans un instant.',
   'Starting, maybe after an ad…': 'Ça démarre, peut-être après une pub…',
+  'This live is over: pick another one.': 'Ce live est terminé : choisis-en un autre.',
   'This live cannot be played: pick another one.': 'Ce live ne peut pas être lu : choisis-en un autre.',
   'Full screen': 'Plein écran',
   'Live on GitHub': 'En direct de GitHub',

@@ -14,7 +14,7 @@ let tell = () => {};
 
 /**
  * What is played.
- * @returns {{live: {id: string, title: string}, state: 'starting'|'playing'|'paused'|'error'} | null} Nothing when no live was picked.
+ * @returns {{live: {id: string, title: string}, state: 'starting'|'playing'|'paused'|'ended'|'error'} | null} Nothing when no live was picked.
  */
 export const playing = () => current;
 
@@ -76,7 +76,7 @@ export async function play(live) {
       events: {
         onStateChange: only(({ data }) => {
           if (data === YT.PlayerState.PAUSED) become('paused');
-          else if (data === YT.PlayerState.ENDED) become('error');
+          else if (data === YT.PlayerState.ENDED) become('ended');
           else if (data === YT.PlayerState.PLAYING && mine.state !== 'playing') become('starting');
         }),
         onAutoplayBlocked: only(() => become('paused')),
@@ -105,7 +105,7 @@ export function toggle() {
 export function attach(el, onChange, signal) {
   [place, tell] = [el, onChange];
   const sizes = new ResizeObserver(cover);
-  for (const watched of [el, document.body]) sizes.observe(watched);
+  for (const watched of [el, el.parentElement, document.body]) sizes.observe(watched);
   window.addEventListener('resize', cover, { signal });
   signal.addEventListener('abort', () => {
     sizes.disconnect();

@@ -35,10 +35,10 @@ export function wireLofi(wall, signal) {
     deck.dataset.state = state;
     $('strong', $('.lofi-now', deck)).textContent = live.title;
     $('[role=status]', deck).textContent = {
-      starting: t('Starting, maybe after an ad…'), playing: t('Live now'), paused: t('Paused'), error: t('This live cannot be played: pick another one.'),
+      starting: t('Starting, maybe after an ad…'), playing: t('Live now'), paused: t('Paused'), ended: t('This live is over: pick another one.'), error: t('This live cannot be played: pick another one.'),
     }[state];
     const text = state === 'paused' ? t('Play') : t('Pause');
-    Object.assign($('[data-lofi=toggle]', deck), { textContent: state === 'paused' ? '▶' : '❚❚', title: text, ariaLabel: text, disabled: state === 'error' });
+    Object.assign($('[data-lofi=toggle]', deck), { textContent: state === 'paused' ? '▶' : '❚❚', title: text, ariaLabel: text, disabled: ['ended', 'error'].includes(state) });
   };
   const list = () => {
     if (close) {

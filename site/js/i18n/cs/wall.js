@@ -16,6 +16,7 @@ export default {
   'Asking YouTube what is on air…': 'Zjišťuji na YouTube, co právě běží…',
   'YouTube does not answer. Try again in a moment.': 'YouTube neodpovídá. Zkus to za chvíli znovu.',
   'Starting, maybe after an ad…': 'Spouští se, možná po reklamě…',
+  'This live is over: pick another one.': 'Toto vysílání skončilo: vyber jiné.',
   'This live cannot be played: pick another one.': 'Toto vysílání nejde přehrát: vyber jiné.',
   'Full screen': 'Celá obrazovka',
   'Live on GitHub': 'Živě z GitHubu',

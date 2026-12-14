@@ -1,24 +1,26 @@
 /**
- * @file The lives of Lofi Girl that are on air now, read by the browser when the list opens. The official player gives the playlist of
- * the lives of the channel, then is asked about each one, without playing it: a live on air has no length, unlike one that ended.
+ * @file The lives of Lofi Girl that are on air now, read by the browser when the list opens. The official player gives the playlists
+ * of the channel, then is asked about each video, without playing it: a live on air has no length, unlike one that ended.
  */
 
 import { HOST, loadApi, readerBox } from '../videos/youtube.js';
 
-/** Playlist of the lives of a channel: "UULV", then the identifier of the channel without "UC" (not documented by YouTube). */
-const LIST = 'UULVSJ4gkVC6NrvII8umztf0Ow';
-const MAX_LIVES = 60;
+/** Identifier of the channel without "UC". After "UULV" it names the playlist of its lives, after "UULF" the one of its videos (not documented by YouTube). */
+const CHANNEL = 'SJ4gkVC6NrvII8umztf0Ow';
+/** Where the lives are. A premiere, a video shown live when it comes out, is among the last videos. */
+const SOURCES = [{ list: `UULF${CHANNEL}`, max: 5 }, { list: `UULV${CHANNEL}`, max: 60 }];
 /** Longest wait for the playlist, then for each live (ms). */
 const [LIST_MS, ONE_MS] = [12000, 4000];
 /** Tries of the playlist, which sometimes comes back empty. */
 const TRIES = 3;
 
 /**
- * Opens a player on the playlist.
+ * Opens a player on a playlist.
+ * @param {string} list - Playlist.
  * @returns {Promise<{ids: string[], check: (id: string) => Promise<{title: string, length: number} | null>, close: () => void}>} Videos of the
  *   playlist, newest first; `check` gives what the player knows of one, null when YouTube only plays it on its own site.
  */
-async function openReader() {
+async function openReader(list) {
   const YT = await loadApi();
   const box = readerBox();
   let player;
@@ -34,7 +36,7 @@ async function openReader() {
   let asked = null;
   const ids = await wait(LIST_MS, () => {
     player = new YT.Player(box.firstChild, {
-      host: HOST, width: 200, height: 200, playerVars: { listType: 'playlist', list: LIST, autoplay: 0 },
+      host: HOST, width: 200, height: 200, playerVars: { listType: 'playlist', list, autoplay: 0 },
       events: {
         onReady: () => answer(player.getPlaylist()),
         onError: () => answer(null),
@@ -46,7 +48,7 @@ async function openReader() {
     });
   });
   return {
-    ids: (ids || []).filter((id) => /^[\w-]{11}$/.test(id)).slice(0, MAX_LIVES),
+    ids: (ids || []).filter((id) => /^[\w-]{11}$/.test(id)),
     check: (id) => wait(ONE_MS, () => {
       asked = id;
       player.cueVideoById(id);
@@ -66,27 +68,54 @@ async function openReader() {
 export const oncePerTitle = (lives) => lives.filter((live, i) => !lives.slice(i + 1).some((other) => other.title === live.title));
 
 /**
- * Reads the lives on air.
- * @param {{onFound?: (lives: object[]) => void, signal?: AbortSignal, open?: typeof openReader}} [options] - Called with the lives found so
- *   far, what ends the reading, and how the player is opened (replaced in tests).
- * @returns {Promise<{id: string, title: string}[]>} Newest first; none when YouTube does not answer.
+ * List to show while the lives are read: those found, then the ones of last time that are still to be asked about.
+ * @param {{id: string, title: string}[]} found - Lives found so far.
+ * @param {{id: string, title: string}[]} known - Lives of last time.
+ * @returns {{id: string, title: string}[]} Lives.
  */
-export async function readLives({ onFound = () => {}, signal, open = openReader } = {}) {
+export const withKnown = (found, known) => oncePerTitle([...found, ...known.filter(({ id }) => !found.some((live) => live.id === id))]);
+
+/**
+ * Reads the lives of one playlist.
+ * @param {{list: string, max: number}} source - Playlist, and how many of its first videos to ask about.
+ * @param {{onFound: (lives: object[]) => void, signal?: AbortSignal, open: typeof openReader}} options - See readLives().
+ * @returns {Promise<{id: string, title: string}[]>} Newest first.
+ */
+async function readSource({ list, max }, { onFound, signal, open }) {
+  const lives = [];
   for (let i = 0; i < TRIES && !signal?.aborted; i++) {
-    const reader = await open();
-    const lives = [];
+    const reader = await open(list);
     try {
-      for (const id of reader.ids) {
+      for (const id of reader.ids.slice(0, max)) {
         const video = await reader.check(id);
         if (signal?.aborted) return [];
         if (!video || video.length || !video.title) continue;
         lives.push({ id, title: video.title });
-        onFound(oncePerTitle(lives));
+        onFound(lives);
       }
     } finally {
       reader.close();
     }
-    if (lives.length) return oncePerTitle(lives);
+    if (reader.ids.length) break;
   }
-  return [];
+  return lives;
+}
+
+/**
+ * Reads the lives on air.
+ * @param {{onFound?: (lives: object[]) => void, signal?: AbortSignal, open?: typeof openReader}} [options] - Called with the lives found so
+ *   far, what ends the reading, and how the player is opened (replaced in tests).
+ * @returns {Promise<{id: string, title: string}[]>} The premieres, then the lives, newest first; none when YouTube does not answer.
+ */
+export async function readLives({ onFound = () => {}, signal, open = openReader } = {}) {
+  const found = SOURCES.map(() => []);
+  const all = () => oncePerTitle(found.flat());
+  await Promise.all(SOURCES.map((source, i) => readSource(source, {
+    signal, open,
+    onFound: (lives) => {
+      found[i] = lives;
+      onFound(all());
+    },
+  })));
+  return signal?.aborted ? [] : all();
 }

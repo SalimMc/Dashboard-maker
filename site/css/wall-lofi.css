@@ -20,7 +20,7 @@
 .lofi-video { position: absolute; z-index: 3; } .lofi-video iframe { display: block; width: 100%; height: 100%; border: 0; }
 
 /* The lives: in place of the feed, or enlarged over the screen */
-.picking .wall-feed { display: none; }
+.picking .wall-feed { display: none; } .picking:has(.wide) .wall-feed { display: flex; visibility: hidden; } /* keeps the corner where it is */
 .lofi-list { display: flex; flex: 1; flex-direction: column; gap: 10px; min-height: 0; padding: 14px 16px; }
 .lofi-list header { display: flex; align-items: center; gap: 8px; } .lofi-list h2 { flex: 1; margin: 0; font-size: 1.1em; }
 .lofi-list p { margin: 0; }
@@ -31,7 +31,7 @@
 .lofi-list strong { display: -webkit-box; overflow: hidden; line-height: 1.3; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .lofi-list.wide { position: fixed; z-index: 8; inset: 8vh 7vw; padding: clamp(16px, 2vw, 34px); background-color: var(--surface); box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--bg) 78%, transparent); }
 .wide h2 { font-size: 1.5em; } .wide ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(13em, 44%), 1fr)); align-content: start; gap: 14px; }
-.wide li button { display: block; height: 100%; } .wide li img { display: block; width: 100%; margin-bottom: .6em; }
+.wide li button { flex-direction: column; align-items: stretch; gap: 0; height: 100%; } .wide li img { display: block; width: 100%; margin-bottom: .6em; }
 
 /* On a phone the corner is the end of the page: room is left below it for the controls. */
 @media (max-width: 620px) { .wall { padding-bottom: 76px; } .deck { scroll-margin-bottom: 76px; } .lofi-list:not(.wide) ul { max-height: 420px; } .lofi-list.wide { inset: 12px; } }
