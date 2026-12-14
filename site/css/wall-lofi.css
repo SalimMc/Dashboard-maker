@@ -17,7 +17,7 @@
 .on-air::before, .deck[data-state=playing] .lofi-now span::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--bad); }
 .deck[data-state=starting] .lofi-now span::before { content: ""; flex: none; width: 11px; height: 11px; border: 2px solid var(--surface2); border-top-color: var(--accent); border-radius: 50%; animation: turn .8s linear infinite; }
 /* In <body>, over .deck-screen (player.js): below the edge, the announcements and the enlarged list */
-.lofi-video { position: absolute; z-index: 3; } .lofi-video iframe { display: block; width: 100%; height: 100%; border: 0; }
+.lofi-video { position: absolute; z-index: 3; } body:has(.lofi-list.wide) .lofi-video { pointer-events: none; } .lofi-video iframe { display: block; width: 100%; height: 100%; border: 0; }
 
 /* The lives: in place of the feed, or enlarged over the screen */
 .picking .wall-feed { display: none; } .picking:has(.wide) .wall-feed { display: flex; visibility: hidden; } /* keeps the corner where it is */
@@ -33,5 +33,7 @@
 .wide h2 { font-size: 1.5em; } .wide ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(13em, 44%), 1fr)); align-content: start; gap: 14px; }
 .wide li button { flex-direction: column; align-items: stretch; gap: 0; height: 100%; } .wide li img { display: block; width: 100%; margin-bottom: .6em; }
 
+/* On an upright screen there is no height to spare: the video goes beside its bar. */
+@media (min-width: 621px) and (max-width: 900px), (min-width: 621px) and (orientation: portrait) { .deck { flex: none; } .deck.playing { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); align-items: center; } }
 /* On a phone the corner is the end of the page: room is left below it for the controls. */
 @media (max-width: 620px) { .wall { padding-bottom: 76px; } .deck { scroll-margin-bottom: 76px; } .lofi-list:not(.wide) ul { max-height: 420px; } .lofi-list.wide { inset: 12px; } }

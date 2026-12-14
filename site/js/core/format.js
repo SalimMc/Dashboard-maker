@@ -3,7 +3,7 @@
  * Nothing here knows about the dashboard data. Numbers and times follow the language (i18n.js).
  */
 
-import { language, later, t } from './i18n.js';
+import { intl, later, t } from './i18n.js';
 
 /**
  * First element matching a CSS selector.
@@ -33,7 +33,7 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
  * @param {number | null | undefined} n - Number.
  * @returns {string} Formatted number.
  */
-export const fmtNum = (n) => (n == null ? '—' : Number(n).toLocaleString(language().locale));
+export const fmtNum = (n) => (n == null ? '—' : intl('NumberFormat').format(n));
 
 /**
  * Relative time ("3 days ago"); accepts unix seconds or an ISO string.
@@ -47,7 +47,7 @@ export function ago(time, now = Date.now()) {
   const s = Math.max(0, (now - ms) / 1000);
   const units = [[31536000, 'year'], [2592000, 'month'], [604800, 'week'], [86400, 'day'], [3600, 'hour'], [60, 'minute']];
   const unit = units.find(([size]) => s >= size);
-  return unit ? new Intl.RelativeTimeFormat(language().locale).format(-Math.floor(s / unit[0]), unit[1]) : t('just now');
+  return unit ? intl('RelativeTimeFormat').format(-Math.floor(s / unit[0]), unit[1]) : t('just now');
 }
 
 /**
@@ -78,7 +78,7 @@ export function fmtBytes(bytes) {
     i++;
   }
   const digits = v >= 10 || i === 0 ? 0 : 1;
-  return `${v.toLocaleString(language().locale, { minimumFractionDigits: digits, maximumFractionDigits: digits })} ${t(units[i])}`;
+  return `${intl('NumberFormat', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v)} ${t(units[i])}`;
 }
 
 /**

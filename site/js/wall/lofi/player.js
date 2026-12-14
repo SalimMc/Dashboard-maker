@@ -3,7 +3,7 @@
  * arrives or the theme changes, and a player that is moved or drawn again would start over. It ends with the second screen.
  */
 
-import { HOST, loadApi } from '../videos/youtube.js';
+import { ENDED, HOST, loadApi, PAUSED, PLAYING } from '../videos/youtube.js';
 
 /** How often the start of a live and the place of the player are checked (ms). */
 const CHECK_MS = 500;
@@ -46,10 +46,18 @@ export function stop() {
   tell();
 }
 
-/** Says when the live itself plays: until then YouTube loads it or shows an advertisement, and its time does not move. */
-function watchStart() {
-  const { player } = current;
-  if (current.state === 'starting' && player?.getPlayerState?.() === 1 && player.getCurrentTime() > 0) become('playing');
+/**
+ * State of a live after an event of its player. It plays when its time moves: until then YouTube loads it or shows an advertisement.
+ * @param {string} state - State before.
+ * @param {number} code - State of the player, as YouTube gives it.
+ * @param {number} time - Time of the video (s).
+ * @returns {string} State now.
+ */
+export function nextState(state, code, time) {
+  if (code === PAUSED) return 'paused';
+  if (code === ENDED) return 'ended';
+  if (code === PLAYING) return time > 0 ? 'playing' : 'starting';
+  return state;
 }
 
 /**
@@ -65,7 +73,7 @@ export async function play(live) {
   const mine = { live, state: 'starting', box, player: null };
   current = mine;
   mine.timer = setInterval(() => {
-    watchStart();
+    if (mine.state === 'starting' && mine.player?.getCurrentTime) become(nextState('starting', mine.player.getPlayerState(), mine.player.getCurrentTime()));
     cover(); // nothing tells that the place moved without changing size
   }, CHECK_MS);
   tell();
@@ -75,13 +83,10 @@ export async function play(live) {
     const YT = await loadApi();
     if (current !== mine) return;
     mine.player = new YT.Player(box.firstChild, {
-      host: HOST, width: '100%', height: '100%', videoId: live.id, playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
+      host: HOST, width: '100%', height: '100%', videoId: live.id, playerVars: { autoplay: mine.state === 'paused' ? 0 : 1, playsinline: 1, rel: 0 },
       events: {
-        onStateChange: only(({ data }) => {
-          if (data === YT.PlayerState.PAUSED) become('paused');
-          else if (data === YT.PlayerState.ENDED) become('ended');
-          else if (data === YT.PlayerState.PLAYING && mine.state !== 'playing') become('starting');
-        }),
+        onReady: only(({ target }) => (mine.state === 'paused' ? target.pauseVideo() : target.playVideo())), // it may have been paused in the meantime
+        onStateChange: only(({ data, target }) => become(nextState(mine.state, data, target.getCurrentTime()))),
         onAutoplayBlocked: only(() => become('paused')),
         onError: only(() => become('error')),
       },
@@ -93,8 +98,10 @@ export async function play(live) {
 
 /** Pauses the live, or goes on. */
 export function toggle() {
-  if (!current?.player?.playVideo) return;
-  if (current.state === 'paused') current.player.playVideo();
+  if (!current) return;
+  const paused = current.state === 'paused';
+  if (!current.player?.playVideo) become(paused ? 'starting' : 'paused'); // not ready yet: onReady follows this choice
+  else if (paused) current.player.playVideo();
   else current.player.pauseVideo();
 }
 

@@ -25,7 +25,9 @@ import { initTheme } from '../core/theme.js';
 import { errorCard } from '../core/ui.js';
 import { targetUrl } from '../shared/targets.js';
 import { openWall, WALL } from '../wall/index.js';
+import { playing } from '../wall/lofi/player.js';
 import { ownerOf } from '../wall/owner-facts.js';
+import { firstData, readData } from './data.js';
 import { updateFor, watchData } from './live.js';
 import { renderSettings, SETTINGS } from './settings.js';
 import { watchSince } from './since.js';
@@ -131,12 +133,6 @@ function showAge(data) {
 }
 
 /**
- * Reads data.json.
- * @returns {Promise<object>} Its content.
- */
-const readData = () => fetch('data.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`data.json: HTTP ${r.status}`))));
-
-/**
  * Draws the whole page in the current language, theme and preferences.
  * @param {object} data - data.json content.
  * @param {boolean} [opening=false] - See show().
@@ -180,8 +176,9 @@ function build(first) {
   });
   watchData(readData, (found) => {
     const update = updateFor(data, found);
-    if (update === 'reload') location.reload();
-    else if (update === 'keep') showAge(data);
+    if (update === 'reload') {
+      if (!playing()) location.reload(); // it would stop the music; a later check does it
+    } else if (update === 'keep') showAge(data);
     else {
       const y = scrollY;
       data = found;
@@ -193,7 +190,7 @@ function build(first) {
 }
 
 loadLanguage(TEXTS)
-  .then(readData)
+  .then(() => firstData)
   .then((data) => (data.configured ? build(data) : location.replace('setup.html')))
   .catch((err) => {
     $('#main').innerHTML = errorCard(t('Could not load the dashboard'), err.message);

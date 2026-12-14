@@ -23,6 +23,20 @@ let texts = {};
  */
 export const language = () => current;
 
+const formatters = new Map();
+
+/**
+ * Formatter of the language in use. Each one is kept: making one takes far longer than using it, and a page writes hundreds of dates.
+ * @param {'DateTimeFormat'|'NumberFormat'|'PluralRules'|'RelativeTimeFormat'} kind - Class of Intl.
+ * @param {object} [options] - Its options.
+ * @returns {object} Formatter.
+ */
+export function intl(kind, options = {}) {
+  const key = `${kind} ${current.locale} ${JSON.stringify(options)}`;
+  if (!formatters.has(key)) formatters.set(key, new Intl[kind](current.locale, options));
+  return formatters.get(key);
+}
+
 /**
  * Whether the page is read from right to left.
  * @returns {boolean} True in Arabic.
@@ -74,10 +88,10 @@ export const later = (key) => key;
  * @returns {string} Plain text.
  */
 export function count(n, word, many = `${word}s`) {
-  const number = Number(n).toLocaleString(current.locale);
+  const number = intl('NumberFormat').format(n);
   const forms = texts[`# ${word}`];
   if (!forms) return `${number} ${n === 1 ? word : many}`;
-  return (forms[new Intl.PluralRules(current.locale).select(n)] || forms.other).replace('#', number);
+  return (forms[intl('PluralRules').select(n)] || forms.other).replace('#', number);
 }
 
 /**

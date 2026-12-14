@@ -4,9 +4,8 @@
  * playlist of its videos.
  */
 
-import { HOST, loadApi, readerBox } from './youtube.js';
+import { openPlaylist } from './youtube.js';
 
-const TIMEOUT_MS = 12000;
 const MAX_IDS = 15;
 /** Beginnings of the playlists of a channel: its videos without the Shorts (not documented by YouTube), and all of them. */
 export const LISTS = ['UULF', 'UU'];
@@ -14,30 +13,14 @@ export const LISTS = ['UULF', 'UU'];
 const TRIES = 3;
 
 /**
- * Reads a playlist with a new player: one that is used again answers with the previous playlist.
+ * Reads a playlist.
  * @param {string} list - Playlist.
- * @returns {Promise<{ids: string[], refused: boolean}>} Videos, newest first; none when YouTube does not answer, `refused` when it
- *   says that there is no such playlist.
+ * @returns {Promise<{ids: string[], refused: boolean}>} See openPlaylist().
  */
 async function readList(list) {
-  const YT = await loadApi();
-  const box = readerBox();
-  let player;
-  let timer;
-  try {
-    return await new Promise((resolve) => {
-      const end = (ids, refused = false) => resolve({ ids: (ids || []).filter((id) => /^[\w-]{11}$/.test(id)).slice(0, MAX_IDS), refused });
-      timer = setTimeout(end, TIMEOUT_MS);
-      player = new YT.Player(box.firstChild, {
-        host: HOST, width: 200, height: 200, playerVars: { listType: 'playlist', list, autoplay: 0 },
-        events: { onReady: ({ target }) => end(target.getPlaylist()), onError: () => end([], true) },
-      });
-    });
-  } finally {
-    clearTimeout(timer);
-    player?.destroy?.();
-    box.remove();
-  }
+  const { ids, refused, close } = await openPlaylist(list);
+  close();
+  return { ids: ids.slice(0, MAX_IDS), refused };
 }
 
 /**

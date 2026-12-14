@@ -294,10 +294,25 @@ a random choice does.
 **Decision**: the lives on air are read when the visitor opens the list, not during the build. The player lists the playlist of the lives of the channel
 (`UULV…`) and its last videos (`UULF…`, where YouTube puts a premiere, a video shown live when it comes out), then is asked about each one without playing it: a live on air has a length of 0, one that ended has a very large one, and those YouTube only
 plays on its own site give an error. The player stays in `<body>`, over its place, so that the screen can be drawn again without stopping the music.
-The corner says that the live is starting until the time of the video moves.
+The corner says that the live is starting until the time of the video moves. A new version of the engine, which reloads an open page, waits for the end of the
+music. The lives read less than five minutes ago are not asked about again.
 
 **Why**: a live can end at any time, so a list made by the build would be wrong. One player per playlist is enough, in about four seconds, and the lives
 found last time show at once.
 
 **Rejected**: *hiding, muting or skipping the advertisements, or playing the sound only* (the terms of YouTube forbid it, and the player says nothing about
 advertisements); *starting the music by itself* (browsers refuse sound before a click); *the pictures `…_live.jpg`* (they stay after the live ended).
+
+## 28. The build lists the modules of each page
+
+**Decision**: `copySite` adds to the published pages one `<link rel="modulepreload">` per module they import (`scripts/lib/preload.js`). The pages of
+`site/` stay as they are written. Chart.js is deferred, after the script of the theme. `data.json` is asked for at once by a module of its own
+(`js/dashboard/data.js`), while the others arrive, and only downloaded again when it has
+changed (`cache: 'no-cache'`).
+
+**Why**: without a bundler, the browser found the modules one level of imports after the other: on a first visit, six round trips before anything was
+drawn. With the list they all come in one. Measured with 200 ms per request, the first section shows after about 2.2 s instead of 3.6 s,
+and the second screen after 2.0 s instead of 3.3 s.
+
+**Rejected**: *a bundler* (decision 9); *a list kept by hand* (a module would be forgotten); *loading the stylesheet of the fonts without waiting for it*
+(no gain measured, and the page was laid out again when it arrived).

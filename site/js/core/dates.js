@@ -4,7 +4,7 @@
  * The page calls setDateStyle() once, then every renderer uses the same functions without passing settings around.
  */
 
-import { isRtl, language, t } from './i18n.js';
+import { intl, isRtl, language, t } from './i18n.js';
 import { DEFAULT_SETTINGS, WEEKDAYS } from '../shared/settings.js';
 
 const DAY_MS = 86400000;
@@ -38,7 +38,7 @@ function weekNumber(start) {
  * @param {Intl.DateTimeFormatOptions} fields - Fields wanted.
  * @returns {string} For example "Dec" or "Mon".
  */
-const inWords = (d, fields) => new Intl.DateTimeFormat(language().locale, { timeZone: 'UTC', ...fields }).format(d);
+const inWords = (d, fields) => intl('DateTimeFormat', { timeZone: 'UTC', ...fields }).format(d);
 
 /**
  * Writes a day of the calendar (UTC fields).

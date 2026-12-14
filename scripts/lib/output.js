@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CONFIG_DIR } from '../../site/js/shared/config.js';
+import { preloadModules } from './preload.js';
 
 /** Root folder of the engine (this repository), whatever the current directory is. */
 export const ENGINE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -57,13 +58,14 @@ export function readConfigFile(file) {
 }
 
 /**
- * Creates the output folder with a fresh copy of the site.
+ * Creates the output folder with a fresh copy of the site, whose pages list their modules (preload.js).
  * @param {string} out - Output folder (emptied first).
  * @returns {void}
  */
 export function copySite(out) {
   fs.rmSync(out, { recursive: true, force: true });
   fs.cpSync(path.join(ENGINE_ROOT, 'site'), out, { recursive: true });
+  preloadModules(out);
   fs.writeFileSync(path.join(out, '.nojekyll'), ''); // serve files as they are, no Jekyll processing
 }
 

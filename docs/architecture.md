@@ -33,7 +33,8 @@ site. The engine repository never runs anything for others. See [decisions.md](d
 
 `scripts/build.js` does, in order:
 
-1. **Copy `site/`** to the output folder (`public/` in Actions, `dist/` locally).
+1. **Copy `site/`** to the output folder (`public/` in Actions, `dist/` locally), and list in its pages the modules they load
+   (`scripts/lib/preload.js`, [decision 28](decisions.md)).
 2. **Read the config** (`scripts/lib/output.js` → `readConfigFile`). Missing → write
    `data.json = { configured: false }` and stop: the site shows the setup page.
 3. **Validate** with `normalizeConfig()` (`site/js/shared/config.js`). Errors → same as missing, with the
@@ -94,7 +95,7 @@ the build always detect the same type.
 │   ├── build.js             entry point
 │   ├── serve.js             local static server
 │   ├── lib/                 infrastructure: args, git, git log, GitHub client, identities, context,
-│   │   │                    file histories, time helpers, output, snapshots (history.json), known (facts
+│   │   │                    file histories, time helpers, output, preload (modules of the pages), snapshots (history.json), known (facts
 │   │   │                    for the setup page),
 │   │   │                    trends (series rebuilt from past events), repo-target (clone + detect
 │   │   │                    one repository), group, group-context, group-profile and top-repos
@@ -124,7 +125,7 @@ the build always detect the same type.
 │       ├── sections/        one renderer per section, registry in index.js; parts of the big ones next to them
 │       │                    (activity-period, activity-markdown, pull-board, code-hotspots, trends-daily, profile-figures, awards-catalog, awards-live, ranking, data-diagram, project-report,
 │       │                    screen-card, screen-status, screen-timeline)
-│       ├── dashboard/       dashboard page entry, tabs, settings page, themes (gallery), live (new data in an open page), since (what happened after the build)
+│       ├── dashboard/       dashboard page entry, tabs, settings page, themes (gallery), data (reads data.json), live (new data in an open page), since (what happened after the build)
 │       ├── wall/            second screen: entry, facts and owner-facts, scene (frame), scenes and scenes-owner, feed, event-view and github (what happens now), buddies (news of the people, organizations and repositories followed), accounts/ (the person on other sites, one module per site), videos/ (YouTube channels, and the player of YouTube), lofi/ (live radios: lives on air, picker, player, and deck with the timer), extras/ (cards between the scenes: one file per kind, deck picks the next one), news (announcements, also on the other pages), loop and memory (reading every minute, last answers), clock, focus (timer)
 │       └── setup/           setup: entry, state and read-target (choices), probe (GitHub reads), memory (what was
 │                            already read), ranking

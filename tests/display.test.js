@@ -6,7 +6,9 @@
 import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fmtDateTime, fmtHour, periodLabels, perPeriod, setDateStyle, weekdayOrder } from '../site/js/core/dates.js';
+import { fmtNum } from '../site/js/core/format.js';
 import { foldRest, LISTED } from '../site/js/core/fold.js';
+import { intl, useDictionary } from '../site/js/core/i18n.js';
 import { defaultTitle, LOGO, pictureOf } from '../site/js/core/identity.js';
 import { untilNextCheck, updateFor } from '../site/js/dashboard/live.js';
 import { BY_REPO, repoHash, repoNav, resolveHash, sameSection, tabLinks } from '../site/js/dashboard/tabs.js';
@@ -122,4 +124,13 @@ test('an open page checks every hour at five past, and only changes with new dat
 
 test('the time to merge is in hours, then in days from two days', () => {
   assert.deepEqual([null, 0.01, 1, 3.46, 60].map(fmtHours), ['—', '0.01 hours', '1 hour', '3.46 hours', '2.5 days']);
+});
+
+test('a formatter is kept, and changes with the language', () => {
+  assert.equal(intl('NumberFormat'), intl('NumberFormat'));
+  assert.notEqual(intl('DateTimeFormat', { month: 'short' }), intl('DateTimeFormat', { month: 'long' }));
+  assert.equal(fmtNum(1234.5), '1,234.5');
+  useDictionary('es', {});
+  assert.equal(fmtNum(12345.5), '12.345,5');
+  useDictionary('en', {});
 });

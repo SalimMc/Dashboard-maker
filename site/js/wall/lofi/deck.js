@@ -15,9 +15,12 @@ import { attach, cover, play, playing, stop, toggle } from './player.js';
  */
 export function deckHtml() {
   const button = (...what) => iconButton('lofi', ...what);
-  return `<section class="deck"><div class="deck-screen"></div><div class="deck-bar">${focusHtml()}<button type="button" class="lofi-open" data-lofi="list"><span>🎧</span>Lofi</button>
+  return `<section class="deck"><div class="deck-screen"></div><div class="deck-bar">${focusHtml()}<button type="button" class="lofi-open" data-lofi="list"><span aria-hidden="true">🎧</span>Lofi</button>
     <div class="lofi-now"><strong dir="auto"></strong><span role="status"></span></div>${button('toggle', '❚❚', t('Pause'))}${button('list', '☰', t('Pick another live'))}${button('stop', '✕', t('Stop the music'))}</div></section>`;
 }
+
+/** List to open again, when the screen was drawn again under it: { wide }. */
+let reopen = null;
 
 /**
  * Wires the corner.
@@ -27,7 +30,7 @@ export function deckHtml() {
  */
 export function wireLofi(wall, signal) {
   const deck = $('.deck', wall);
-  let close = null;
+  let open = null; // the list, see openPicker()
   const draw = () => {
     const { live, state } = playing() || {};
     deck.classList.toggle('playing', Boolean(live));
@@ -40,22 +43,36 @@ export function wireLofi(wall, signal) {
     const text = state === 'paused' ? t('Play') : t('Pause');
     Object.assign($('[data-lofi=toggle]', deck), { textContent: state === 'paused' ? '▶' : '❚❚', title: text, ariaLabel: text, disabled: ['ended', 'error'].includes(state) });
   };
-  const list = () => {
-    if (close) {
-      close();
+  const expanded = () => $$('[data-lofi=list]', deck).forEach((b) => Object.assign(b, { ariaExpanded: String(Boolean(open)) }));
+  const pick = (live) => {
+    const now = playing();
+    if (live.id !== now?.live.id || ['ended', 'error'].includes(now.state)) play(live);
+  };
+  const list = ({ wide } = {}) => {
+    if (open) {
+      open.close();
       return;
     }
-    close = openPicker($('.wall-side', wall), {
-      playing: playing()?.live.id, signal, onPick: (live) => live.id !== playing()?.live.id && play(live),
+    open = openPicker($('.wall-side', wall), {
+      playing: playing()?.live.id, wide, signal, onPick: pick,
       onClose: () => {
-        close = null;
+        open = null;
+        expanded();
         cover();
         deck.scrollIntoView({ block: 'nearest' }); // on a phone, the page is longer than the screen
         $$('[data-lofi=list]', deck).find((b) => b.offsetParent)?.focus({ preventScroll: true });
       },
     });
+    expanded();
   };
-  deck.addEventListener('click', ({ target }) => ({ list, toggle, stop })[target.closest('[data-lofi]')?.dataset.lofi]?.());
+  deck.addEventListener('click', ({ target }) => ({ list: () => list(), toggle, stop })[target.closest('[data-lofi]')?.dataset.lofi]?.());
   attach($('.deck-screen', deck), draw, signal);
   draw();
+  expanded();
+  signal.addEventListener('abort', () => {
+    if (!open) return;
+    reopen = { wide: open.isWide() };
+    setTimeout(() => { reopen = null; }); // the screen is closed, not drawn again
+  });
+  if (reopen) list(reopen);
 }

@@ -119,10 +119,9 @@ function wireLinks() {
 }
 
 initTheme($('#themeBtn'));
+const reading = fetch('data.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})); // at the same time as the language
 loadLanguage(TEXTS)
-  .then(() => fetch('data.json', { cache: 'no-store' }))
-  .then((r) => (r.ok ? r.json() : {}))
-  .catch(() => ({}))
+  .then(() => reading)
   .then((data) => {
     openMemory(window.localStorage, data);
     state = createState(data, Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
