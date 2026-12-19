@@ -94,13 +94,20 @@ export function chosenTarget(state) {
 export const isPerson = (state) => state.account?.type === 'User';
 
 /**
+ * Lists of links the dashboard can have: the music, and for a person what their second screen follows.
+ * @param {object} state - Page state.
+ * @returns {string[]} Keys of LINK_LISTS.
+ */
+export const offeredLists = (state) => Object.keys(LINK_LISTS).filter((key) => !LINK_LISTS[key].personal || isPerson(state));
+
+/**
  * Settings to write: a group picked from a profile keeps its name and picture, and only a person follows buddies, accounts and channels.
  * @param {object} state - Page state.
  * @returns {object} Settings.
  */
 export const chosenSettings = (state) => ({
   ...state.settings, account: ['pick', 'top'].includes(state.scope) ? state.account.login : null,
-  ...(isPerson(state) ? {} : Object.fromEntries(Object.keys(LINK_LISTS).map((key) => [key, []]))),
+  ...Object.fromEntries(Object.keys(LINK_LISTS).filter((key) => !offeredLists(state).includes(key)).map((key) => [key, []])),
 });
 
 /**

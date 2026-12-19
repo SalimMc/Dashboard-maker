@@ -52,6 +52,7 @@ npm test
 | `tests/board.test.js` | pull request board; one test asks the real GitHub API when `GITHUB_TOKEN` is set |
 | `tests/periods.test.js` | weeks of the Activity section, its Markdown copy, daily series, people merged |
 | `tests/components.test.js`, `tests/special.test.js` | Components, with one small project per type; Versions, Infrastructure, Documents, Exercises, Gallery |
+| `tests/music.test.js` | links of the music, identifiers found by the build |
 | `tests/i18n.test.js` | every text is translated in every language, plural forms |
 | `tests/lib.test.js` | git log parser, GitHub client (fake fetch), identities, time, histories, options |
 | `tests/parsers.test.js` | routes, endpoints, SQL, Prisma, ORM models, Firestore |

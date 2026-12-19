@@ -7,8 +7,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { linkCards, linksAlert } from '../site/js/setup/links-card.js';
 import { buildConfig, normalizeConfig } from '../site/js/shared/config.js';
-import { LINK_LISTS, parseAccount, parseChannel, PLATFORMS, readLinks } from '../site/js/shared/link-lists.js';
+import { LINK_LISTS, parseAccount, PLATFORMS, readLinks } from '../site/js/shared/link-lists.js';
 import { DEFAULT_SETTINGS } from '../site/js/shared/settings.js';
+import { parseChannel } from '../site/js/shared/youtube-links.js';
 import { READERS } from '../site/js/wall/accounts/index.js';
 
 const target = { kind: 'user', login: 'ann' };
@@ -47,7 +48,7 @@ test('the config keeps the lists, and refuses what does not belong to them', () 
   assert.deepEqual(normalizeConfig(config).config.settings, { ...DEFAULT_SETTINGS, ...settings });
   assert.equal(buildConfig({ target, settings: { buddies: [], accounts: [], channels: [] } }).settings, undefined);
   for (const [key, { max }] of Object.entries(LINK_LISTS)) {
-    const many = Array.from({ length: max + 1 }, (_, i) => ({ buddies: `b${i}`, accounts: `https://lichess.org/@/b${i}`, channels: `@channel${i}` })[key]);
+    const many = Array.from({ length: max + 1 }, (_, i) => ({ buddies: `b${i}`, accounts: `https://lichess.org/@/b${i}`, channels: `@channel${i}`, music: `@channel${i}` })[key]);
     for (const wrong of [['https://example.com'], [3], { a: 1 }, many]) assert.equal(normalizeConfig({ target, settings: { [key]: wrong } }).ok, false);
     assert.equal(normalizeConfig({ target, settings: { [key]: many.slice(1) } }).ok, true);
   }

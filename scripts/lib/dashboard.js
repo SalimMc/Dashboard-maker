@@ -9,6 +9,7 @@ import { readChannels } from './channels.js';
 import { createUserContext } from './context.js';
 import { knownFacts } from './known.js';
 import { prepareGroup, runGroupSections } from './group.js';
+import { readMusic } from './music.js';
 import { prepareRepo } from './repo-target.js';
 import { parseHistory } from './snapshots.js';
 import { followTop } from './top-repos.js';
@@ -32,15 +33,17 @@ async function prepare(config, gh, workDir, log) {
 }
 
 /**
- * Reads what the second screen of a person follows, apart from their own work: it does not depend on their repositories.
+ * Reads what does not depend on the repositories: the music, and what the second screen of a person follows apart from their own work.
  * @param {object} config - Normalized config.
  * @param {object} gh - GitHub client.
- * @param {{saved?: object[], log: (m: string) => void}} options - Channels of the previous build, and logger.
- * @returns {Promise<{buddies?: object, channels?: object[]}>} See buddies.js and channels.js; nothing when the dashboard is not about a person.
+ * @param {{saved?: object[], log: (m: string) => void}} options - Channels the previous build found, and logger.
+ * @returns {Promise<{music: object[], buddies?: object, channels?: object[]}>} See music.js, buddies.js and channels.js; only the music when the dashboard is not about a person.
  */
 async function readFollowed({ target, settings }, gh, { saved, log }) {
-  if (!accountOf(target, settings)) return {};
+  const music = await readMusic(settings.music, { saved, log });
+  if (!accountOf(target, settings)) return { music };
   return {
+    music,
     ...(settings.buddies.length ? { buddies: await readBuddies(settings.buddies, gh) } : {}),
     ...(settings.channels.length ? { channels: await readChannels(settings.channels, { saved, log }) } : {}),
   };
@@ -63,7 +66,7 @@ export async function buildDashboard(saved, { token, workDir, host, engine, hist
   try {
     ({ ctx, detection } = await prepare(config, gh, workDir, log));
   } catch (err) {
-    return { ...base, fatal: err.message, sections: [], ...followed }; // the second screen still works
+    return { ...base, fatal: err.message, sections: [], ...followed }; // the second screen and the music still work
   }
   ctx.history = history.snapshots;
   ctx.saved = history.achievements;

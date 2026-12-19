@@ -5,7 +5,7 @@
  */
 
 import { decodeEntities } from '../../site/js/shared/entities.js';
-import { parseChannel } from '../../site/js/shared/link-lists.js';
+import { parseChannel } from '../../site/js/shared/youtube-links.js';
 
 /** Videos kept per channel: as many as YouTube lists. */
 const MAX_VIDEOS = 15;
@@ -32,6 +32,30 @@ export function parseFeed(xml) {
 export const channelIdIn = (html) => [/"externalId":"([^"]+)"/, /rel="canonical" href="https:\/\/www\.youtube\.com\/channel\/([^"]+)"/].map((form) => form.exec(html)?.[1]).find((id) => ID_RE.test(id || '')) || null;
 
 /**
+ * Reads a page of YouTube.
+ * @param {string} url - Address.
+ * @param {typeof fetch} fetchImpl - What asks.
+ * @returns {Promise<string>} Its text.
+ */
+async function readPage(url, fetchImpl) {
+  const res = await fetchImpl(url, { headers: { 'Accept-Language': 'en' }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  if (!res.ok) throw new Error(`YouTube answered ${res.status}`);
+  return res.text();
+}
+
+/**
+ * Asks YouTube the identifier of a channel.
+ * @param {string} url - Clean link of the channel.
+ * @param {typeof fetch} [fetchImpl] - Test hook.
+ * @returns {Promise<string>} Identifier; fails when it is not found.
+ */
+export async function findChannelId(url, fetchImpl = globalThis.fetch) {
+  const id = channelIdIn(await readPage(url, fetchImpl));
+  if (!id) throw new Error('its identifier was not found; its youtube.com/channel/UC… link works too');
+  return id;
+}
+
+/**
  * Reads the channels.
  * @param {string[]} links - Links of the config.
  * @param {{saved?: object[], log?: (m: string) => void, fetchImpl?: typeof fetch}} [options] - What the previous build found, logger and test hook.
@@ -39,21 +63,15 @@ export const channelIdIn = (html) => [/"externalId":"([^"]+)"/, /rel="canonical"
  *   (its `id` is null when it was never found).
  */
 export async function readChannels(links, { saved = [], log = () => {}, fetchImpl = globalThis.fetch } = {}) {
-  const read = async (url) => {
-    const res = await fetchImpl(url, { headers: { 'Accept-Language': 'en' }, signal: AbortSignal.timeout(TIMEOUT_MS) });
-    if (!res.ok) throw new Error(`YouTube answered ${res.status}`);
-    return res.text();
-  };
   return Promise.all(links.map(async (link) => {
     const { id: given, handle, url } = parseChannel(link);
     const before = saved.find((c) => c.url === url);
     const channel = { url, id: given || before?.id || null, name: before?.name || handle || given, videos: before?.videos || [] };
     try {
-      channel.id ||= channelIdIn(await read(url));
-      if (!channel.id) throw new Error('its identifier was not found; its youtube.com/channel/UC… link works too');
+      channel.id ||= await findChannelId(url, fetchImpl);
       const feed = 'https://www.youtube.com/feeds/videos.xml';
-      const videos = parseFeed(await read(`${feed}?playlist_id=UULF${channel.id.slice(2)}`) // the videos without the Shorts
-        .catch(() => read(`${feed}?channel_id=${channel.id}`)));
+      const videos = parseFeed(await readPage(`${feed}?playlist_id=UULF${channel.id.slice(2)}`, fetchImpl) // the videos without the Shorts
+        .catch(() => readPage(`${feed}?channel_id=${channel.id}`, fetchImpl)));
       if (videos.length) Object.assign(channel, { videos, name: videos[0].channel || channel.name });
     } catch (err) {
       log(`YouTube channel ${url}: ${err.message}${before ? ' (kept what the previous build found)' : ''}`);

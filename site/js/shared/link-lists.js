@@ -1,10 +1,11 @@
 /**
- * @file The lists of links of the settings, for the second screen of a person: their buddies, their accounts on other sites and
- * the YouTube channels they follow. Links are typed by people and end up in URLs, so each form is checked strictly.
+ * @file The lists of links of the settings: the buddies of a person, their accounts on other sites and the YouTube channels they
+ * follow, for their second screen; the music, for every dashboard. Links are typed by people and end up in URLs, so each form is checked strictly.
  * Shared between the browser and Node: standard JavaScript only.
  */
 
 import { LOGIN_RE, parseTarget } from './targets.js';
+import { bare, parseChannel, parseMusic } from './youtube-links.js';
 
 /** Sites of the accounts: name, form of a link without its scheme (the first group is the identifier) and link of an identifier. */
 export const PLATFORMS = Object.freeze({
@@ -15,13 +16,6 @@ export const PLATFORMS = Object.freeze({
   stackoverflow: { name: 'Stack Overflow', link: /^stackoverflow\.com\/users\/(\d{1,12})(?:\/[^/]*)?$/i, url: (id) => `https://stackoverflow.com/users/${id}` },
   discord: { name: 'Discord', link: /^(?:discord\.gg|discord\.com\/invite)\/([\w-]{2,60})$/i, url: (id) => `https://discord.gg/${id}` },
 });
-
-/**
- * Link without what does not matter: scheme, "www.", what follows "?" or "#", and the last slash.
- * @param {unknown} link - Link.
- * @returns {string} For example "gitlab.com/name".
- */
-const bare = (link) => String(link ?? '').trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
 
 /**
  * Account a link leads to.
@@ -38,35 +32,18 @@ export function parseAccount(link) {
   return null;
 }
 
-/**
- * YouTube channel a link leads to.
- * @param {string} link - "youtube.com/@name", "youtube.com/channel/UC…" or "@name".
- * @returns {{id: string | null, handle: string | null, url: string} | null} Identifier or handle, and clean link.
- */
-export function parseChannel(link) {
-  let text = bare(link).replace(/^m\.youtube/i, 'youtube');
-  try {
-    text = decodeURIComponent(text);
-  } catch {
-    return null;
-  }
-  const id = /^youtube\.com\/channel\/(UC[\w-]{22})(?:\/\w*)?$/i.exec(text)?.[1];
-  if (id) return { id, handle: null, url: `https://www.youtube.com/channel/${id}` };
-  const handle = /^(?:youtube\.com\/)?@([\p{L}\p{N}._·-]{2,60})(?:\/\w*)?$/iu.exec(text)?.[1];
-  return handle ? { id: null, handle, url: `https://www.youtube.com/@${handle}` } : null;
-}
-
 /** Login of a person or an organization of GitHub, "owner/name" of a repository, or null. */
 const buddyOf = (link) => {
   const target = parseTarget(link);
   return target?.login ?? target?.repo ?? null;
 };
 
-/** Lists by settings key: most entries, and what is kept of a link (null when it is not one of the list). */
+/** Lists by settings key: most entries, what is kept of a link (null when it is not one of the list), and whether only a person has it. */
 export const LINK_LISTS = Object.freeze({
-  buddies: { max: 10, read: buddyOf },
-  accounts: { max: 10, read: (link) => parseAccount(link)?.url ?? null },
-  channels: { max: 10, read: (link) => parseChannel(link)?.url ?? null },
+  buddies: { max: 10, read: buddyOf, personal: true },
+  accounts: { max: 10, read: (link) => parseAccount(link)?.url ?? null, personal: true },
+  channels: { max: 10, read: (link) => parseChannel(link)?.url ?? null, personal: true },
+  music: { max: 20, read: (link) => parseMusic(link)?.url ?? null, personal: false },
 });
 
 /**

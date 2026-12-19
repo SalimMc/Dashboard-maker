@@ -64,7 +64,7 @@ repository needs no permission at all: it is public and only read.
 ### History
 
 The Trends section saves one snapshot per day (stars, open issues, lines of code, followers…) for the whole dashboard and
-for each repository, the Achievements section the day of each level reached, and `settings.channels` the last videos of the YouTube channels, in `history.json` on a `data` branch **of the dashboard repository**, created by the first build. Nothing is
+for each repository, the Achievements section the day of each level reached, `settings.channels` the last videos of the YouTube channels, and `settings.music` the identifiers of the channels given by their name, in `history.json` on a `data` branch **of the dashboard repository**, created by the first build. Nothing is
 written to the engine, to the starter or to the analyzed repository.
 
 - *Read* (build job): `history.json` of the `data` branch through the contents API; none on the first build. When GitHub

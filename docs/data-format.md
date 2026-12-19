@@ -24,7 +24,7 @@ next to the site files; both pages read it.
   "config": { … },                           // the normalized config: the setup page starts from it when reconfiguring
   "target": { "kind": "repo", "repo": "owner/name" },
   "settings": { "title": null, "timezone": "UTC", "period": "week", … }, // every key, see configuration.md
-  "fatal": "…",                              // only when the target could not be prepared: `sections` is empty then, and only `buddies` and `channels` follow
+  "fatal": "…",                              // only when the target could not be prepared: `sections` is empty then, and only `music`, `buddies` and `channels` follow
   "detection": { … } | null,                 // repositories only, see below
   "people": { "<login>": { "login", "name", "avatar", "url", "bot" } },
   "sections": [
@@ -34,6 +34,7 @@ next to the site files; both pages read it.
   ],
   "known": { "repo:owner/name": { … }, … },   // facts for the setup page, see below
   "buddies": { "organizations": ["login"], "releases": [{ "repo", "tag", "title", "time" }] }, // only with settings.buddies (a person): which ones are organizations, recent releases of the repositories
+  "music": [{ "url", "video" } | { "url", "channel", "id": "UC…" | null, "mode": "live" | "videos" | "all" }], // settings.music; `id` is null when YouTube never gave it
   "channels": [{ "url", "id": "UC…" | null, "name", "videos": [{ "id", "title", "channel", "time" }] }] // only with settings.channels (a person)
 }
 ```
@@ -114,7 +115,7 @@ missing keys in old snapshots are simply not drawn. The snapshots of a file whos
 - `target.repos` with `target.top`: the repositories of the last build, followed again when GitHub's search does not answer.
 - `achievements` (dashboard of a person): `id:level` (0 to 3) -> first day the level was reached. A level is never removed, and the
   earliest known day wins. They stay when the target changes, as long as the dashboard is about the same person.
-- `channels` (with `settings.channels`): what was read last of each YouTube channel, used again when YouTube refuses.
+- `channels` (with `settings.channels`): what was read last of each YouTube channel, used again when YouTube refuses. The channels of `settings.music` given by their name are there too, without videos, for their identifier.
 
 ## Compatibility
 

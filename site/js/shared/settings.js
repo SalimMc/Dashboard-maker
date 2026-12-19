@@ -5,6 +5,7 @@
 
 import { LINK_LISTS, readLinks } from './link-lists.js';
 import { LOGIN_RE } from './targets.js';
+import { DEFAULT_MUSIC } from './youtube-links.js';
 
 /** Days of the week, Monday first: allowed values of `weekStart`, and the row order of the activity heatmap. */
 export const WEEKDAYS = Object.freeze(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']);
@@ -20,11 +21,12 @@ export const CHOICES = Object.freeze({
 /**
  * Default settings. `account` is the login whose picture and name a group of picked repositories takes: the group
  * was picked from that profile. `buddies` (logins and "owner/name"), `accounts` and `channels` (links)
- * are what the second screen of a person follows (link-lists.js).
+ * are what the second screen of a person follows (link-lists.js); `music` holds the links the music of any dashboard is made of, and an
+ * empty list turns it off.
  */
 export const DEFAULT_SETTINGS = Object.freeze({
   title: null, timezone: 'UTC', hideBots: true, account: null, period: 'week', weekStart: 'monday', dateFormat: 'day-month', clock: '24h',
-  buddies: Object.freeze([]), accounts: Object.freeze([]), channels: Object.freeze([]),
+  buddies: Object.freeze([]), accounts: Object.freeze([]), channels: Object.freeze([]), music: DEFAULT_MUSIC,
 });
 
 /**

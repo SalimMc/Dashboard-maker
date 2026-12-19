@@ -17,6 +17,7 @@
 import path from 'node:path';
 import { parseArgs } from './lib/args.js';
 import { buildDashboard } from './lib/dashboard.js';
+import { channelsToKeep } from './lib/music.js';
 import { copySite, engineVersion, findConfigFile, readConfigFile, writeData } from './lib/output.js';
 import { nextHistory, readHistoryFile, writeHistoryFile } from './lib/snapshots.js';
 import { normalizeConfig } from '../site/js/shared/config.js';
@@ -57,7 +58,7 @@ async function main() {
   }
   const history = readHistoryFile(opts.history, config.target);
   const data = await buildDashboard(config, { token: opts.token, workDir: opts.work, host, engine, history, log: console.log });
-  const next = data.fatal ? null : nextHistory(history, data.sections, data.channels);
+  const next = data.fatal ? null : nextHistory(history, data.sections, channelsToKeep(data.channels, data.music));
   if (opts.history && next) {
     writeHistoryFile(opts.history, data.target, next);
     console.log(`History: ${next.snapshots.length} snapshots (${history.snapshots.length} before this build), ${Object.keys(next.achievements?.days || {}).length} levels reached`);
