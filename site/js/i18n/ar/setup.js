@@ -127,7 +127,6 @@ export default {
   'Their new videos show up on your second screen, without the Shorts.': 'تظهر فيديوهاتهم الجديدة على شاشتك الثانية، من دون Shorts.',
   'Not recognized: {links}': 'رابط غير معروف: {links}',
   'Not found on GitHub': 'غير موجود على GitHub',
-  'Music': 'الموسيقى',
   'Add a channel or a video': 'إضافة قناة أو فيديو',
   'The playlist of your dashboard, played in this order. Paste links of YouTube videos, lives or channels; for a channel, choose between its lives, its videos or both. Without any link, there is no music.': 'قائمة تشغيل لوحتك، تُشغَّل بهذا الترتيب. ألصق روابط فيديوهات أو بث مباشر أو قنوات على YouTube؛ وللقناة، اختر بثها المباشر أو فيديوهاتها أو كليهما. من دون أي رابط، لا توجد موسيقى.',
   'Video': 'فيديو',

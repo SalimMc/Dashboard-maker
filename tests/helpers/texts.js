@@ -53,7 +53,7 @@ function folderTexts(folder) {
  * @returns {Set<string>} Keys its dictionaries must hold.
  */
 export function pageTexts(page) {
-  const [html, folders] = page === 'setup' ? ['site/setup.html', ['core', 'setup']] : ['site/index.html', ['core', 'dashboard', 'sections', 'wall']];
+  const [html, folders] = page === 'setup' ? ['site/setup.html', ['core', 'setup']] : ['site/index.html', ['core', 'dashboard', 'music', 'sections', 'wall']];
   const data = page === 'setup' ? [] : [
     ...['repo', 'user'].flatMap((kind) => all(read(`scripts/analyzers/${kind}/trends.js`), String.raw`\b(?:label|title|note): ${STRING}`)),
     ...all(read('scripts/analyzers/repo/game.js'), String.raw`\bcategory: ${STRING}`), 'empty repository',

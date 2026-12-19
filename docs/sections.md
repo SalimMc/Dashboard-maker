@@ -204,7 +204,7 @@ holds the section it comes from.
 | Live on GitHub | commits, pull requests and issues; what is new is announced in large | GitHub API, every minute |
 | Edge of the screen | green, red or orange: last run of the checks on a push, in the most active repository; only a failure is also written, under the time | GitHub API, every two minutes |
 | Focus | 25 minutes of work, 5 of rest; goes on when the page is reloaded | the browser |
-| Lofi | a button next to the timer lists the live radios of the YouTube channel Lofi Girl that are on air, in the column or enlarged; the one that is picked plays in the corner, above the timer, with a pause button | the YouTube player, when the list is opened |
+| Music | a button next to the timer opens the list, in the column or enlarged; what is picked plays in the corner, above the timer. It is the same [music](#the-music) as on the other pages | the YouTube player, when the list is opened |
 
 The dashboard of a person, or of a group with an `account`, only shows what is theirs: the reviews asked from them and not yet given, the records they
 hold or where they are second or third, their own days, hours and projects, and the hotspots they wrote at least a quarter of. Only the race of commits
@@ -212,6 +212,14 @@ compares everybody, in their repositories. Reviews and issues are read again fro
 
 The controls leave after three seconds without moving the pointer. Arrows change the scene, space pauses, F is for full screen. The screen does not go to sleep while the page is visible, where the browser
 allows it. See [decision 23](decisions.md).
+
+## The music
+
+The note of the top bar, and the **Music** button of the second screen, open the list of what `settings.music` gives now: videos and lives given one by one, and for each
+channel its lives on air (60 at most), its last 30 videos, or both, the lives after the videos since they never end. By default, the lives of Lofi Girl. What is picked plays
+in a corner of the page, with buttons to go back, pause, go on to the next track, pick something else or stop. When a track ends, or when YouTube refuses to play it, the next
+one of the list starts, and the first one after the last. The music goes on when the page changes, the second screen included; it ends when the page is
+closed or reloaded, or on the setup page. There is no button when `settings.music` is `[]`.
 
 ## Trends (repositories, groups and profiles)
 

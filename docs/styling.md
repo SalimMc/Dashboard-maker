@@ -11,7 +11,8 @@ How the look of the site is organized, and how to change it without breaking a t
 | `site/css/themes-special.css` | gallery of the settings; fonts, shapes and backgrounds of the themes that have their own |
 | `site/css/themes-armor.css` | the same for Jarvis and Mark III, which share their shapes; their stronger colors on screens that go beyond sRGB |
 | `site/css/motion.css` | movement: cards that appear, answers to the pointer, windows over the page |
-| `site/css/wall.css`, `wall-scenes.css`, `wall-sites.css`, `wall-extras.css`, `wall-lofi.css` | dashboard page only: second screen, its later scenes, those about other sites, the cards between them, and the corner with the timer and the lofi radio |
+| `site/css/wall.css`, `wall-scenes.css`, `wall-sites.css`, `wall-extras.css` | dashboard page only: second screen, its later scenes, those about other sites, and the cards between them |
+| `site/css/music.css` | dashboard page only: the music: player, bar and list, on the pages and in the corner of the second screen with the timer |
 | `site/css/boards.css` | dashboard page only: week navigation, pull request board, issues per person, hotspots, settings |
 | `site/css/dashboard.css` | dashboard page only: tabs, KPIs, tables, people, charts, heatmap, calendar |
 | `site/css/profile.css` | dashboard page only: banner of the profile, cards of the work of a person and of the projects of a group, clock of the day |
@@ -37,6 +38,7 @@ How the look of the site is organized, and how to change it without breaking a t
 | `site/js/core/figures.js` | small drawings without Chart.js: skyline, sparkline, clock of 24 hours, bar of shares |
 | `site/js/core/tint.js` | colors taken from a picture, to tint the banner of the profile |
 | `site/js/core/motion.js` | `enter()` (cards rise, numbers count up), `counter()` for such a number, `burst()` |
+| `site/js/core/media.js` | buttons of what plays: their symbols, and `drawToggle()` for one that pauses |
 | `site/js/core/dialog.js` | `openDialog()`: a window that grows from the element that opened it |
 | `site/js/dashboard/themes.js` | list of the themes and their gallery |
 | `site/js/core/theme.js` | the theme (`<html data-palette>`) and its mode, light or dark (`<html data-theme>`); the new look spreads in a circle from the button (View Transitions), or changes at once where that is not supported or motion is reduced |

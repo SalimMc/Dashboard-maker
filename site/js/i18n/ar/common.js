@@ -49,4 +49,5 @@ export default {
   'Pause': 'إيقاف مؤقت',
   'Play': 'تشغيل',
   'All': 'الكل',
+  'Music': 'الموسيقى',
 };

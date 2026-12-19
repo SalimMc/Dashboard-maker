@@ -7,6 +7,7 @@
  *   - otherwise       -> shows the section named in the URL hash (#code), or the first one. Tabs and the
  *                        "By repository" page are described in tabs.js, the Settings page (#settings) in settings.js,
  *                        the second screen (#live) in js/wall/.
+ * The music (js/music/) goes on whatever the page shows.
  * An open page takes the new data after each build (live.js), and says above the sections what happened since, and announces what happens (since.js).
  * Only the open section is in the page: it is drawn when it opens, and again when the theme or the language changes. A section
  * with a `repo` is rendered as if the dashboard were about that repository.
@@ -24,8 +25,9 @@ import { readPreferences } from '../core/preferences.js';
 import { initTheme } from '../core/theme.js';
 import { errorCard } from '../core/ui.js';
 import { targetUrl } from '../shared/targets.js';
+import { wireDock } from '../music/dock.js';
+import { playing } from '../music/player.js';
 import { openWall, WALL } from '../wall/index.js';
-import { playing } from '../wall/lofi/player.js';
 import { ownerOf } from '../wall/owner-facts.js';
 import { firstData, readData } from './data.js';
 import { updateFor, watchData } from './live.js';
@@ -38,6 +40,9 @@ const TEXTS = ['common', 'catalog', 'dashboard', 'sections', 'awards', 'records'
 
 /** Shows what happened since the data was built, or hides it. */
 const showSince = watchSince($('#since'), $('#news'));
+
+/** Draws the music, see wireDock(). */
+const drawMusic = wireDock();
 
 /** Ends the second screen when it is open. */
 let closeWall = () => {};
@@ -143,6 +148,7 @@ function draw(data, opening = false) {
   closeWall = () => {};
   setDateStyle({ ...data.settings, ...readPreferences() });
   translatePage();
+  drawMusic(data.music);
   const title = data.settings.title || defaultTitle(data.target, data.settings);
   document.title = `${title} · Dashboard`;
   $('#title').textContent = title;

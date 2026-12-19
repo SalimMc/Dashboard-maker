@@ -49,9 +49,9 @@ export function loadApi() {
 }
 
 /**
- * Opens a player on a playlist, without playing it: out of sight, but on the page, or it would not start. It is a new one each time, since
+ * Opens a player on a playlist, or on none, without playing it: out of sight, but on the page, or it would not start. It is a new one each time, since
  * one that is used again answers with the previous playlist.
- * @param {string} list - Playlist.
+ * @param {string | null} list - Playlist.
  * @param {{signal?: AbortSignal, onStateChange?: (event: object) => void, onError?: () => void}} [options] - What ends the wait, and the events of the player.
  * @returns {Promise<{player: object, ids: string[], refused: boolean, close: () => void}>} Videos, newest first; none when YouTube does not
  *   answer, `refused` when it says that there is no such playlist. Close it at the end.
@@ -75,7 +75,7 @@ export async function openPlaylist(list, { signal, onStateChange = () => {}, onE
     const timer = setTimeout(end, TIMEOUT_MS);
     signal?.addEventListener('abort', () => end());
     player = new YT.Player(box.firstChild, {
-      host: HOST, width: 200, height: 200, playerVars: { listType: 'playlist', list, autoplay: 0 },
+      host: HOST, width: 200, height: 200, playerVars: { ...(list ? { listType: 'playlist', list } : {}), autoplay: 0 },
       events: {
         onStateChange,
         onReady: ({ target }) => end(target.getPlaylist()),

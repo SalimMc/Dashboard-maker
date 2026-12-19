@@ -289,19 +289,23 @@ a random choice does.
 
 **Rejected**: *a longer fixed list* (the reviews would come back too rarely); *facts from other sites* (one more service would see the visitor's address).
 
-## 27. The lofi radio plays in the official player, with its advertisements
+## 27. The music plays in the official player, with its advertisements
 
-**Decision**: the lives on air are read when the visitor opens the list, not during the build. The player lists the playlist of the lives of the channel
-(`UULV…`) and its last videos (`UULF…`, where YouTube puts a premiere, a video shown live when it comes out), then is asked about each one without playing it: a live on air has a length of 0, one that ended has a very large one, and those YouTube only
-plays on its own site give an error. The player stays in `<body>`, over its place, so that the screen can be drawn again without stopping the music.
-The corner says that the live is starting until the time of the video moves. A new version of the engine, which reloads an open page, waits for the end of the
-music. The lives read less than five minutes ago are not asked about again.
+**Decision**: what can be played is read when the visitor opens the list, not during the build, which only finds the identifiers of the channels. The player lists the playlist of the
+lives of a channel (`UULV…`) and its last videos (`UULF…`, where YouTube puts a premiere, a video shown live when it comes out), then is asked about each one without playing
+it: a live on air has a length of 0, one that ended has a very large one, and those YouTube only plays on its own site give an error. What was read less than five minutes ago is not asked about again.
+The player stays in `<body>`, over the place that the page or the second screen leaves for it, so that both can be drawn again, or replace each other, without
+stopping the music. A track follows another one in the same player: browsers let it go on in a tab that nobody looks at, unlike a new one.
+The bar says that a track is starting until its time moves. A new version of the engine, which reloads an open page, waits for the end of the music.
 
-**Why**: a live can end at any time, so a list made by the build would be wrong. One player per playlist is enough, in about four seconds, and the lives
-found last time show at once.
+What to take from a channel is written at the end of its link, as YouTube does (`/streams`, `/videos`).
 
-**Rejected**: *hiding, muting or skipping the advertisements, or playing the sound only* (the terms of YouTube forbid it, and the player says nothing about
-advertisements); *starting the music by itself* (browsers refuse sound before a click); *the pictures `…_live.jpg`* (they stay after the live ended).
+**Why**: a live can end at any time, so a list made by the build would be wrong. One player per playlist is enough, about four seconds per channel, and what was
+found last time shows at once. A link that says everything keeps `settings.music` a list like the others, and opens the right page of YouTube.
+
+**Rejected**: *hiding, muting or skipping the advertisements, hiding the video or playing the sound only* (the terms of YouTube forbid it, and the player says nothing about
+advertisements); *starting the music by itself* (browsers refuse sound before a click); *the pictures `…_live.jpg`* (they stay after the live ended);
+*one entry `{ url, mode }` per channel in the config* (another format to check and to explain, for the same thing).
 
 ## 28. The build lists the modules of each page
 

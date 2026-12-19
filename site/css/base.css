@@ -50,6 +50,7 @@ code { background: var(--surface2); padding: 1px 5px; border-radius: 5px; font-s
 .logo { width: 30px; height: 30px; flex: none; border-radius: 8px; object-fit: cover; }
 .topbar-right { margin-inline-start: auto; display: flex; align-items: center; gap: 10px; }
 .icon-btn { display: inline-grid; place-items: center; flex: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 9px; width: 34px; height: 34px; padding: 0; cursor: pointer; font-size: 16px; }
+.icon-btn[hidden] { display: none; }
 .icon-btn:hover, .menu > summary:hover { border-color: var(--accent); }
 .icon-btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .flag { width: 21px; height: 14px; flex: none; border-radius: 3px; object-fit: cover; vertical-align: -2px; box-shadow: 0 0 0 1px var(--border); }

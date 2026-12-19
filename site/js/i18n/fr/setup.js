@@ -127,7 +127,6 @@ export default {
   'Their new videos show up on your second screen, without the Shorts.': 'Leurs nouvelles vidéos s’affichent sur ton deuxième écran, sans les Shorts.',
   'Not recognized: {links}': 'Lien non reconnu : {links}',
   'Not found on GitHub': 'Introuvable sur GitHub',
-  'Music': 'Musique',
   'Add a channel or a video': 'Ajouter une chaîne ou une vidéo',
   'The playlist of your dashboard, played in this order. Paste links of YouTube videos, lives or channels; for a channel, choose between its lives, its videos or both. Without any link, there is no music.': 'La playlist de ton dashboard, jouée dans cet ordre. Colle des liens de vidéos, de lives ou de chaînes YouTube ; pour une chaîne, choisis entre ses lives, ses vidéos ou les deux. Sans aucun lien, il n’y a pas de musique.',
   'Video': 'Vidéo',

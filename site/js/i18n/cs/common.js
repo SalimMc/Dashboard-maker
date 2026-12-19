@@ -49,4 +49,5 @@ export default {
   'Pause': 'Pozastavit',
   'Play': 'Přehrát',
   'All': 'Vše',
+  'Music': 'Hudba',
 };

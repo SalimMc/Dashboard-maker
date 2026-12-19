@@ -23,7 +23,7 @@
 | **Engine supply chain** (dashboards run engine code with their token) | Dashboards pin a tag (`@v1`) of a public repository. Engine code runs only in the build job, whose token is read-only: a faulty or malicious engine version cannot write to the dashboard repository. The jobs that write (`save-history`, `readme`) run a few lines of shell from the workflow file, no engine code. The token never reaches beyond the dashboard repository. Owners who want full control can pin a commit SHA instead. |
 | **Setup page** | It runs in the visitor's browser and only calls the public GitHub API (read-only, anonymous). The config is committed by the visitor themself in GitHub's own editor. |
 | **Second screen**, strip "Since this update" | Same API, without an account: two searches per minute (three on the dashboard of a person, four the first minute: reviews asked from them and issues assigned to them; up to four more when they have buddies) and 30 other requests per hour while the second screen is open, two searches per minute on the other pages, for the repositories of the dashboard only, and on the second screen the public work of the buddies and what happens in the public repositories and organizations followed. They count for the visitor's connection, not for an account. |
-| **Accounts and YouTube channels** of the second screen | Only with `settings.accounts` and `settings.channels`, and only while the second screen is open. The links are checked strictly (`site/js/shared/link-lists.js`), since they end up in URLs; every answer goes through `esc()`, and only `https://` links are kept. Nothing is sent but the public identifiers, without any key or cookie. The official script of the YouTube player (`youtube.com/iframe_api`) runs in the page, the only code of another site besides Chart.js: it is loaded only when there are channels, or when the visitor opens the list of the lofi radio. |
+| **Accounts and YouTube channels** of the second screen | Only with `settings.accounts` and `settings.channels`, and only while the second screen is open. The links are checked strictly (`site/js/shared/link-lists.js`), since they end up in URLs; every answer goes through `esc()`, and only `https://` links are kept. Nothing is sent but the public identifiers, without any key or cookie. The official script of the YouTube player (`youtube.com/iframe_api`) runs in the page, the only code of another site besides Chart.js: it is loaded only when there are channels, or when the visitor opens the list of the music. |
 
 ## Privacy
 
@@ -39,8 +39,8 @@ contacted only when it has a link: `api.chess.com`, `lichess.org`, `api.github.c
 channels `youtube.com`, `youtube-nocookie.com` and `i.ytimg.com`; and the servers of the profile pictures (`images.chesscomfiles.com`, `gravatar.com`,
 `cdn.discordapp.com`…). The last answers stay in the browser (`localStorage`). The build reads the pages and feeds of the channels on `youtube.com`.
 
-The lofi radio of the second screen needs no setting, but contacts nobody until the visitor opens its list: then the official player of YouTube runs in the page as above
-(`youtube.com`, `youtube-nocookie.com`, `i.ytimg.com`), and playing a live lets YouTube count the view and show its advertisements. The titles go through `esc()`.
+The music is there without any setting, but contacts nobody until the visitor opens its list: then the official player of YouTube runs in the page as above
+(`youtube.com`, `youtube-nocookie.com`, `i.ytimg.com`), and playing something lets YouTube count the view and show its advertisements. The links of `settings.music` are public and checked like the others (`site/js/shared/youtube-links.js`); the build asks `youtube.com` for the identifier of the channels given by their name. The titles go through `esc()`.
 
 Opening a Gallery loads its pictures from GitHub (`raw.githubusercontent.com`).
 

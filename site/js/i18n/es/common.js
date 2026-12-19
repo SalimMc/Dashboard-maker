@@ -49,4 +49,5 @@ export default {
   'Pause': 'Pausa',
   'Play': 'Reproducir',
   'All': 'Todo',
+  'Music': 'Música',
 };

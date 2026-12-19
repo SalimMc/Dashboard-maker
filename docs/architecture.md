@@ -67,7 +67,7 @@ The site is static HTML, CSS and native ES modules, plus Chart.js from a CDN. It
   the tabs: one per group-wide section, then "By repository", which gathers the sections carrying a `repo`. Above 900 px
   the top bar keeps to one line: the tabs get closer when they do not fit, then scroll. `#settings`
   (`settings.js`) links to the setup page and holds the display choices of the visitor. `#live` (`js/wall/`) is the second screen:
-  `facts.js` takes what it shows from `data.json` (`owner-facts.js` for what belongs to the person of a profile), `scenes.js` and `scenes-owner.js` draw it, and `feed.js` reads GitHub every minute. Above the sections, `since.js` says what happened on GitHub since the build, and announces what happens. An open page looks for new data every hour at five past and when the visitor comes back to it (`live.js`) and redraws itself in
+  `facts.js` takes what it shows from `data.json` (`owner-facts.js` for what belongs to the person of a profile), `scenes.js` and `scenes-owner.js` draw it, and `feed.js` reads GitHub every minute. Above the sections, `since.js` says what happened on GitHub since the build, and announces what happens. The music (`js/music/`) belongs to the whole page, so that it goes on when the sections or the second screen are drawn. An open page looks for new data every hour at five past and when the visitor comes back to it (`live.js`) and redraws itself in
   place; it reloads when the engine version changed too.
 - `setup.html` + `js/setup/main.js`: the setup, in two pages of one document: the links, then `#config`. It reads
   the target with the public GitHub API from the visitor's browser, runs the **same** detection code as the build, and
@@ -115,7 +115,7 @@ the build always detect the same type.
 │   ├── index.html, setup.html, logo.svg, banner.svg (README of the dashboards)
 │   ├── flags/               one picture per language, for the language menu
 │   ├── css/                 base.css (shared), dashboard.css, boards.css, profile.css, awards.css, screens.css,
-│   │                        courses.css, special.css, data-model.css, wall.css, wall-scenes.css, wall-sites.css, wall-extras.css, wall-lofi.css, setup.css, themes.css, themes-special.css, themes-armor.css, motion.css
+│   │                        courses.css, special.css, data-model.css, wall.css, wall-scenes.css, wall-sites.css, wall-extras.css, music.css, setup.css, themes.css, themes-special.css, themes-armor.css, motion.css
 │   └── js/
 │       ├── shared/          code shared with the build (see above); rules-apps and rules-content: detection rules
 │       ├── core/            browser helpers: format, ui (HTML pieces), charts, dates (formats of the settings),
@@ -126,7 +126,8 @@ the build always detect the same type.
 │       │                    (activity-period, activity-markdown, pull-board, code-hotspots, trends-daily, profile-figures, awards-catalog, awards-live, ranking, data-diagram, project-report,
 │       │                    screen-card, screen-status, screen-timeline)
 │       ├── dashboard/       dashboard page entry, tabs, settings page, themes (gallery), data (reads data.json), live (new data in an open page), since (what happened after the build)
-│       ├── wall/            second screen: entry, facts and owner-facts, scene (frame), scenes and scenes-owner, feed, event-view and github (what happens now), buddies (news of the people, organizations and repositories followed), accounts/ (the person on other sites, one module per site), videos/ (YouTube channels), lofi/ (live radios: lives on air, picker, player, and deck with the timer), extras/ (cards between the scenes: one file per kind, deck picks the next one), news (announcements, also on the other pages), loop (reading every minute), clock, focus (timer)
+│       ├── music/           the music, on every page: library (the playlist), reading (what YouTube plays now), player, bar (its buttons), picker (the list), dock (button of the top bar, corner of the pages)
+│       ├── wall/            second screen: entry, facts and owner-facts, scene (frame), scenes and scenes-owner, feed, event-view and github (what happens now), buddies (news of the people, organizations and repositories followed), accounts/ (the person on other sites, one module per site), videos/ (YouTube channels), corner (the timer and the music), extras/ (cards between the scenes: one file per kind, deck picks the next one), news (announcements, also on the other pages), loop (reading every minute), clock, focus (timer)
 │       └── setup/           setup: entry, state and read-target (choices), probe (GitHub reads), memory (what was
 │                            already read), ranking
 │                            (picking repositories), current (reconfiguring), link-rows (one field per link), links-page and config-page
@@ -141,6 +142,7 @@ the build always detect the same type.
 | `site/js/shared/` | other shared modules | DOM, Node built-ins, anything else |
 | `site/js/core/` | `shared/` | `sections/`, pages |
 | `site/js/sections/` | `core/`, `shared/` | pages, other sections except their own parts (shared helpers such as `fileLink` live in `core/`) |
-| `site/js/wall/` | `core/`, `shared/`, the catalogs and medals of `sections/` (`awards-catalog`, `awards-live`, `ranking`, `achievements`) | pages |
+| `site/js/music/` | `core/` | pages, `wall/` |
+| `site/js/wall/` | `core/`, `shared/`, `music/`, the catalogs and medals of `sections/` (`awards-catalog`, `awards-live`, `ranking`, `achievements`) | pages |
 | `scripts/lib/` | `site/js/shared/`, Node built-ins | `scripts/analyzers/` (except the orchestrators: `dashboard.js`, `group.js`, `group-profile.js`) |
 | `scripts/analyzers/` | `scripts/lib/`, `site/js/shared/` | other analyzers (except exported pure helpers) |
