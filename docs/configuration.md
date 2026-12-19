@@ -54,7 +54,7 @@ More examples: [`examples/`](../examples).
 | `target` | **yes** | | What the dashboard is about, see below. |
 | `projectType` | no | detected | Forces the project type (repositories only). One of the ids in [project-types.md](project-types.md). |
 | `sections` | no | recommended | Tabs to show, in this order. Without it, the sections recommended for the detected type are shown. For a group: the group-wide tabs. |
-| `repoSections` | no | recommended | Groups only: the pages of each member in the **By repository** tab, `{"owner/name": ["overview", "screens", …]}`. The list is complete: what is not in it is not shown. Members not listed get the sections recommended for their detected type, at every build. |
+| `repoSections` | no | recommended | Groups only: the pages of each member in the **By repository** tab, `{"owner/name": ["overview", "screens", …]}`. The list is complete: what is not in it is not shown. The pages follow its order, except `badges`, always last. Members not listed get the sections recommended for their detected type, at every build. |
 | `profileSections` | no | all | Groups made from an account (`settings.account`, or an `org` target): the parts of the **Profile** tab, among `profile`, `achievements` and `work` (people only), `contributions`, `languages`, `repositories`. `[]` removes the tab. |
 | `settings.title` | no | the account or the repositories | Title in the top bar and the browser tab (120 characters at most). |
 | `settings.timezone` | no | `UTC` | IANA time zone (`Europe/Zurich`) used for "when people commit" and for hours. Weeks and months are counted in UTC. |

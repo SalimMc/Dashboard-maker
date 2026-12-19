@@ -64,6 +64,8 @@ Repository context (`createRepoContext`):
 | `people` | object | identities seen so far |
 | `hidden(login)` | boolean | true for bots when `hideBots` |
 | `history` | `object[]` | previous daily snapshots, for the Trends section (`scripts/lib/snapshots.js`); `[]` without `--history`. Members of a group have their own |
+| `records` | `object` | holders of the records at the previous build, for the Badges section (`scripts/lib/badges/changes.js`); undefined without `--history` |
+| `owner` | `string \| null` | login of the person a group is about, also on the contexts of its members: see `scopesOf()` in `scripts/lib/scopes.js` for a section that can be filtered |
 | `readText(path)`, `fileSize(path)` | | safe file access |
 
 Group context (`createGroupContext`, `scripts/lib/group-context.js`): the same members as a repository context,
@@ -90,7 +92,7 @@ import { esc } from '../core/format.js';
  * Renders the section.
  * @param {HTMLElement} el - Section element.
  * @param {object} data - Section data.
- * @param {object} page - Page context: target, host, settings, detection, people.
+ * @param {object} page - Page context: target, repos, owner, host, settings, detection, people.
  * @returns {void}
  */
 export function render(el, data, page) {
@@ -104,6 +106,7 @@ Rules:
 - **Escape every value from GitHub** with `esc()` or use the helpers of `core/ui.js`, which escape for you.
 - Give each `chartBox()` a name that is unique in the section (`releases-perMonth`) and pass it to the functions of
   `core/charts.js`. Only the open section is in the page, so other repositories can use the same names.
+- Put the filters in one `filterBar()` at the top (`core/filters.js`), and draw everything under it in `wireFilters()`.
 - Write dates with `core/dates.js`, so that they follow the settings.
 - Draw charts after setting `innerHTML`, with `core/charts.js`; they follow the theme automatically.
 

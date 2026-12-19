@@ -160,8 +160,8 @@ Trends.
 drawn by the same code. Future sections about one repository get a place without any new navigation.
 
 **Rejected**: *one top-level tab per repository and section* ("Screens · app", unreadable beyond three repositories);
-*a repository filter on the general tabs* (it hides that the numbers changed meaning, and special sections have no
-general tab).
+*a repository filter instead of this tab* (special sections have no general tab; [decision 29](#29-filters-apply-to-a-whole-page) adds one to the
+sections that do).
 
 ## 16. Week or month is chosen in the config, not in the page
 
@@ -320,3 +320,16 @@ and the second screen after 2.0 s instead of 3.3 s.
 
 **Rejected**: *a bundler* (decision 9); *a list kept by hand* (a module would be forgotten); *loading the stylesheet of the fonts without waiting for it*
 (no gain measured, and the page was laid out again when it arrived).
+
+## 29. Filters apply to a whole page
+
+**Decision**: the filters of a section are in one bar at its top, and everything under it follows. Pull requests and issues are all in
+`data.json`, in a few characters each, and the page counts them again. Sections made from commits (Activity, Trends) are built once per repository,
+once for the person the dashboard is about and once for both, and the page shows the version asked for.
+
+**Why**: a filter in the middle of a page leaves the reader guessing which numbers it changes. A few thousand items weigh a few dozen kilobytes
+once compressed and allow any combination of filters, while tens of thousands of commits would not fit: they only need the repository and the person.
+Lists that the page already has (merged pull requests, solved issues) are not written twice.
+
+**Rejected**: *every combination built in advance* (authors × reviewers × repositories); *commits in `data.json`* (several megabytes);
+*asking GitHub from the page* (60 requests per hour).

@@ -102,11 +102,11 @@ the build always detect the same type.
 │   │   │                    (group targets), period-values (numbers of the charts per week),
 │   │   │                    sources, references and hotspots (risky files), reviews, review-effort and
 │   │   │                    pull-board (pull requests), period-details (Activity), daily (series per
-│   │   │                    day), items, commit-facts, commit-details and item-facts (Badges), milestones
+│   │   │                    day), scopes (the same context filtered by repository or person), items, commit-facts, commit-details and item-facts (Badges), milestones
 │   │   │                    (Achievements), screen-status (Screens), course-files (Courses and
 │   │   │                    Documents), component-rules (Components), manifests (Versions),
 │   │   │                    infra-files (Infrastructure), repo-report (cards of Projects)
-│   │   ├── badges/          records (live, with one module per family) and moments (fixed)
+│   │   ├── badges/          records (live, with one module per family), moments (fixed) and records that changed hands (changes)
 │   │   ├── routes/          readers of file-based routes and endpoint declarations
 │   │   └── schema/          readers of SQL / Prisma schemas, ORM models and data classes; links between them
 │   └── analyzers/           one module per section: repo/*.js and user/*.js, registry in index.js;
@@ -117,7 +117,7 @@ the build always detect the same type.
 │   ├── css/                 base.css (shared), dashboard.css, boards.css, profile.css, awards.css, screens.css,
 │   │                        courses.css, special.css, data-model.css, wall.css, wall-scenes.css, wall-sites.css, wall-extras.css, music.css, setup.css, themes.css, themes-special.css, themes-armor.css, motion.css
 │   └── js/
-│       ├── shared/          code shared with the build (see above); rules-apps and rules-content: detection rules
+│       ├── shared/          code shared with the build (see above); item-rows, item-stats and views: what the filters of the page need; rules-apps and rules-content: detection rules
 │       ├── core/            browser helpers: format, ui (HTML pieces), charts, dates (formats of the settings),
 │       │                    identity (name and picture), links (files, commits, items), theme, theme-start, motion, media (buttons of what plays), youtube (the official player), memory (last answers of other sites), dialog, i18n (languages), language-menu,
 │       │                    metric-chart, period-chart, filters, fold, figures (small drawings), tint (colors of a picture), choices, preferences (of the visitor)

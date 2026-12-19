@@ -49,6 +49,7 @@ npm test
 | `tests/insights.test.js` | uses of a file, hotspots, review effort |
 | `tests/awards.test.js`, `tests/badges.test.js` | records, moments and achievements; details of commits, pull requests and issues they are read from (one test asks the real GitHub API when `GITHUB_TOKEN` is set) |
 | `tests/data-model.test.js` | data classes, links and diagram of a data model; report on each repository of a group |
+| `tests/filters.test.js` | filters of the sections: items counted by the page, versions written by the build, what each filter keeps |
 | `tests/board.test.js` | pull request board; one test asks the real GitHub API when `GITHUB_TOKEN` is set |
 | `tests/periods.test.js` | weeks of the Activity section, its Markdown copy, daily series, people merged |
 | `tests/components.test.js`, `tests/special.test.js` | Components, with one small project per type; Versions, Infrastructure, Documents, Exercises, Gallery |

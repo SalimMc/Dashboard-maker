@@ -67,6 +67,11 @@ GitHub facts that the build has read and the setup page would otherwise ask for,
 `account:login` and `repos:login` when they all belong to the same account. Written by `scripts/lib/known.js`, read by
 `site/js/setup/memory.js`.
 
+### `owner`
+
+Login of the person a group is about (`settings.account`), for the filter "Only mine"; null for any other group, absent for the dashboard of
+a repository.
+
 ### `people`
 
 Every person seen in commits, pull requests and issues, keyed by identifier. `url` is null for git authors
@@ -93,6 +98,12 @@ Conventions: timestamps are unix seconds unless the field holds an ISO string fr
 or a month depending on `settings.period` (the key keeps its first name). Pull requests and issues are written in the compact
 form of `scripts/lib/items.js`; the site rebuilds their links.
 
+What the page filters comes in two forms ([decision 29](decisions.md)):
+
+- `all` (pull-requests, issues): every item, packed by `site/js/shared/item-rows.js`; the page counts them with `item-stats.js`.
+- `views` (activity, trends): the data of the section for `owner/name`, for `mine` and for `owner/name|mine`, with the keys of
+  `site/js/shared/views.js`. A version with nothing in it is left out.
+
 ## History file
 
 `history.json`, on the `data` branch of the dashboard repository (see [workflows.md](workflows.md#history)),
@@ -102,6 +113,7 @@ written by `scripts/lib/snapshots.js`:
 { "version": 1, "target": { "kind": "repo", "repo": "owner/name" },
   "snapshots": [{ "day": "2026-12-12", "stars": 4, "openIssues": 2, "lines": 18583 }],
   "repos": { "owner/name": [{ "day": "2026-12-12", "stars": 4 }] },
+  "records": { "all": { "commits": { "holders": ["octocat"], "taken": { "at": 1765540800, "by": ["octocat"], "from": ["hubot"] } } } },
   "achievements": { "login": "octocat", "days": { "commits:0": "2026-09-02" } },
   "channels": [{ "url": "https://www.youtube.com/@name", "id": "UC…", "name": "Name", "videos": [] }] }
 ```
@@ -112,6 +124,8 @@ missing keys in old snapshots are simply not drawn. The snapshots of a file whos
 (and replaced), so retargeting a dashboard starts a new history.
 
 - `repos` (groups): the snapshots of each repository, for the Trends of its own page. They stay when it leaves the dashboard, and go on when it comes back.
+- `records`: who holds each record of the Badges sections, of the whole dashboard (`all`) and of each repository, and its last change, kept two days. `members`: the repositories that `all` is
+  about; when they are not the same at the next build, nothing is compared.
 - `target.repos` with `target.top`: the repositories of the last build, followed again when GitHub's search does not answer.
 - `achievements` (dashboard of a person): `id:level` (0 to 3) -> first day the level was reached. A level is never removed, and the
   earliest known day wins. They stay when the target changes, as long as the dashboard is about the same person.

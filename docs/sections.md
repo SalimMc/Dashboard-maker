@@ -15,7 +15,9 @@ Common rules:
 - **Charts count per week or per month** (`settings.period`), in UTC. A week starts on `settings.weekStart` (Monday by
   default). "Per week" below means the chosen period.
 - **Long lists are folded** after 12 items (`foldRest()` in `site/js/core/fold.js`).
-- **In a group, lists can be filtered by repository**: Activity, Pull requests (board), Issues (per person) and Code.
+- **Filters are at the top and apply to the whole page**: in a group, Activity, Pull requests, Issues, Code and Trends by repository.
+- **Only mine** (Activity, Pull requests, Issues, Trends; on the dashboard of a person and on the pages of its repositories): their commits, the pull
+  requests they opened, the reviews they wrote, and the issues assigned to them, or opened by them when nobody is assigned.
 
 ## Repository sections
 
@@ -23,9 +25,9 @@ Common rules:
 |---|---|---|
 | **Overview** | description, topics, license, stars, totals, languages by bytes, detected type with its reasons, frameworks and traits | `GET /repos`, `/languages`, git log |
 | **Contributors** | per person: commits, lines added/deleted, PRs opened and merged, issues opened, first and last commit; one card per person (commits, merged and open PRs, issues solved, lines), comparison between people, and commits, merged PRs or lines per week of the 8 most active ones | git log, pull requests, issues |
-| **Activity** | one page per week, with arrows to go back: commits, lines, PRs merged and opened, issues closed, new screens, who worked and where; **Copy as Markdown**; then, since the beginning: commits and lines per week, weekday × hour heatmap in `settings.timezone`, active days, busiest day, 15 latest commits | git log, pull requests, issues |
-| **Pull requests** | open / draft / merged / closed counts, median time to merge, opened and merged per week or per day, open PRs, top mergers; then the **board**, see below | `GET /pulls`, GraphQL |
-| **Issues** | open / completed / not planned, median time to close, opened and closed per week or per day, labels, open issues; per person: issues assigned now and closed this week | `GET /issues` |
+| **Activity** | one page per week, with arrows to go back: commits, lines, PRs merged and opened, issues closed, new screens, who worked and where; **Copy as Markdown**; then, since the beginning: commits and how many per active day, the last 4 full weeks against the 4 before, share of the days with a commit, busiest day, commits per week (on the dashboard of a person, theirs apart from those of the others), lines per week, weekday × hour heatmap in `settings.timezone`, 15 latest commits | git log, pull requests, issues |
+| **Pull requests** | open / draft / merged / closed counts, median time to merge, opened and merged per day, open PRs, top mergers; then the **board**, see below. Filters by repository, author, reviewer, inactivity; a button folds everything but the board | `GET /pulls`, GraphQL |
+| **Issues** | open / completed / not planned, median time to close, opened and closed per day, labels, open issues; per person: issues assigned now and closed this week. Filters by repository and by person | `GET /issues` |
 | **Code** | source files and lines, share of test code, lines per language and per folder (per repository in a group, where a filter shows everything for one repository), biggest files, **hotspots** | clone, git log |
 | **Badges** | podium of the people with the most badges; about a hundred records (most commits, night owl, fastest merge…) by family, with their ranking; moments (first commit, 1,000th commit, 100th pull request…), see below | clone, git log, pull requests, issues, GraphQL |
 | **Screens** | how far the app is, then every screen by feature with its status, files, people, tests, issues and pull requests, as cards or on a timeline, see below | clone, git log, issues, pull requests and the files of the open ones |
@@ -43,10 +45,13 @@ Common rules:
 
 ### Badges
 
-The moments come first, then the records; everything is shown at once.
+What changed during the last 24 hours comes first, then the moments, then the records; everything is shown at once.
 
 - **Records** (`scripts/lib/badges/live.js`) belong to the person with the best value today: anybody can take them. People with
-  the same value all hold the badge. A click opens the whole ranking.
+  the same value all hold the badge. A click opens the whole ranking. One that has just changed hands is marked "New" for 24 hours and says who took
+  it from whom: the build compares the holders with those of the previous one (`scripts/lib/badges/changes.js`,
+  [history file](data-format.md#history-file)), so nothing is said at the first build, of a record the
+  previous build could not read, or when the repositories of the group are not the same.
 - **Moments** (`scripts/lib/badges/fixed.js`) never change hands. Those about a beginning (first commit, jubilees) are left out
   when `limits` cut the history, because the real first one is then unknown. The openers of each period are listed for projects of 30 periods at most.
 - The records come by family: commits and hours (`rhythm.js`), code and files (`files.js`), pull requests and reviews
@@ -226,10 +231,12 @@ closed or reloaded, or on the setup page. There is no button when `settings.musi
 | Part | Shows | Sources |
 |---|---|---|
 | **KPIs** | today's value of each metric, with its change over about 30 days | daily snapshots |
-| **Rebuilt series** (repository, group) | lines of production code and tests per week, open pull requests and issues, contributors so far, stars (up to 1000) | commits, pull requests, issues, star dates |
+| **Rebuilt series** (repository, group) | lines of production code and tests per week, contributors so far, stars (up to 1000) | commits, pull requests, issues, star dates |
 | **Rebuilt series** (profile) | repositories created so far, own and forks | `/users/{login}/repos` |
-| **Daily charts** (repository, group) | lines added and deleted, size of the code, commits, PRs opened and merged, PRs open at the same time; weekday × hour heatmap. The last 366 days at most | commits, pull requests |
+| **Daily charts** (repository, group) | open PRs and issues, with the drafts and the issues nobody is assigned to (these two need the token of the build); screens per status when the project has screens; lines added and deleted, size of the code, commits, PRs opened and merged; weekday × hour heatmap. The last 366 days at most | commits, pull requests, issues, GraphQL |
 | **Snapshot charts** | one chart per metric that changed (watchers, followers…) | `history.json` ([workflows.md](workflows.md#history)) |
+
+"Only mine" leaves out what measures a whole project: stars, size of the code, contributors, screens.
 
 Rebuilt series are complete from the first build. Lines are rebuilt **backwards** from today's count, minus the
 net changes of later commits, so levels stay right even when `limits.commits` cuts the history (weeks before
