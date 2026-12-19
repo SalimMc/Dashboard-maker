@@ -9,7 +9,7 @@
 import { listFiles, listTags, readText, fileSize } from './git.js';
 import { readCommitDetails } from './commit-details.js';
 import { readCommits } from './gitlog.js';
-import { createIdentities } from './identities.js';
+import { createIdentities, isBot } from './identities.js';
 import { fileHistories } from './history.js';
 import { readItemFacts } from './item-facts.js';
 import { createPeriod } from '../../site/js/shared/period.js';
@@ -104,7 +104,7 @@ export function createRepoContext({ config, dir, gh, repoInfo, repo = config.tar
    * @param {string} login - Person identifier.
    * @returns {boolean} True to hide.
    */
-  const hidden = (login) => settings.hideBots && Boolean(ids.people[login]?.bot);
+  const hidden = (login) => settings.hideBots && Boolean(ids.people[login]?.bot ?? isBot(login));
 
   return {
     kind: 'repo', repo, dir, gh, settings, limits, repoInfo, period: createPeriod(settings),
