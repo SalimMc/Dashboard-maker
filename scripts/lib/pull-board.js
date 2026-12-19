@@ -8,6 +8,13 @@ import { reviewEffort } from './review-effort.js';
 import { readReviews } from './reviews.js';
 import { unix } from './time.js';
 
+/**
+ * Identifies a pull request among those of a group.
+ * @param {{repo?: string, number: number}} p - Pull request.
+ * @returns {string} Key.
+ */
+export const pullKey = ({ repo, number }) => `${repo || ''}#${number}`;
+
 /** Days without activity after which a pull request is stale. */
 export const STALE_DAYS = 3;
 
@@ -40,46 +47,33 @@ export function columnOf(draft, reviewers) {
 }
 
 /**
- * Pull requests and lines per person.
- * @param {{login: string, add: number, del: number}[]} rows - One row per person and pull request.
- * @returns {{login: string, pulls: number, add: number, del: number}[]} People, most lines first.
- */
-export function linesPerPerson(rows) {
-  const people = new Map();
-  for (const { login, add, del } of rows) {
-    const p = people.get(login) || people.set(login, { login, pulls: 0, add: 0, del: 0 }).get(login);
-    p.pulls++;
-    p.add += add;
-    p.del += del;
-  }
-  return [...people.values()].sort((a, b) => b.add + b.del - a.add - a.del);
-}
-
-/**
  * Cards of one repository, with who reviewed and merged since a date.
  * @param {object} ctx - Repository context.
  * @param {number} since - Start of the current period, unix seconds.
  * @param {boolean} tagged - Whether the cards carry their repository (group dashboards).
- * @returns {Promise<{known: boolean, cards: object[], reviewed: object[], merged: object[]}>} See buildBoard().
+ * @returns {Promise<{known: boolean, cards: object[], reviewed: object[], merged: object[], reviewers: [string, string[]][]}>} See readBoard().
  */
 async function repoBoard(ctx, since, tagged) {
   const pulls = (await ctx.pulls()).filter((p) => !ctx.hidden(p.login));
   const { known, details } = await readReviews(ctx);
-  const out = { known, cards: [], reviewed: [], merged: [] };
+  const out = { known, cards: [], reviewed: [], merged: [], reviewers: [] };
+  const repo = tagged ? ctx.repo : undefined;
   for (const p of pulls) {
     const d = details.get(p.number);
     const open = p.state === 'open';
     const mergedNow = p.merged_at && unix(p.merged_at) >= since;
-    if (d) {
-      const reviewers = new Set(d.reviews.filter((r) => r.time >= since && r.login !== p.login).map((r) => r.login));
-      for (const login of reviewers) out.reviewed.push({ login, add: d.add, del: d.del });
-      if (mergedNow && p.login) out.merged.push({ login: p.login, add: d.add, del: d.del });
-    }
     const reviewers = d ? reviewersOf(d, p.login) : [];
+    if (d) {
+      const about = { repo, author: p.login, add: d.add, del: d.del };
+      const now = new Set(d.reviews.filter((r) => r.time >= since && r.login !== p.login).map((r) => r.login));
+      for (const login of now) out.reviewed.push({ login, ...about, reviewers: [login] });
+      if (mergedNow && p.login) out.merged.push({ n: p.number, login: p.login, ...about, reviewers: reviewers.map((r) => r.login) });
+      out.reviewers.push([pullKey({ repo, number: p.number }), reviewers.map((r) => r.login)]);
+    }
     const column = columnOf(Boolean(p.draft) && open, reviewers);
     if (!open && !(mergedNow && column === 'approved')) continue;
     out.cards.push({
-      ...compactPull(tagged ? { ...p, repo: ctx.repo } : p), column, updated: p.updated_at, reviewers, checks: d?.checks || null,
+      ...compactPull({ ...p, repo }), column, updated: p.updated_at, reviewers, checks: d?.checks || null,
       labels: (p.labels || []).slice(0, 4).map((l) => ({ name: l.name, color: l.color })),
       ...(d && { add: d.add, del: d.del, files: d.files, effort: reviewEffort(d.paths, d) }),
     });
@@ -88,19 +82,20 @@ async function repoBoard(ctx, since, tagged) {
 }
 
 /**
- * Builds the board of a repository or of a group.
+ * Reads the board of a repository or of a group.
  * @param {object} ctx - Repository or group context.
  * @param {number} now - Unix seconds.
- * @returns {Promise<{since: number, staleDays: number, reviewsKnown: boolean, cards: object[], reviewed: object[], merged: object[]}>}
- *   The `board` of the section (scripts/analyzers/repo/pull-requests.js).
+ * @returns {Promise<{board: object, reviewers: Map<string, string[]>}>} The `board` of the section
+ *   (scripts/analyzers/repo/pull-requests.js), and the reviewers of the pull requests that were read, by pullKey().
  */
-export async function buildBoard(ctx, now) {
+export async function readBoard(ctx, now) {
   const since = ctx.period.start(now);
   const parts = await Promise.all((ctx.parts || [{ ctx }]).map((p) => repoBoard(p.ctx, since, Boolean(ctx.parts))));
   const all = (field) => parts.flatMap((p) => p[field]);
-  return {
+  const board = {
     since, staleDays: STALE_DAYS, reviewsKnown: parts.every((p) => p.known),
     cards: all('cards').sort((a, b) => unix(a.updated) - unix(b.updated)), // longest without activity first
-    reviewed: linesPerPerson(all('reviewed')), merged: linesPerPerson(all('merged')),
+    reviewed: all('reviewed'), merged: all('merged'),
   };
+  return { board, reviewers: new Map(all('reviewers')) };
 }

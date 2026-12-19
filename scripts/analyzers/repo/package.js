@@ -10,7 +10,8 @@
  */
 
 import { isManifest, readManifest } from '../../lib/manifests.js';
-import { median, unix } from '../../lib/time.js';
+import { unix } from '../../lib/time.js';
+import { median } from '../../../site/js/shared/item-stats.js';
 
 const LISTED = 100;
 const MANIFESTS = 10;

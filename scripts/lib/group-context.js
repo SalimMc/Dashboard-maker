@@ -78,7 +78,8 @@ export function createGroupContext({ config, gh, parts }) {
     commitDetails: once(async () => new Map((await Promise.all(parts.map((p) => p.ctx.commitDetails()))).flatMap((details) => [...details]))),
     itemFacts: once(async () => {
       const all = await Promise.all(parts.map((p) => p.ctx.itemFacts()));
-      return all.every(Boolean) ? { pulls: all.flatMap((f) => f.pulls), issues: all.flatMap((f) => f.issues) } : null; // records of a part of the members would be wrong
+      const tagged = (field) => all.flatMap((f, i) => f[field].map((item) => ({ ...item, repo: parts[i].repo })));
+      return all.every(Boolean) ? { pulls: tagged('pulls'), issues: tagged('issues') } : null; // records of a part of the members would be wrong
     }),
     hidden: (login) => parts.some((p) => p.ctx.hidden(login)),
     get people() {

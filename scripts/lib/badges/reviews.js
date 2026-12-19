@@ -3,7 +3,7 @@
  * requests and reopenings. Pure functions.
  */
 
-import { median } from '../time.js';
+import { median } from '../../../site/js/shared/item-stats.js';
 import { byPerson, counts, mean, most, round, sum, values } from './people.js';
 
 const DAY = 86400;

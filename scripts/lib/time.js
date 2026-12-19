@@ -1,5 +1,5 @@
 /**
- * @file Time helpers for the analyzers: series per period (week or month), time-zone aware weekday and hour, medians.
+ * @file Time helpers for the analyzers: series per period (week or month), time-zone aware weekday and hour.
  * All timestamps are unix seconds unless the name says otherwise.
  */
 
@@ -62,16 +62,4 @@ export function zonedClock(timeZone) {
     return { weekday: WEEKDAY_INDEX[get('weekday')], hour: Number(get('hour')) % 24, minute: Number(get('minute')), day: Date.UTC(get('year'), get('month') - 1, get('day')) / 86400000 };
   };
   return (t) => known.get(t) || known.set(t, read(t)).get(t);
-}
-
-/**
- * Median of a list of numbers.
- * @param {number[]} values - Numbers, in any order.
- * @returns {number | null} The median, or null for an empty list.
- */
-export function median(values) {
-  if (!values.length) return null;
-  const s = [...values].sort((a, b) => a - b);
-  const mid = s.length >> 1;
-  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 }

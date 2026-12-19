@@ -14,23 +14,23 @@ import { accountOf } from '../../site/js/shared/targets.js';
  * @param {object} config - Normalized config with a group target.
  * @param {object} group - Group context.
  * @param {(m: string) => void} log - Logger.
- * @returns {Promise<{sections: object[], person: boolean}>} Section entries with `tab: 'profile'` (none for a group that is
- *   not about an account), and whether the account is a person.
+ * @returns {Promise<{sections: object[], person: string | null}>} Section entries with `tab: 'profile'` (none for a group that is
+ *   not about an account), and the login of the account when it is a person.
  */
 export async function runProfile(config, group, log) {
   const login = accountOf(config.target, config.settings);
   const chosen = config.profileSections || PROFILE_SECTIONS;
-  if (!login) return { sections: [], person: false };
+  if (!login) return { sections: [], person: null };
   const onPage = (sections) => sections.map((s) => ({ ...s, tab: 'profile' }));
   let user;
   try {
     user = await group.gh.rest(`/users/${login}`);
   } catch (err) {
     log(`Profile of @${login}: ${err.message}`);
-    return { sections: chosen.length ? onPage([{ id: 'profile', title: sectionInfo('profile').title, error: err.message }]) : [], person: false };
+    return { sections: chosen.length ? onPage([{ id: 'profile', title: sectionInfo('profile').title, error: err.message }]) : [], person: null };
   }
   const ids = profileSectionsFor(user.type).filter((id) => chosen.includes(id));
   log(`Profile of @${login}: ${ids.join(', ') || 'no section'}`);
   const ctx = { ...createUserContext({ config, gh: group.gh, user }), group };
-  return { sections: onPage(await runSections(ids, ctx, null, log)), person: user.type === 'User' };
+  return { sections: onPage(await runSections(ids, ctx, null, log)), person: user.type === 'User' ? user.login : null };
 }

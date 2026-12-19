@@ -100,13 +100,13 @@ export function findScreenUnits(paths) {
 /**
  * Screens of a repository or of a group with the date of their first file, for the weeks of the Activity section.
  * @param {object} ctx - Repository or group context.
- * @returns {Promise<{key: string, feature: string, created: number, repo?: string}[]>} Screens whose creation is known.
+ * @returns {Promise<{key: string, feature: string, login: string, created: number, repo?: string}[]>} Screens whose creation is known.
  */
 export async function datedScreens(ctx) {
   if (ctx.parts) return (await Promise.all(ctx.parts.map(async (p) => (await datedScreens(p.ctx)).map((s) => ({ ...s, repo: p.repo }))))).flat();
   const histories = await ctx.histories();
   return findScreenUnits(ctx.ownFiles()).filter((u) => u.screen && histories.has(u.screen))
-    .map((u) => ({ key: u.key, feature: u.feature, created: histories.get(u.screen).created }));
+    .map((u) => ({ key: u.key, feature: u.feature, login: histories.get(u.screen).creator, created: histories.get(u.screen).created }));
 }
 
 /**
@@ -163,6 +163,50 @@ async function codeUnits(ctx) {
 }
 
 /**
+ * Screens with their status, now and in the past.
+ * @param {object} ctx - Repository context.
+ * @param {number} now - Unix seconds.
+ * @returns {Promise<object[]>} `units` of the section.
+ */
+async function readUnits(ctx, now) {
+  const [code, pulls, issues] = await Promise.all([codeUnits(ctx), openPullFiles(ctx), ctx.issues()]);
+  const found = withPulls(code, pulls);
+  const screens = found.filter((u) => u.screen);
+  const mvvm = screens.filter((u) => u.viewModel).length * 2 >= screens.length; // otherwise ViewModels are not how this project works
+  const about = issuesOfScreens(found.map((u) => u.key), issues);
+  const planned = plannedScreens(found, issues).map((u) => ({ ...u, kind: 'Screen', screen: null, viewModel: null, tests: { ui: [], unit: [] }, tested: null, pulls: [] }));
+  return [...found.map((u) => ({ ...u, issues: about.get(u.key) })), ...planned].map(({ tested, ...u }) => {
+    const unit = { ...u, tested, needsViewModel: mvvm && !WITHOUT_VIEW_MODEL.has(u.kind) };
+    const open = u.issues.filter((i) => i.state === 'open');
+    const asked = u.issues.length ? Math.min(...u.issues.map((i) => unix(i.created_at))) : null;
+    return { ...u, needsViewModel: unit.needsViewModel, status: statusAt(unit, now), missing: missingAt(unit, now), periods: statusPeriods(unit, now), issues: open.map(compactIssue), asked };
+  }).sort((a, b) => a.feature.localeCompare(b.feature) || a.key.localeCompare(b.key));
+}
+
+const known = new WeakMap();
+
+/**
+ * Screens of a repository, read once: the Screens and the Trends sections share them.
+ * @param {object} ctx - Repository context.
+ * @param {number} now - Unix seconds.
+ * @returns {{at: number, units: Promise<object[]>}} `units` of the section, and when they were read.
+ */
+const unitsOf = (ctx, now) => known.get(ctx) || known.set(ctx, { at: now, units: readUnits(ctx, now) }).get(ctx);
+
+/**
+ * Past statuses of the screens of a repository or of a group, for the Trends section.
+ * @param {object} ctx - Repository or group context.
+ * @param {number} now - Unix seconds.
+ * @returns {Promise<{status: string, from: number, to: number}[][]>} Periods of each screen; nothing for a project without any screen in its code.
+ */
+export async function screenPeriods(ctx, now) {
+  if (ctx.parts) return (await Promise.all(ctx.parts.map((p) => screenPeriods(p.ctx, now)))).flat();
+  if (!findScreenUnits(ctx.ownFiles()).some((u) => u.screen)) return [];
+  const { at, units } = unitsOf(ctx, now);
+  return (await units).map((u) => u.periods.map((p) => (p.to === at ? { ...p, to: now } : p))); // read a moment ago by another section: still going on
+}
+
+/**
  * Builds the screens section.
  * @param {object} ctx - Repository context.
  * @param {object} [_detection] - Unused.
@@ -170,18 +214,6 @@ async function codeUnits(ctx) {
  * @returns {Promise<object>} The section data described above.
  */
 export async function analyze(ctx, _detection, now = Math.floor(Date.now() / 1000)) {
-  const [code, pulls, issues] = await Promise.all([codeUnits(ctx), openPullFiles(ctx), ctx.issues()]);
-  const found = withPulls(code, pulls);
-  const screens = found.filter((u) => u.screen);
-  const paired = screens.filter((u) => u.viewModel).length;
-  const mvvm = paired * 2 >= screens.length; // otherwise ViewModels are not how this project works
-  const about = issuesOfScreens(found.map((u) => u.key), issues);
-  const planned = plannedScreens(found, issues).map((u) => ({ ...u, kind: 'Screen', screen: null, viewModel: null, tests: { ui: [], unit: [] }, tested: null, pulls: [] }));
-  const units = [...found.map((u) => ({ ...u, issues: about.get(u.key) })), ...planned].map(({ tested, ...u }) => {
-    const unit = { ...u, tested, needsViewModel: mvvm && !WITHOUT_VIEW_MODEL.has(u.kind) };
-    const open = u.issues.filter((i) => i.state === 'open');
-    const asked = u.issues.length ? Math.min(...u.issues.map((i) => unix(i.created_at))) : null;
-    return { ...u, needsViewModel: unit.needsViewModel, status: statusAt(unit, now), missing: missingAt(unit, now), periods: statusPeriods(unit, now), issues: open.map(compactIssue), asked };
-  }).sort((a, b) => a.feature.localeCompare(b.feature) || a.key.localeCompare(b.key));
+  const units = await unitsOf(ctx, now).units;
   return { units, counts: { units: units.length, ...Object.fromEntries(STATUSES.map((s) => [s, units.filter((u) => u.status === s).length])) } };
 }

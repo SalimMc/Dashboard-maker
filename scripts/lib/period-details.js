@@ -29,12 +29,12 @@ const ranked = (map) => [...map].sort((a, b) => b[1] - a[1] || a[0].localeCompar
 
 /**
  * Builds the details of every period, from the first event to now.
- * @param {{commits: object[], pulls: object[], issues: object[], screens?: {key: string, feature: string, created: number, repo?: string}[]}} events -
+ * @param {{commits: object[], pulls: object[], issues: object[], screens?: {key: string, feature: string, login: string, created: number, repo?: string}[]}} events -
  *   Commits without merges, pull requests and issues with `login` (and `repo` in a group), and dated screens.
  * @param {number} now - Unix seconds.
  * @param {import('../../site/js/shared/period.js').Period} period - Week or month (ctx.period).
  * @returns {object[]} Oldest first: { start: YYYY-MM-DD, end: unix, commits, add, del, prsOpened, prsMerged, issuesOpened, issuesSolved,
- *   people: [[login, commits]], repos: [[repo, commits]] (groups), merged: [compactPull], solved: [compactIssue], screens: [{key, feature, repo?}] }.
+ *   people: [[login, commits]], repos: [[repo, commits]] (groups), merged: [compactPull], solved: [compactIssue], screens: [{key, feature, login, repo?}] }.
  */
 export function periodDetails({ commits, pulls, issues, screens = [] }, now, period) {
   const times = [...commits.map((c) => c.time), ...pulls.map((p) => unix(p.created_at)), ...issues.map((i) => unix(i.created_at))];
@@ -70,3 +70,11 @@ export function periodDetails({ commits, pulls, issues, screens = [] }, now, per
   for (const { created, ...screen } of screens) when(created, (r) => { r.screens.push(screen); });
   return [...rows.values()].map((r) => ({ ...r, people: ranked(r.people).slice(0, TOP_PEOPLE), repos: ranked(r.repos) }));
 }
+
+/**
+ * The numbers of the periods, without their lists and without the empty periods.
+ * @param {object[]} periods - Result of periodDetails().
+ * @returns {object[]} The others, oldest first.
+ */
+export const periodNumbers = (periods) => periods.map(({ merged, solved, screens, ...numbers }) => numbers)
+  .filter((p) => p.commits || p.prsOpened || p.prsMerged || p.issuesOpened || p.issuesSolved);

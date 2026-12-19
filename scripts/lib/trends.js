@@ -31,10 +31,15 @@ export function periodGrid(from, to, period = DEFAULT_PERIOD, max = MAX_PERIODS)
  * @param {{end: number}[]} periods - Grid from periodGrid().
  * @returns {number[]} Open items per period.
  */
-export function openPerPeriod(items, periods) {
-  const spans = items.map((i) => [unix(i.created_at), i.closed_at ? unix(i.closed_at) : Infinity]);
-  return periods.map(({ end }) => spans.reduce((n, [open, close]) => n + (open < end && close >= end ? 1 : 0), 0));
-}
+export const openPerPeriod = (items, periods) => spansPerPeriod(items.map((i) => [unix(i.created_at), i.closed_at ? unix(i.closed_at) : null]), periods);
+
+/**
+ * Number of spans of time that are not over at the end of each period.
+ * @param {[number, number | null][]} spans - Start and end, unix seconds; null when it still goes on.
+ * @param {{end: number}[]} periods - Grid from periodGrid().
+ * @returns {number[]} Spans per period.
+ */
+export const spansPerPeriod = (spans, periods) => periods.map(({ end }) => spans.reduce((n, [from, to]) => n + (from < end && (to ?? Infinity) >= end ? 1 : 0), 0));
 
 /**
  * Lines at the end of each period, rebuilt backwards from today's count: lines(w) = today - net changes after w.

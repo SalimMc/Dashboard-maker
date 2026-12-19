@@ -1,19 +1,20 @@
 /**
  * @file Repository part of the "Trends" section (scripts/analyzers/trends.js): today's snapshot and the series
- * rebuilt from the commits, pull requests, issues and star dates, per period and per day.
+ * rebuilt from the commits, pull requests, issues, screens and star dates, per period and per day.
  */
 
 import { weekdayHourMatrix } from './activity.js';
+import { screenPeriods } from './screens.js';
 import { dailySeries } from '../../lib/daily.js';
 import { isSourcePath, sourceLines } from '../../lib/sources.js';
-import { cumulativePerPeriod, distinctPerPeriod, linesPerPeriod, openPerPeriod, periodGrid } from '../../lib/trends.js';
+import { cumulativePerPeriod, distinctPerPeriod, linesPerPeriod, periodGrid } from '../../lib/trends.js';
 import { unix } from '../../lib/time.js';
 import { isTestPath } from '../../../site/js/shared/languages.js';
 
 /** Star dates are read only below this many stars (one API call per 100). */
 export const MAX_STAR_DATES = 1000;
 
-/** Snapshot metrics, in display order; `series` names the rebuilt series that already charts the metric. */
+/** Snapshot metrics, in display order; `series` names the rebuilt series that already charts the metric (`open`: the one per day). */
 export const METRICS = [
   { key: 'stars', label: 'Stars', series: 'stars' }, { key: 'forks', label: 'Forks' }, { key: 'watchers', label: 'Watchers' },
   { key: 'openPulls', label: 'Open pull requests', series: 'open' }, { key: 'openIssues', label: 'Open issues', series: 'open' },
@@ -43,7 +44,7 @@ const isTest = (p) => isSourcePath(p) && isTestPath(p);
 function lineTotals(ctx) {
   let code = 0;
   let tests = 0;
-  for (const [p, n] of sourceLines(ctx)) if (isTest(p)) tests += n; else code += n;
+  for (const [p, n] of sourceLines(ctx.base || ctx)) if (isTest(p)) tests += n; else code += n;
   return { code, tests };
 }
 
@@ -54,12 +55,13 @@ function lineTotals(ctx) {
  */
 export async function snapshot(ctx) {
   const [commits, pulls, issues] = await Promise.all([ctx.commits(), ctx.pulls(), ctx.issues()]);
+  const open = { openPulls: pulls.filter((p) => p.state === 'open' && !ctx.hidden(p.login)).length, openIssues: issues.filter((i) => i.state === 'open').length };
+  if (ctx.mine) return open; // the others are about the whole project
   const { code, tests } = lineTotals(ctx);
   const info = ctx.repoInfo;
   return {
-    stars: info.stargazers_count, forks: info.forks_count, watchers: info.subscribers_count ?? 0,
-    openPulls: pulls.filter((p) => p.state === 'open').length, openIssues: issues.filter((i) => i.state === 'open').length,
-    contributors: new Set(authorEvents(ctx, commits).map((e) => e.key)).size, lines: code, testLines: tests, files: sourceLines(ctx).size,
+    stars: info.stargazers_count, forks: info.forks_count, watchers: info.subscribers_count ?? 0, ...open,
+    contributors: new Set(authorEvents(ctx, commits).map((e) => e.key)).size, lines: code, testLines: tests, files: sourceLines(ctx.base || ctx).size,
   };
 }
 
@@ -70,7 +72,7 @@ export async function snapshot(ctx) {
  */
 async function starDates(ctx) {
   const count = ctx.repoInfo.stargazers_count;
-  if (ctx.kind !== 'repo' || !count || count > MAX_STAR_DATES) return null; // groups: stars come from the snapshots
+  if (ctx.kind !== 'repo' || ctx.base || !count || count > MAX_STAR_DATES) return null; // groups: stars come from the snapshots
   const stars = await ctx.gh.rest(`/repos/${ctx.repo}/stargazers?per_page=100`,
     { all: true, maxItems: MAX_STAR_DATES, accept: 'application/vnd.github.star+json' }).catch(() => null); // some repositories refuse it (403)
   return stars && stars.map((s) => unix(s.starred_at)).filter(Boolean);
@@ -83,7 +85,8 @@ async function starDates(ctx) {
  * @returns {Promise<{weeks: string[], series: object[]}>} First day of each period and series (see trends.js).
  */
 export async function series(ctx, now) {
-  const [commits, pulls, issues, stars] = await Promise.all([ctx.commits(), ctx.pulls(), ctx.issues(), starDates(ctx)]);
+  if (ctx.mine) return { weeks: [], series: [] }; // these measure a whole project
+  const [commits, stars] = await Promise.all([ctx.commits(), starDates(ctx)]);
   const first = commits.length ? commits[commits.length - 1].time : unix(ctx.repoInfo.created_at);
   const periods = periodGrid(Math.min(first, unix(ctx.repoInfo.created_at)), now, ctx.period);
   const { code, tests } = lineTotals(ctx);
@@ -91,10 +94,6 @@ export async function series(ctx, now) {
     { id: 'code', title: 'Lines of code', note: 'rebuilt from the commits', stacked: true, lines: [
       { label: 'Production', data: linesPerPeriod(commits, periods, code, isCode) },
       { label: 'Tests', data: linesPerPeriod(commits, periods, tests, isTest) },
-    ] },
-    { id: 'open', title: 'Open pull requests and issues', note: 'at the end of each period', stacked: false, lines: [
-      { label: 'Pull requests', data: openPerPeriod(pulls, periods) },
-      { label: 'Issues', data: openPerPeriod(issues, periods) },
     ] },
     { id: 'contributors', title: 'Contributors', note: 'people who had committed so far', stacked: false, lines: [
       { label: 'Contributors', data: distinctPerPeriod(authorEvents(ctx, commits), periods) },
@@ -112,9 +111,10 @@ export async function series(ctx, now) {
  */
 export async function details(ctx, now) {
   const commits = (await ctx.commits()).filter((c) => !c.merge && !ctx.hidden(c.login));
-  const lines = [...sourceLines(ctx).values()].reduce((a, b) => a + b, 0);
+  const [pulls, issues, facts, screens] = await Promise.all([ctx.pulls(), ctx.issues(), ctx.itemFacts?.() ?? null, ctx.mine ? [] : screenPeriods(ctx.base || ctx, now)]);
+  const lines = ctx.mine ? null : [...sourceLines(ctx.base || ctx).values()].reduce((a, b) => a + b, 0);
   return {
-    daily: dailySeries({ commits, pulls: (await ctx.pulls()).filter((p) => !ctx.hidden(p.login)), lines, isSource: isSourcePath }, now),
+    daily: dailySeries({ commits, pulls: pulls.filter((p) => !ctx.hidden(p.login)), issues, facts, lines, isSource: isSourcePath, screens }, now),
     heatmap: weekdayHourMatrix(commits.map((c) => c.time), ctx.settings.timezone),
   };
 }

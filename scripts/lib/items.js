@@ -13,12 +13,20 @@ export const compactPull = (p) => ({ n: p.number, title: p.title, login: p.login
 /**
  * An issue of a list.
  * @param {object} i - API issue (with `repo` in a group).
- * @returns {{n: number, title: string, people: string[], labels: {name: string, color: string}[], repo?: string}} Compact form;
+ * @returns {{n: number, title: string, login: string, created: string, people: string[], labels: {name: string, color: string}[], repo?: string}} Compact form;
  *   `people` are the assignees.
  */
 export const compactIssue = (i) => ({
-  n: i.number, title: i.title, people: (i.assignees || []).map((a) => a.login), labels: (i.labels || []).slice(0, 3).map((l) => ({ name: l.name, color: l.color })), repo: i.repo,
+  n: i.number, title: i.title, login: i.login, created: i.created_at, people: (i.assignees || []).map((a) => a.login), labels: (i.labels || []).slice(0, 3).map((l) => ({ name: l.name, color: l.color })), repo: i.repo,
 });
+
+/**
+ * People assigned to an issue, without those the dashboard hides.
+ * @param {object} i - API issue.
+ * @param {(login: string) => boolean} hidden - ctx.hidden().
+ * @returns {string[]} Logins.
+ */
+export const assigneesOf = (i, hidden) => (i.assignees || []).map((a) => a.login).filter((login) => !hidden(login));
 
 /**
  * Whether an issue was solved: closed, and not as "not planned" or duplicate.

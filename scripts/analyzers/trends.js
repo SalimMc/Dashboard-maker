@@ -13,33 +13,46 @@
  *     snapshots: [{ day, <key>: number, … }] (previous snapshots + today's, sorted by day),
  *     weeks: ["YYYY-MM-DD", …] (first day of each period, shared by every series),
  *     series: [{ id, title, note, stacked: boolean, lines: [{ label, data: number[] }] }],
- *     daily: { days: ["YYYY-MM-DD"], cut, add, del, size, commits, opened, merged, open } (repositories and groups: one number
- *       per day, see scripts/lib/daily.js),
- *     heatmap: number[7][24] (repositories and groups: commits per weekday × hour, Monday first) }
+ *     daily: { days: ["YYYY-MM-DD"], cut, add, del, size, commits, opened, merged, open, openIssues, drafts?, unassigned?, screens? }
+ *       (repositories and groups: one number per day, see scripts/lib/daily.js),
+ *     heatmap: number[7][24] (repositories and groups: commits per weekday × hour, Monday first),
+ *     views: { "owner/name" | "mine" | "owner/name|mine": the same for a part of the work (site/js/shared/views.js) } (repositories and
+ *       groups); what only makes sense for a whole project is left out of "mine" }
  * The build writes `snapshots` back to history.json (scripts/build.js).
  */
 
 import * as repo from './repo/trends.js';
 import * as user from './user/trends.js';
+import { buildViews } from '../lib/scopes.js';
 import { mergeSnapshot } from '../lib/snapshots.js';
 import { isoDay } from '../lib/time.js';
 
 /**
- * Builds the trends section.
- * @param {object} ctx - Repository, group or user context; `ctx.history` holds the previous snapshots (may be absent).
- *   Groups use the repository part on their merged context.
- * @returns {Promise<object>} The section data described above.
+ * Trends of a context.
+ * @param {object} ctx - Context, or one of its scopes; `ctx.history` holds the previous snapshots (may be absent).
+ * @param {object} kind - Module of its kind.
+ * @param {number} now - Unix seconds.
+ * @returns {Promise<object>} What is described above, without the views.
  */
-export async function analyze(ctx) {
-  const kind = ctx.kind === 'user' ? user : repo;
-  const now = Math.floor(Date.now() / 1000);
+async function trendsOf(ctx, kind, now) {
   const day = isoDay(now);
   const [values, rebuilt, details] = await Promise.all([kind.snapshot(ctx), kind.series(ctx, now), kind.details?.(ctx, now)]);
   return {
     day,
-    metrics: kind.METRICS,
-    snapshots: mergeSnapshot(ctx.history || [], { day, ...values }),
+    metrics: kind.METRICS.filter((m) => m.key in values),
+    snapshots: mergeSnapshot((!ctx.mine && ctx.history) || [], { day, ...values }),
     ...rebuilt,
     ...details,
   };
+}
+
+/**
+ * Builds the trends section.
+ * @param {object} ctx - Repository, group or user context. Groups use the repository part on their merged context.
+ * @returns {Promise<object>} The section data described above.
+ */
+export async function analyze(ctx) {
+  const now = Math.floor(Date.now() / 1000);
+  if (ctx.kind === 'user') return trendsOf(ctx, user, now);
+  return { ...await trendsOf(ctx, repo, now), views: await buildViews(ctx, (scope) => trendsOf(scope, repo, now)) };
 }

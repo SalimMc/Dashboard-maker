@@ -67,14 +67,15 @@ export async function prepareGroup(config, gh, workDir, log) {
 }
 
 /**
- * Section ids of the page of a member: from `repoSections` when listed there, otherwise recommended.
+ * Section ids of the page of a member: from `repoSections` when listed there, otherwise recommended. The badges are always last, also in the
+ * lists made when they were not.
  * @param {object} config - Normalized config.
  * @param {{repo: string, detection: object}} part - Member.
  * @returns {string[]} Section ids.
  */
 export function memberSections(config, part) {
   const listed = Object.entries(config.repoSections || {}).find(([repo]) => repo.toLowerCase() === part.repo.toLowerCase());
-  return listed ? listed[1] : repoSectionsFor(part.detection).filter((s) => s.isRecommended).map((s) => s.id);
+  return listed ? [...listed[1].filter((id) => id !== 'badges'), ...listed[1].filter((id) => id === 'badges')] : repoSectionsFor(part.detection).filter((s) => s.isRecommended).map((s) => s.id);
 }
 
 /**
@@ -87,6 +88,7 @@ export function memberSections(config, part) {
  */
 export async function runGroupSections(config, ctx, log) {
   const { sections: profile, person } = await runProfile(config, ctx, log);
+  for (const { ctx: each } of [{ ctx }, ...ctx.parts]) each.owner = person; // the filter "mine" of every section
   const ids = (config.sections || defaultSections('group', null)).filter((id) => !person || !TEAM_SECTIONS.includes(id));
   log(`Sections: ${ids.join(', ')}`);
   const out = [...profile, ...await runSections(ids, ctx, null, log)];

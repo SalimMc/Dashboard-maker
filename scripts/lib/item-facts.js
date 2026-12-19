@@ -1,6 +1,6 @@
 /**
- * @file Details of every pull request and issue for the badges: sizes, commits, time as a draft, reviews, requests,
- * first labels and reopenings. One GraphQL call per page; nothing without a token.
+ * @file Details of every pull request and issue for the badges, the filters and the trends: sizes, commits, time as a draft,
+ * reviews, requests, first labels, reopenings and time without anybody assigned. One GraphQL call per page; nothing without a token.
  */
 
 import { unix } from './time.js';
@@ -15,10 +15,13 @@ const PULLS = `query($owner: String!, $name: String!, $cursor: String) { reposit
     number createdAt mergedAt closedAt isDraft additions deletions author { __typename login avatarUrl }
     commits(first: 1) { totalCount nodes { commit { authoredDate } } }
     reviews(first: 50) { nodes { author { __typename login avatarUrl } state submittedAt comments { totalCount } } }
-    timelineItems(first: 50, itemTypes: [READY_FOR_REVIEW_EVENT, CONVERT_TO_DRAFT_EVENT, REVIEW_REQUESTED_EVENT, LABELED_EVENT]) { nodes {
+    switches: timelineItems(first: 50, itemTypes: [READY_FOR_REVIEW_EVENT, CONVERT_TO_DRAFT_EVENT]) { nodes {
       __typename
       ... on ReadyForReviewEvent { createdAt }
       ... on ConvertToDraftEvent { createdAt }
+    } }
+    timelineItems(first: 50, itemTypes: [REVIEW_REQUESTED_EVENT, LABELED_EVENT]) { nodes {
+      __typename
       ... on ReviewRequestedEvent { createdAt requestedReviewer { __typename ... on User { login avatarUrl } } }
       ... on LabeledEvent { createdAt actor { __typename login avatarUrl } }
     } }
@@ -26,7 +29,12 @@ const PULLS = `query($owner: String!, $name: String!, $cursor: String) { reposit
 
 const ISSUES = `query($owner: String!, $name: String!, $cursor: String) { repository(owner: $owner, name: $name) {
   items: issues(first: ${PAGE.issues}, after: $cursor, orderBy: {field: CREATED_AT, direction: DESC}) { pageInfo { hasNextPage endCursor } nodes {
-    number
+    number createdAt closedAt
+    assigns: timelineItems(first: 50, itemTypes: [ASSIGNED_EVENT, UNASSIGNED_EVENT]) { nodes {
+      __typename
+      ... on AssignedEvent { createdAt assignee { ... on Actor { login } } }
+      ... on UnassignedEvent { createdAt assignee { ... on Actor { login } } }
+    } }
     timelineItems(first: 20, itemTypes: [REOPENED_EVENT, LABELED_EVENT]) { nodes {
       __typename
       ... on ReopenedEvent { createdAt actor { __typename login avatarUrl } }
@@ -35,22 +43,45 @@ const ISSUES = `query($owner: String!, $name: String!, $cursor: String) { reposi
   } } } }`;
 
 /**
- * Seconds a pull request spent as a draft.
+ * Times during which an item was in a state, from the events that start and stop it.
+ * @param {{createdAt: string, closedAt: string | null}} node - Pull request or issue.
+ * @param {boolean} first - Whether it was created in this state.
+ * @param {{time: number, on: boolean}[]} changes - What each event did, oldest first.
+ * @returns {[number, number | null][]} Start and end of each time, unix seconds; null when it still goes on. Nothing lasts after the end of the item.
+ */
+function spansOf(node, first, changes) {
+  const closed = unix(node.closedAt);
+  const spans = [];
+  let since = first ? unix(node.createdAt) : null;
+  for (const { time, on } of changes.filter((c) => closed == null || c.time <= closed)) {
+    if (!on && since != null) spans.push([since, time]);
+    since = on ? since ?? time : null;
+  }
+  return since == null ? spans : [...spans, [since, closed]];
+}
+
+/**
+ * Times a pull request was a draft.
  * @param {object} node - Pull request.
  * @param {object[]} events - Its "ready for review" and "convert to draft" events, oldest first.
- * @param {number} now - Unix seconds.
- * @returns {number} The sum of its draft periods.
+ * @returns {[number, number | null][]} See spansOf().
  */
-export function draftTime(node, events, now) {
+export function draftSpans(node, events) {
   const draftFirst = events.length ? events[0].__typename === 'ReadyForReviewEvent' : node.isDraft;
-  let since = draftFirst ? unix(node.createdAt) : null;
-  let total = 0;
-  for (const e of events) {
-    const ready = e.__typename === 'ReadyForReviewEvent';
-    if (ready && since != null) total += unix(e.createdAt) - since;
-    since = ready ? null : since ?? unix(e.createdAt);
-  }
-  return total + (since == null ? 0 : (unix(node.closedAt) ?? now) - since);
+  return spansOf(node, draftFirst, events.map((e) => ({ time: unix(e.createdAt), on: e.__typename !== 'ReadyForReviewEvent' })));
+}
+
+/**
+ * Times an issue had nobody assigned.
+ * @param {object} node - Issue with its `assigns`.
+ * @returns {[number, number | null][]} See spansOf().
+ */
+export function unassignedSpans(node) {
+  const people = new Set();
+  return spansOf(node, true, node.assigns.nodes.map((e) => {
+    people[e.__typename === 'AssignedEvent' ? 'add' : 'delete'](e.assignee?.login);
+    return { time: unix(e.createdAt), on: !people.size };
+  }));
 }
 
 /**
@@ -69,17 +100,17 @@ function firstLabel(events, person) {
  * @param {object} node - GraphQL node.
  * @param {(user: object | null) => string | null} person - Login of a person; null for a bot or a deleted account.
  * @param {number} now - Unix seconds.
- * @returns {object} { number, login, created, merged, add, del, commits, started (first commit), draft (seconds),
+ * @returns {object} { number, login, created, merged, add, del, commits, started (first commit), draft (seconds), drafts (draftSpans()),
  *   reviews: [{ login, state, time, comments }], requests: [{ login, time }], label: { login, t } | null }.
  */
 export function readPullFacts(node, person, now) {
   const events = node.timelineItems.nodes;
-  const of = (...types) => events.filter((e) => types.includes(e.__typename));
+  const drafts = draftSpans(node, node.switches.nodes);
   return {
-    number: node.number, login: person(node.author), created: unix(node.createdAt), merged: unix(node.mergedAt), add: node.additions, del: node.deletions,
-    commits: node.commits.totalCount, started: unix(node.commits.nodes[0]?.commit.authoredDate), draft: draftTime(node, of('ReadyForReviewEvent', 'ConvertToDraftEvent'), now),
+    number: node.number, login: person(node.author), drafts, created: unix(node.createdAt), merged: unix(node.mergedAt), add: node.additions, del: node.deletions,
+    commits: node.commits.totalCount, started: unix(node.commits.nodes[0]?.commit.authoredDate), draft: drafts.reduce((n, [from, to]) => n + (to ?? now) - from, 0),
     reviews: node.reviews.nodes.filter((r) => r.submittedAt && person(r.author)).map((r) => ({ login: person(r.author), state: STATES[r.state] || 'commented', time: unix(r.submittedAt), comments: r.comments.totalCount })),
-    requests: of('ReviewRequestedEvent').filter((e) => person(e.requestedReviewer)).map((e) => ({ login: person(e.requestedReviewer), time: unix(e.createdAt) })),
+    requests: events.filter((e) => e.__typename === 'ReviewRequestedEvent' && person(e.requestedReviewer)).map((e) => ({ login: person(e.requestedReviewer), time: unix(e.createdAt) })),
     label: firstLabel(events, person),
   };
 }
@@ -88,7 +119,7 @@ export function readPullFacts(node, person, now) {
  * Reads the facts of a repository.
  * @param {{gh: object, repo: string, limits: {pulls: number, issues: number}, seen: (user: object) => string}} source - GitHub
  *   client, "owner/name", limits of the config and recorder of people (ctx.seen).
- * @returns {Promise<{pulls: object[], issues: {number: number, reopened: string[], label: object | null}[]} | null>} Null
+ * @returns {Promise<{pulls: object[], issues: {number: number, unassigned: Array[], reopened: string[], label: object | null}[]} | null>} Null
  *   without a token, or when GitHub refuses.
  */
 export async function readItemFacts({ gh, repo, limits, seen }) {
@@ -109,7 +140,10 @@ export async function readItemFacts({ gh, repo, limits, seen }) {
     const now = Math.floor(Date.now() / 1000);
     return {
       pulls: pulls.map((node) => readPullFacts(node, person, now)),
-      issues: issues.map(({ number, timelineItems: { nodes } }) => ({ number, reopened: nodes.filter((e) => e.__typename === 'ReopenedEvent').map((e) => person(e.actor)).filter(Boolean), label: firstLabel(nodes, person) })),
+      issues: issues.map((node) => {
+        const { nodes } = node.timelineItems;
+        return { number: node.number, unassigned: unassignedSpans(node), reopened: nodes.filter((e) => e.__typename === 'ReopenedEvent').map((e) => person(e.actor)).filter(Boolean), label: firstLabel(nodes, person) };
+      }),
     };
   } catch (err) {
     console.warn(`  ! details of the pull requests of ${repo} not read, their badges are left out: ${err.message}`);
