@@ -15,7 +15,7 @@ const QUERY = `query($login: String!) { user(login: $login) { contributionsColle
   contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } } } } }`;
 
 /**
- * Longest and current streaks of days with at least one contribution.
+ * Longest and current streaks of days with at least one contribution. The last day is not missing until it is over.
  * @param {[string, number][]} days - Days in chronological order.
  * @returns {{longest: number, current: number}} Streak lengths in days.
  */
@@ -27,7 +27,7 @@ export function streaks(days) {
     longest = Math.max(longest, run);
   }
   let current = 0;
-  for (let i = days.length - 1; i >= 0 && days[i][1] > 0; i--) current++;
+  for (let i = days.length - (days.at(-1)?.[1] ? 1 : 2); i >= 0 && days[i][1] > 0; i--) current++;
   return { longest, current };
 }
 

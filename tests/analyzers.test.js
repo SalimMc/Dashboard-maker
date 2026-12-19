@@ -88,6 +88,8 @@ test('user helpers: totals, years, languages, streaks, events', () => {
   assert.deepEqual(createdPerYear(repos), { years: ['2024', '2025', '2026'], counts: [1, 0, 1] });
   assert.deepEqual(languagesByRepos(repos), [{ language: 'Go', repos: 2, stars: 4 }]);
   assert.deepEqual(streaks([['d1', 1], ['d2', 2], ['d3', 0], ['d4', 1]]), { longest: 2, current: 1 });
+  assert.deepEqual(streaks([['d1', 0], ['d2', 2], ['d3', 1], ['d4', 0]]), { longest: 2, current: 2 }, 'today is not over');
+  assert.deepEqual(streaks([]), { longest: 0, current: 0 });
   const days = daysFromEvents([{ created_at: '2026-01-03T10:00:00Z', type: 'PushEvent', payload: { size: 3 } }, { created_at: '2026-01-01T10:00:00Z', type: 'IssuesEvent' }]);
   assert.deepEqual(days, [['2026-01-01', 1], ['2026-01-02', 0], ['2026-01-03', 3]]);
 });
