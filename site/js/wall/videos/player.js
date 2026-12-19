@@ -4,7 +4,7 @@
  * playlist of its videos.
  */
 
-import { openPlaylist } from './youtube.js';
+import { openPlaylist } from '../../core/youtube.js';
 
 const MAX_IDS = 15;
 /** Beginnings of the playlists of a channel: its videos without the Shorts (not documented by YouTube), and all of them. */

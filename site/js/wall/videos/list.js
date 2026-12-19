@@ -14,13 +14,6 @@ const JUST_OUT = 30 * 60000;
 const momentOf = (video) => Date.parse(video.time || video.seen) || 0;
 
 /**
- * Picture of a video.
- * @param {string} id - Video.
- * @returns {string} URL.
- */
-export const thumbnail = (id) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
-
-/**
  * Videos that came out since a list was read.
  * @param {string[]} known - Videos of the list, newest first.
  * @param {string[]} ids - Videos now, newest first.

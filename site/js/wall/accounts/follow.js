@@ -3,8 +3,8 @@
  * request at a time; one that fails or refuses holds back nobody else and leaves what is shown.
  */
 
+import { readMemory, saveMemory } from '../../core/memory.js';
 import { everyMinute } from '../loop.js';
-import { readMemory, saveMemory } from '../memory.js';
 import { changesOf } from './changes.js';
 import { READERS } from './index.js';
 import { getJson } from './read.js';

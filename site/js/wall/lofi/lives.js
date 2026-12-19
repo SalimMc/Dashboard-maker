@@ -3,7 +3,7 @@
  * of the channel, then is asked about each video, without playing it: a live on air has no length, unlike one that ended.
  */
 
-import { CUED, openPlaylist } from '../videos/youtube.js';
+import { CUED, openPlaylist } from '../../core/youtube.js';
 
 /** Identifier of the channel without "UC". After "UULV" it names the playlist of its lives, after "UULF" the one of its videos (not documented by YouTube). */
 const CHANNEL = 'SJ4gkVC6NrvII8umztf0Ow';

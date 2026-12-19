@@ -4,8 +4,9 @@
 
 import { ago, esc } from '../../core/format.js';
 import { t } from '../../core/i18n.js';
+import { thumbnail } from '../../core/youtube.js';
 import { scene } from '../scene.js';
-import { isRecent, thumbnail } from './list.js';
+import { isRecent } from './list.js';
 
 const MAX_VIDEOS = 6;
 

@@ -5,8 +5,8 @@
 import { $, esc } from '../../core/format.js';
 import { t } from '../../core/i18n.js';
 import { iconButton } from '../../core/media.js';
-import { readMemory, saveMemory } from '../memory.js';
-import { thumbnail } from '../videos/list.js';
+import { readMemory, saveMemory } from '../../core/memory.js';
+import { thumbnail } from '../../core/youtube.js';
 import { lastLives, readLives, withKnown } from './lives.js';
 
 const KEY = 'dashboard-lofi';

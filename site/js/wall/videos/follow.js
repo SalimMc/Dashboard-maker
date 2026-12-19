@@ -4,10 +4,11 @@
  */
 
 import { t } from '../../core/i18n.js';
+import { readMemory, saveMemory } from '../../core/memory.js';
+import { thumbnail } from '../../core/youtube.js';
 import { getJson } from '../accounts/read.js';
 import { everyMinute } from '../loop.js';
-import { readMemory, saveMemory } from '../memory.js';
-import { dated, MAX_PER_CHANNEL, newIds, shownVideos, thumbnail } from './list.js';
+import { dated, MAX_PER_CHANNEL, newIds, shownVideos } from './list.js';
 import { readChannel } from './player.js';
 
 const KEY = 'dashboard-videos';

@@ -3,7 +3,7 @@
  * arrives or the theme changes, and a player that is moved or drawn again would start over. It ends with the second screen.
  */
 
-import { ENDED, HOST, loadApi, PAUSED, PLAYING } from '../videos/youtube.js';
+import { ENDED, HOST, loadApi, PAUSED, PLAYING } from '../../core/youtube.js';
 
 /** How often the start of a live and the place of the player are checked (ms). */
 const CHECK_MS = 500;

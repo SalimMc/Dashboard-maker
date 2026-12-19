@@ -119,14 +119,14 @@ the build always detect the same type.
 │   └── js/
 │       ├── shared/          code shared with the build (see above); rules-apps and rules-content: detection rules
 │       ├── core/            browser helpers: format, ui (HTML pieces), charts, dates (formats of the settings),
-│       │                    identity (name and picture), links (files, commits, items), theme, theme-start, motion, media (buttons of what plays), dialog, i18n (languages), language-menu,
+│       │                    identity (name and picture), links (files, commits, items), theme, theme-start, motion, media (buttons of what plays), youtube (the official player), memory (last answers of other sites), dialog, i18n (languages), language-menu,
 │       │                    metric-chart, period-chart, filters, fold, figures (small drawings), tint (colors of a picture), choices, preferences (of the visitor)
 │       ├── i18n/            one folder per language: common, catalog, dashboard, sections, awards, records, project, special, wall, setup
 │       ├── sections/        one renderer per section, registry in index.js; parts of the big ones next to them
 │       │                    (activity-period, activity-markdown, pull-board, code-hotspots, trends-daily, profile-figures, awards-catalog, awards-live, ranking, data-diagram, project-report,
 │       │                    screen-card, screen-status, screen-timeline)
 │       ├── dashboard/       dashboard page entry, tabs, settings page, themes (gallery), data (reads data.json), live (new data in an open page), since (what happened after the build)
-│       ├── wall/            second screen: entry, facts and owner-facts, scene (frame), scenes and scenes-owner, feed, event-view and github (what happens now), buddies (news of the people, organizations and repositories followed), accounts/ (the person on other sites, one module per site), videos/ (YouTube channels, and the player of YouTube), lofi/ (live radios: lives on air, picker, player, and deck with the timer), extras/ (cards between the scenes: one file per kind, deck picks the next one), news (announcements, also on the other pages), loop and memory (reading every minute, last answers), clock, focus (timer)
+│       ├── wall/            second screen: entry, facts and owner-facts, scene (frame), scenes and scenes-owner, feed, event-view and github (what happens now), buddies (news of the people, organizations and repositories followed), accounts/ (the person on other sites, one module per site), videos/ (YouTube channels), lofi/ (live radios: lives on air, picker, player, and deck with the timer), extras/ (cards between the scenes: one file per kind, deck picks the next one), news (announcements, also on the other pages), loop (reading every minute), clock, focus (timer)
 │       └── setup/           setup: entry, state and read-target (choices), probe (GitHub reads), memory (what was
 │                            already read), ranking
 │                            (picking repositories), current (reconfiguring), link-rows (one field per link), links-page and config-page

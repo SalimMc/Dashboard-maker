@@ -1,6 +1,6 @@
 /**
- * @file What the second screen remembers in the browser of the visitor: the last answers of other sites. They show at once when the
- * screen opens again, tell what changed since the last visit, and are shared by the open tabs, which spares requests.
+ * @file The last answers of other sites, kept in the browser of the visitor. They show at once the next time, tell what
+ * changed since the last visit, and are shared by the open tabs, which spares requests.
  */
 
 /**

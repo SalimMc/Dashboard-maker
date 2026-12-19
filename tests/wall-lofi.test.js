@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { lastLives, oncePerTitle, readLives, withKnown } from '../site/js/wall/lofi/lives.js';
 import { livesHtml } from '../site/js/wall/lofi/picker.js';
 import { nextState } from '../site/js/wall/lofi/player.js';
-import { ENDED, PAUSED, PLAYING } from '../site/js/wall/videos/youtube.js';
+import { ENDED, PAUSED, PLAYING } from '../site/js/core/youtube.js';
 
 /**
  * Player that knows some videos.

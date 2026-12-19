@@ -1,6 +1,6 @@
 /**
- * @file The official player of YouTube (https://developers.google.com/youtube/iframe_api_reference), for the lists of videos (player.js)
- * and the lofi radio (js/wall/lofi/). Its script is loaded the first time it is needed.
+ * @file The official player of YouTube (https://developers.google.com/youtube/iframe_api_reference), for the new videos of the second screen
+ * (js/wall/videos/) and the music. Its script is loaded the first time it is needed.
  */
 
 const SCRIPT = 'https://www.youtube.com/iframe_api';
@@ -9,6 +9,13 @@ const TIMEOUT_MS = 12000;
 export const HOST = 'https://www.youtube-nocookie.com';
 /** States of a player that are used (https://developers.google.com/youtube/iframe_api_reference#onStateChange). */
 export const [ENDED, PLAYING, PAUSED, CUED] = [0, 1, 2, 5];
+
+/**
+ * Picture of a video.
+ * @param {string} id - Video.
+ * @returns {string} URL.
+ */
+export const thumbnail = (id) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 
 let loading;
 
