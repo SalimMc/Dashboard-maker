@@ -10,6 +10,7 @@ import { dayClock, skyline } from '../core/figures.js';
 import { baseName, esc, fmtBytes, fmtNum } from '../core/format.js';
 import { fmtDate, fmtSpan, thisPeriod, weekdayName } from '../core/dates.js';
 import { count, t } from '../core/i18n.js';
+import { largePictureOf } from '../core/identity.js';
 import { counter } from '../core/motion.js';
 import { avatar, nameOf, person, repoTag } from '../core/ui.js';
 import { ACCOUNT_SCENES } from './accounts/scene.js';
@@ -59,7 +60,7 @@ function race({ races, me }, page, turn) {
     <span class="race-lane"><i><span class="race-face">${avatar(login, page.people) || esc([...nameOf(login, page.people)][0])}</span></i></span><b>${counter(n)}</b></li>`).join('')}</ol>`);
 }
 
-/** The projects or the folders, then the languages, turning around the name of the dashboard. */
+/** The projects or the folders, then the languages, turning around the picture of the account; its name shows when there is none. */
 function galaxy({ skies }, page, turn) {
   const shown = skies.filter((planets) => planets.length > 2);
   if (!shown.length) return '';
@@ -68,7 +69,8 @@ function galaxy({ skies }, page, turn) {
   const rings = [...new Set(placed.map((p) => p.far))].map((far) => `<div class="ring-line" style="--far:${far.toFixed(2)}"></div>`);
   const orbit = ({ name, n, word, far, wide, from, lap }, i) => `<div class="orbit" style="--far:${far.toFixed(2)};--lap:${lap}s;--from:${from.toFixed(1)}deg;--size:${wide.toFixed(2)}cqw;--tone:var(--cat-${(i % 8) + 1})">
     <span class="planet" title="${esc(amount[word](n))}"><i></i><bdi>${esc(baseName(name))}</bdi></span></div>`;
-  return scene(t('Your galaxy'), `<div class="galaxy"><div class="sun"><bdi>${esc(page.title)}</bdi></div>${rings.join('')}${placed.map(orbit).join('')}</div>`);
+  const picture = largePictureOf(page.target, page.settings);
+  return scene(t('Your galaxy'), `<div class="galaxy"><div class="sun"><bdi>${esc(page.title)}</bdi>${picture ? `<img src="${esc(picture)}" alt="">` : ''}</div>${rings.join('')}${placed.map(orbit).join('')}</div>`);
 }
 
 /** When the commits are written, around a clock of 24 hours whose hand goes round. */

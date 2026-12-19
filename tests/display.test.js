@@ -9,7 +9,7 @@ import { fmtDateTime, fmtHour, periodLabels, perPeriod, setDateStyle, weekdayOrd
 import { fmtNum } from '../site/js/core/format.js';
 import { foldRest, LISTED } from '../site/js/core/fold.js';
 import { intl, useDictionary } from '../site/js/core/i18n.js';
-import { defaultTitle, LOGO, pictureOf } from '../site/js/core/identity.js';
+import { defaultTitle, largePictureOf, LOGO, pictureOf } from '../site/js/core/identity.js';
 import { untilNextCheck, updateFor } from '../site/js/dashboard/live.js';
 import { BY_REPO, repoHash, repoNav, resolveHash, sameSection, tabLinks } from '../site/js/dashboard/tabs.js';
 import { fmtHours } from '../site/js/sections/pull-requests.js';
@@ -133,4 +133,14 @@ test('a formatter is kept, and changes with the language', () => {
   useDictionary('es', {});
   assert.equal(fmtNum(12345.5), '12.345,5');
   useDictionary('en', {});
+});
+
+test('the large picture is the one of the account, or of the only owner of the repositories', () => {
+  const login = (target, settings) => /com\/(.+)\.png/.exec(largePictureOf(target, settings) || '')?.[1];
+  assert.equal(login({ kind: 'group', repos: ['o/a', 'p/b'] }, { account: 'ann' }), 'ann');
+  assert.equal(login({ kind: 'group', org: 'Org' }), 'Org');
+  assert.equal(login({ kind: 'user', login: 'bob' }), 'bob');
+  assert.equal(login({ kind: 'repo', repo: 'o/a' }), 'o');
+  assert.equal(login({ kind: 'group', repos: ['O/a', 'o/b'] }), 'o');
+  assert.equal(largePictureOf({ kind: 'group', repos: ['o/a', 'p/b'] }), null);
 });

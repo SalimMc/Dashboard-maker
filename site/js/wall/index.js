@@ -140,6 +140,7 @@ export function openWall(el, data, page) {
   const leaveFull = () => document.fullscreenElement && document.exitFullscreen();
   const toggleFull = () => leaveFull() || document.documentElement.requestFullscreen?.();
   pause.addEventListener('click', togglePause);
+  wall.addEventListener('error', ({ target }) => target.matches('.sun img') && target.remove(), { capture: true }); // the name is under the picture
   $('[data-do=full]', wall).addEventListener('click', toggleFull);
   $('.wall-controls a', wall).addEventListener('click', leaveFull);
   document.addEventListener('keydown', (e) => {

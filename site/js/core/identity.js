@@ -24,6 +24,18 @@ export function pictureOf(target, settings) {
 }
 
 /**
+ * Large picture of the account behind a dashboard: the profile or organization it is about, or the owner of its repositories.
+ * @param {object} target - Target.
+ * @param {object} [settings] - Settings.
+ * @returns {string | null} Image URL; null when the repositories belong to several accounts.
+ */
+export function largePictureOf(target, settings) {
+  const owners = new Set((target.repos || [target.repo || '']).map((repo) => repo.split('/')[0].toLowerCase()));
+  const login = accountOf(target, settings) || (owners.size === 1 && [...owners][0]);
+  return login ? `https://github.com/${login}.png?size=400` : null;
+}
+
+/**
  * What a dashboard is about, in the language of the page.
  * @param {object} target - Target.
  * @returns {string} "owner/name", "@login", "@Org repositories" or "3 repositories".

@@ -65,6 +65,7 @@
 /* Distances come from orbitsOf() (js/wall/facts.js). Each orbit is a square that turns; its planet turns the other way, so that its name stays level. */
 .galaxy { position: relative; container-type: size; flex: 1; min-height: 0; aspect-ratio: 1; margin: 0 auto; max-width: 100%; }
 .sun { position: absolute; inset: 0; display: grid; place-items: center; width: 17cqw; height: 17cqw; margin: auto; padding: .4em; overflow: hidden; border-radius: 50%; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 70%, var(--surface)), var(--accent)); color: var(--on-accent); font-weight: 700; line-height: 1.1; text-align: center; overflow-wrap: anywhere; box-shadow: 0 0 60px color-mix(in srgb, var(--accent) 55%, transparent); animation: shine 4s ease-in-out infinite; }
+.sun img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--surface); }
 @keyframes shine { 50% { box-shadow: 0 0 110px color-mix(in srgb, var(--accent) 75%, transparent); } }
 .orbit, .ring-line { position: absolute; inset: 0; width: calc(var(--far) * 2%); height: calc(var(--far) * 2%); margin: auto; border-radius: 50%; }
 .ring-line { border: 1px solid color-mix(in srgb, var(--border) 80%, transparent); }
