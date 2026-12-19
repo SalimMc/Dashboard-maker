@@ -42,10 +42,11 @@
 
 .person { display: inline-flex; align-items: center; gap: 8px; color: var(--text); }
 .avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--surface2); flex: none; object-fit: cover; }
+i.avatar { display: grid; place-items: center; font-size: 12px; font-style: normal; font-weight: 700; text-transform: uppercase; }
 .faces { display: inline-flex; vertical-align: middle; }
 .faces > span { border: 2px solid var(--surface); border-radius: 50%; }
 .faces > span + span { margin-inline-start: -8px; }
-.faces .avatar { display: grid; place-items: center; width: 22px; height: 22px; font-size: 11px; font-style: normal; font-weight: 700; text-transform: uppercase; }
+.faces .avatar { width: 22px; height: 22px; font-size: 11px; }
 .lines { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .plus { color: var(--ok); } .minus { color: var(--bad); }
 

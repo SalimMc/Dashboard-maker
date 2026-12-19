@@ -5,7 +5,7 @@
 import { ago, baseName, esc, fmtNum } from '../core/format.js';
 import { count, t } from '../core/i18n.js';
 import { fileLink, fileLocation } from '../core/links.js';
-import { avatar, controlCard, nameOf, pill, repoTag } from '../core/ui.js';
+import { controlCard, face, nameOf, pill, repoTag } from '../core/ui.js';
 
 /** Files shown before the visitor asks for all of them. */
 const LISTED = 15;
@@ -24,7 +24,7 @@ function owners(h, page, solo) {
   const [main] = h.owners;
   if (!main) return '<td></td><td></td>';
   const risk = !solo && main.share >= ONE_OWNER;
-  const name = ({ login, share }, more = '') => `<span class="person">${avatar(login, page.people)}<bdi>${esc(nameOf(login, page.people))}</bdi> <b>${share}%</b>${more}</span>`;
+  const name = ({ login, share }, more = '') => `<span class="person">${face(login, page.people)}<bdi>${esc(nameOf(login, page.people))}</bdi> <b>${share}%</b>${more}</span>`;
   const others = h.owners.slice(1);
   const hiddenOnes = h.authors - h.owners.length;
   const list = `${others.map((o) => `<li>${name(o)}</li>`).join('')}${hiddenOnes > 0 ? `<li class="muted small">${esc(t('{n} more', { n: fmtNum(hiddenOnes) }))}</li>` : ''}`;

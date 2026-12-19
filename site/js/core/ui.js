@@ -82,18 +82,23 @@ export const avatar = (login, people) => (people[login]?.avatar ? `<img class="a
 export const nameOf = (login, people) => people[login]?.name || login;
 
 /**
- * Pictures of people, side by side: the first letter of their name when they have none.
+ * Picture of a person, or the first letter of their name when they have none.
+ * @param {string} login - Person identifier.
+ * @param {Record<string, object>} people - Person records from data.json.
+ * @returns {string} HTML.
+ */
+export const face = (login, people) => avatar(login, people) || `<i class="avatar">${esc([...nameOf(login, people)][0])}</i>`;
+
+/**
+ * Pictures of people, side by side.
  * @param {string[]} logins - Person identifiers.
  * @param {Record<string, object>} people - Person records from data.json.
  * @returns {string} HTML.
  */
-export const faces = (logins, people) => `<span class="faces">${logins.map((login) => {
-  const name = nameOf(login, people);
-  return `<span title="${esc(name)}">${avatar(login, people) || `<i class="avatar">${esc([...name][0])}</i>`}</span>`;
-}).join('')}</span>`;
+export const faces = (logins, people) => `<span class="faces">${logins.map((login) => `<span title="${esc(nameOf(login, people))}">${face(login, people)}</span>`).join('')}</span>`;
 
 /**
- * Avatar and name of a person, linked to their GitHub profile when known.
+ * Picture (or first letter) and name of a person, linked to their GitHub profile when known.
  * @param {string | null} login - Person identifier.
  * @param {Record<string, object>} people - Person records from data.json.
  * @returns {string} HTML.
@@ -101,7 +106,7 @@ export const faces = (logins, people) => `<span class="faces">${logins.map((logi
 export function person(login, people = {}) {
   if (!login) return `<span class="muted">${esc(t('unknown'))}</span>`;
   const url = people[login]?.url;
-  const inner = `${avatar(login, people)}<bdi>${esc(nameOf(login, people))}</bdi>`;
+  const inner = `${face(login, people)}<bdi>${esc(nameOf(login, people))}</bdi>`;
   return url ? `<a class="person" href="${esc(url)}" target="_blank" rel="noopener">${inner}</a>` : `<span class="person">${inner}</span>`;
 }
 
