@@ -7,6 +7,7 @@
 import { fmtLongDay, fmtTime } from '../core/dates.js';
 import { $, esc } from '../core/format.js';
 import { t } from '../core/i18n.js';
+import { drawToggle, iconButton, mediaIcon } from '../core/media.js';
 import { enter } from '../core/motion.js';
 import { followAccounts } from './accounts/follow.js';
 import { ACCOUNT_SCENES } from './accounts/scene.js';
@@ -36,8 +37,7 @@ const frame = () => `<div class="wall"><section class="wall-stage"><div class="w
   <aside class="wall-side"><header><div class="wall-time" dir="ltr"></div><div class="wall-date"></div><a class="wall-ci" target="_blank" rel="noopener" hidden></a></header>
     <section class="wall-feed"><h2><i class="live-dot"></i>${esc(t('Live on GitHub'))}</h2><ol class="feed"></ol></section>${deckHtml()}</aside>
   <div class="wall-news" role="status"></div>
-  <div class="wall-controls"><button type="button" class="icon-btn" data-do="pause" title="${esc(t('Pause'))}" aria-label="${esc(t('Pause'))}" aria-pressed="false">❚❚</button>
-    <button type="button" class="icon-btn" data-do="full" title="${esc(t('Full screen'))}" aria-label="${esc(t('Full screen'))}">⛶</button>
+  <div class="wall-controls">${iconButton('do', 'pause', mediaIcon('pause'), t('Pause'))}${iconButton('do', 'full', '⛶', t('Full screen'))}
     <a class="btn" href="#"><span class="arrow">←</span> ${esc(t('Dashboard'))}</a></div></div>`;
 
 /**
@@ -133,9 +133,8 @@ export function openWall(el, data, page) {
 
   const pause = $('[data-do=pause]', wall);
   const togglePause = () => {
-    const on = pause.getAttribute('aria-pressed') !== 'true';
-    pause.setAttribute('aria-pressed', on);
-    wall.classList.toggle('paused', on);
+    const on = wall.classList.toggle('paused');
+    drawToggle(pause, on);
     show.pause(on);
   };
   const leaveFull = () => document.fullscreenElement && document.exitFullscreen();

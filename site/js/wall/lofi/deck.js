@@ -5,8 +5,9 @@
 
 import { $, $$ } from '../../core/format.js';
 import { t } from '../../core/i18n.js';
+import { drawToggle, iconButton, mediaIcon } from '../../core/media.js';
 import { focusHtml } from '../focus.js';
-import { iconButton, openPicker } from './picker.js';
+import { openPicker } from './picker.js';
 import { attach, cover, play, playing, stop, toggle } from './player.js';
 
 /**
@@ -16,7 +17,7 @@ import { attach, cover, play, playing, stop, toggle } from './player.js';
 export function deckHtml() {
   const button = (...what) => iconButton('lofi', ...what);
   return `<section class="deck"><div class="deck-screen"></div><div class="deck-bar">${focusHtml()}<button type="button" class="lofi-open" data-lofi="list"><span aria-hidden="true">🎧</span>Lofi</button>
-    <div class="lofi-now"><strong dir="auto"></strong><span role="status"></span></div>${button('toggle', '❚❚', t('Pause'))}${button('list', '☰', t('Pick another live'))}${button('stop', '✕', t('Stop the music'))}</div></section>`;
+    <div class="lofi-now"><strong dir="auto"></strong><span role="status"></span></div>${button('toggle', mediaIcon('pause'), t('Pause'))}${button('list', '☰', t('Pick another live'))}${button('stop', '✕', t('Stop the music'))}</div></section>`;
 }
 
 /** List to open again, when the screen was drawn again under it: { wide }. */
@@ -40,8 +41,9 @@ export function wireLofi(wall, signal) {
     $('[role=status]', deck).textContent = {
       starting: t('Starting, maybe after an ad…'), playing: t('Live now'), paused: t('Paused'), ended: t('This live is over: pick another one.'), error: t('This live cannot be played: pick another one.'),
     }[state];
-    const text = state === 'paused' ? t('Play') : t('Pause');
-    Object.assign($('[data-lofi=toggle]', deck), { textContent: state === 'paused' ? '▶' : '❚❚', title: text, ariaLabel: text, disabled: ['ended', 'error'].includes(state) });
+    const button = $('[data-lofi=toggle]', deck);
+    drawToggle(button, state === 'paused');
+    button.disabled = ['ended', 'error'].includes(state);
   };
   const expanded = () => $$('[data-lofi=list]', deck).forEach((b) => Object.assign(b, { ariaExpanded: String(Boolean(open)) }));
   const pick = (live) => {

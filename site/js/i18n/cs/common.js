@@ -46,4 +46,6 @@ export default {
   'Per day': 'Po dnech',
   'Close': 'Zavřít',
   'all time': 'celou dobu',
+  'Pause': 'Pozastavit',
+  'Play': 'Přehrát',
 };

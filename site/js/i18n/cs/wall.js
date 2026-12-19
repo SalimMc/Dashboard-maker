@@ -5,10 +5,8 @@
 export default {
   'Second screen': 'Druhá obrazovka',
   'Dashboard': 'Dashboard',
-  'Pause': 'Pozastavit',
   'Larger': 'Zvětšit',
   'Smaller': 'Zmenšit',
-  'Play': 'Přehrát',
   'Paused': 'Pozastaveno',
   'Live now': 'Živě',
   'Pick another live': 'Vybrat jiné vysílání',

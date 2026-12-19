@@ -119,7 +119,7 @@ the build always detect the same type.
 │   └── js/
 │       ├── shared/          code shared with the build (see above); rules-apps and rules-content: detection rules
 │       ├── core/            browser helpers: format, ui (HTML pieces), charts, dates (formats of the settings),
-│       │                    identity (name and picture), links (files, commits, items), theme, theme-start, motion, dialog, i18n (languages), language-menu,
+│       │                    identity (name and picture), links (files, commits, items), theme, theme-start, motion, media (buttons of what plays), dialog, i18n (languages), language-menu,
 │       │                    metric-chart, period-chart, filters, fold, figures (small drawings), tint (colors of a picture), choices, preferences (of the visitor)
 │       ├── i18n/            one folder per language: common, catalog, dashboard, sections, awards, records, project, special, wall, setup
 │       ├── sections/        one renderer per section, registry in index.js; parts of the big ones next to them

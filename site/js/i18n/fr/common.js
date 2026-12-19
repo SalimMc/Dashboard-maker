@@ -46,4 +46,6 @@ export default {
   'Per day': 'Par jour',
   'Close': 'Fermer',
   'all time': 'toute la durée',
+  'Pause': 'Pause',
+  'Play': 'Lecture',
 };

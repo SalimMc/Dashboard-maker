@@ -5,10 +5,8 @@
 export default {
   'Second screen': 'الشاشة الثانية',
   'Dashboard': 'لوحة المعلومات',
-  'Pause': 'إيقاف مؤقت',
   'Larger': 'تكبير',
   'Smaller': 'تصغير',
-  'Play': 'تشغيل',
   'Paused': 'متوقف مؤقتًا',
   'Live now': 'مباشر الآن',
   'Pick another live': 'اختيار بث آخر',

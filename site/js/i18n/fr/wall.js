@@ -5,10 +5,8 @@
 export default {
   'Second screen': 'Deuxième écran',
   'Dashboard': 'Dashboard',
-  'Pause': 'Pause',
   'Larger': 'Agrandir',
   'Smaller': 'Réduire',
-  'Play': 'Lecture',
   'Paused': 'En pause',
   'Live now': 'En direct',
   'Pick another live': 'Choisir un autre live',

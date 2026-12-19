@@ -4,21 +4,12 @@
 
 import { $, esc } from '../../core/format.js';
 import { t } from '../../core/i18n.js';
+import { iconButton } from '../../core/media.js';
 import { readMemory, saveMemory } from '../memory.js';
 import { thumbnail } from '../videos/list.js';
 import { lastLives, readLives, withKnown } from './lives.js';
 
 const KEY = 'dashboard-lofi';
-
-/**
- * Small button of the radio.
- * @param {string} group - Name of its data attribute.
- * @param {string} act - What it does, value of this attribute.
- * @param {string} icon - Symbol.
- * @param {string} text - What it says when it is pointed at, translated.
- * @returns {string} HTML.
- */
-export const iconButton = (group, act, icon, text) => `<button type="button" class="icon-btn" data-${group}="${act}" title="${esc(text)}" aria-label="${esc(text)}">${icon}</button>`;
 
 /**
  * Lives of the list.

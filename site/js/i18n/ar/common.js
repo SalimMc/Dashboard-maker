@@ -46,4 +46,6 @@ export default {
   'Per day': 'حسب اليوم',
   'Close': 'إغلاق',
   'all time': 'كل الوقت',
+  'Pause': 'إيقاف مؤقت',
+  'Play': 'تشغيل',
 };
