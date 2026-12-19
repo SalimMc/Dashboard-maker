@@ -113,8 +113,11 @@ function wireCard(key, settings, onChange) {
     row.classList.toggle('bad', Boolean(mark.bad));
     $('.link-mark', row)?.remove();
     $('.link-field', row).insertAdjacentHTML('beforeend', pillHtml(mark));
+    const side = CARDS[key].side?.(links[i], i) ?? '';
+    if (row.dataset.side === side) return; // left in place: it may be what is being clicked
+    row.dataset.side = side;
     $('.link-modes', row)?.remove();
-    $('.link-field', row).insertAdjacentHTML('afterend', CARDS[key].side?.(links[i], i) ?? '');
+    $('.link-field', row).insertAdjacentHTML('afterend', side);
   };
   wireRows(card, '.links-fields', () => links, {
     draw: () => {
@@ -130,12 +133,12 @@ function wireCard(key, settings, onChange) {
     },
   });
   card.addEventListener('change', ({ target }) => { // a field left before the end of the wait, or what to take from a channel
+    const row = target.closest('.link-row');
+    const i = $$('.link-row', card).indexOf(row);
     if (target.type === 'radio') {
-      const row = target.closest('.link-row');
-      const i = $$('.link-row', card).indexOf(row);
       links[i] = withMode(links[i], target.value);
       $('[name=link]', row).value = links[i];
-    }
+    } else markRow(i);
     read();
   });
   card.addEventListener('error', ({ target }) => { // no picture: no such account
