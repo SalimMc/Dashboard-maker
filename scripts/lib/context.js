@@ -84,13 +84,15 @@ export function createRepoContext({ config, dir, gh, repoInfo, repo = config.tar
   });
   ids.teachers.push(teach);
 
-  const commits = once(async () => {
+  const inOrder = once(async () => { // as git walks them, which the renames of files need
     await Promise.allSettled(ids.teachers.map((t) => t())); // a repository that cannot be read must not stop the others
     await teach();
     return history().map((c) => ({ ...c, login: ids.resolve(c.name, c.email) }));
   });
 
-  const histories = once(async () => fileHistories(await commits()));
+  const commits = once(async () => [...await inOrder()].sort((a, b) => b.time - a.time)); // a rebase or an import mixes the dates of writing
+
+  const histories = once(async () => fileHistories(await inOrder()));
 
   const pulls = once(async () => (await gh.rest(`/repos/${repo}/pulls?state=all&per_page=100`, { all: true, maxItems: limits.pulls }))
     .map((p) => ({ ...p, login: ids.fromApiUser(p.user) })));

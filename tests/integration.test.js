@@ -3,6 +3,7 @@
  * a fake GitHub client, the real context and every repository analyzer.
  */
 
+import fs from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGitRepo } from './helpers/git-repo.js';
@@ -91,4 +92,14 @@ test('readText refuses paths outside the clone', () => {
   assert.equal(ctx.readText('../../etc/passwd'), null);
   assert.equal(ctx.readText('missing.txt'), null);
   assert.match(ctx.readText('app/build.gradle.kts'), /android/);
+});
+
+test('commits are sorted by the date of writing, whatever their order in git', async () => {
+  const { dir, commit } = createGitRepo();
+  for (const day of ['2026-01-20', '2026-01-02', '2026-01-10']) commit('Ann', 'ann@x.io', `${day}T10:00:00Z`, { [`${day}.js`]: 'let a;\n' });
+  const { config } = normalizeConfig({ target: 'o/app', settings: { timezone: 'UTC' } });
+  const ctx = createRepoContext({ config, dir, gh: fakeGh, repoInfo: {} });
+  const days = (await ctx.commits()).map((c) => new Date(c.time * 1000).toISOString().slice(0, 10));
+  fs.rmSync(dir, { recursive: true, force: true });
+  assert.deepEqual(days, ['2026-01-20', '2026-01-10', '2026-01-02']);
 });
