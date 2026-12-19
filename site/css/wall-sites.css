@@ -27,8 +27,6 @@
 @keyframes drift { to { transform: scale(1.08); } }
 .video-picture b { position: absolute; inset-block-start: .6em; inset-inline-start: .6em; padding: .15em .7em; border-radius: 99px; background: var(--accent); color: var(--on-accent); }
 .wall-videos strong { display: -webkit-box; overflow: hidden; font-size: 1.1em; line-height: 1.3; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-/* Player that only lists videos (js/wall/videos/player.js): out of sight but on the page, or it would not start */
-.video-reader { position: fixed; z-index: -1; inset-block-end: 0; inset-inline-start: 0; width: 200px; height: 200px; opacity: 0; pointer-events: none; }
 
 @media (max-width: 620px) {
   .wall-accounts, .wall-accounts[data-n] { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; font-size: 1em; } .wall-accounts[data-n="3"] > li:first-child { grid-column: auto; }

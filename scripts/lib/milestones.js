@@ -5,7 +5,6 @@
 
 import { isTestPath, languageOf } from '../../site/js/shared/languages.js';
 import { bursts, changed, dayTotals, FIX, moments, streakDays } from './commit-facts.js';
-import { isSolved } from './items.js';
 import { isSourcePath } from './sources.js';
 import { isoDay, unix } from './time.js';
 

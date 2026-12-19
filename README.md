@@ -10,7 +10,7 @@ sense for it, such as **Screens** for an MVVM mobile app, **Routes & API** for a
 there is a database, or **Game content** for a game. A profile gets its own dashboard: repositories,
 languages and contribution calendar. Each visitor reads it in English, French, Spanish, Czech or Arabic, in one of 21 themes, light or
 dark. A **second screen** mode turns it into a page to leave open next to the code: what happens on GitHub now, the state of
-the checks, the pull requests to review, a focus timer.
+the checks, the pull requests to review, a focus timer. A **playlist** of YouTube lives, videos and channels, chosen in the setup, plays on every page.
 
 ## Create your dashboard
 
