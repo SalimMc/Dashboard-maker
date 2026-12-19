@@ -14,7 +14,8 @@ import { createGitHub, nextLink } from '../scripts/lib/github.js';
 import { fileHistories, historyOf } from '../scripts/lib/history.js';
 import { createIdentities, isBot } from '../scripts/lib/identities.js';
 import { readConfigFile } from '../scripts/lib/output.js';
-import { median, periodSeries, zonedClock } from '../scripts/lib/time.js';
+import { periodSeries, zonedClock } from '../scripts/lib/time.js';
+import { median } from '../site/js/shared/item-stats.js';
 
 test('parseGitLog reads headers, numstat lines, binaries and merges', () => {
   const rec = (fields, lines) => `\x1e${fields.join('\x1f')}\n${lines.join('\n')}\n`;

@@ -111,18 +111,6 @@ export const perPeriod = (what) => t(`${what} per ${style.period}`);
 export const thisPeriod = (what) => t(`${what} this ${style.period}`);
 
 /**
- * Name of the period, for labels.
- * @returns {string} "Weeks" or "Months".
- */
-export const periodsName = () => (style.period === 'month' ? t('Months') : t('Weeks'));
-
-/**
- * What one point of a chart stands for, for its switch.
- * @returns {string} "Per week" or "Per month".
- */
-export const perPeriodName = () => (style.period === 'month' ? t('Per month') : t('Per week'));
-
-/**
  * An hour of the day.
  * @param {number} hour - 0 to 23.
  * @returns {string} "14:00" or "2 PM".

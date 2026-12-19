@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGitRepo } from './helpers/git-repo.js';
 import { runSections } from '../scripts/analyzers/index.js';
+import { screenPeriods } from '../scripts/analyzers/repo/screens.js';
 import { createRepoContext } from '../scripts/lib/context.js';
 import { normalizeConfig } from '../site/js/shared/config.js';
 import { detectProject } from '../site/js/shared/detect.js';
@@ -34,7 +35,7 @@ const fakeGh = {
   rest: async (p) => {
     if (p.includes('/commits')) return [{ author: { login: 'ann', avatar_url: 'a.png' }, commit: { author: { name: 'Ann', email: 'ann@x.io' } } }];
     if (p.includes('/pulls')) return [{ number: 1, title: 'Home', state: 'closed', user: { login: 'bob' }, created_at: '2026-01-06T10:00:00Z', merged_at: '2026-01-06T12:00:00Z' }];
-    if (p.includes('/issues')) return [{ number: 2, title: 'Bug', state: 'open', user: { login: 'ann' }, created_at: '2026-01-07T10:00:00Z', labels: [], assignees: [] }, { number: 1, pull_request: {} }];
+    if (p.includes('/issues')) return [{ number: 2, title: 'Bug', state: 'open', user: { login: 'ann' }, created_at: '2026-01-07T10:00:00Z', labels: [], assignees: [] }, { number: 3, title: 'Old', state: 'closed', user: { login: 'ann' }, created_at: '2026-01-07T10:00:00Z', closed_at: '2026-01-08T10:00:00Z', labels: [], assignees: [{ login: 'ci[bot]', type: 'Bot' }] }, { number: 1, pull_request: {} }];
     if (p.includes('/languages')) return { Kotlin: 120 };
     if (p.includes('/releases')) return [];
     if (p.includes('/stargazers')) return [{ starred_at: '2026-01-06T10:00:00Z' }, { starred_at: '2026-01-14T10:00:00Z' }];
@@ -57,9 +58,14 @@ test('every repository section builds from a real clone', async () => {
   const { overview, contributors, activity, screens } = Object.fromEntries(Object.entries(sections).map(([k, v]) => [k, v.data]));
   assert.deepEqual(overview.totals, { commits: 3, contributors: 2, files: 5, openPulls: 0, openIssues: 1 });
   assert.deepEqual(contributors.people.map((p) => [p.login, p.commits, p.prsMerged]), [['ann', 2, 0], ['bob', 1, 1]]);
-  assert.deepEqual(activity.commits, [2, 1]);
+  assert.deepEqual(activity.commits.slice(0, 2), [2, 1]);
+  assert.equal(activity.commits.length, activity.periods.length, 'up to now, like the periods');
+  assert.deepEqual(activity.views, {}, 'nothing to filter in a repository that is not about a person');
+  assert.deepEqual(activity.periods.flatMap((p) => p.solved).map((i) => i.people), [[]], 'a hidden bot is nobody');
   assert.equal(activity.heatmap[1][15], 1); // Bob, Tuesday 15:00 UTC
   assert.deepEqual(screens.counts, { units: 1, planned: 0, 'in-dev': 0, developed: 0, finalized: 1 });
+  const later = Math.floor(Date.now() / 1000) + 60;
+  assert.equal((await screenPeriods(ctx, later))[0].at(-1).to, later, 'what is still going on does not end when another section read it');
   assert.equal(screens.units[0].screen.creator, 'bob');
   assert.equal(screens.units[0].screen.commits, 2);
   assert.deepEqual(sections['data-model'].data.collections.map(({ name, refs, files }) => ({ name, refs, files })), [{ name: 'users', refs: 1, files: 1 }]);

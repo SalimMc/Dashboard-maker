@@ -9,9 +9,8 @@ import { focusFolder } from '../scripts/lib/sources.js';
 import { totalsByPerson } from '../scripts/analyzers/repo/contributors.js';
 import { readersFor } from '../scripts/analyzers/repo/data-model.js';
 import { assetCategories, engineOf } from '../scripts/analyzers/repo/game.js';
-import { labelCounts } from '../scripts/analyzers/repo/issues.js';
 import { summarizeNotebook } from '../scripts/analyzers/repo/notebooks.js';
-import { hoursToMerge } from '../scripts/analyzers/repo/pull-requests.js';
+import { medianHoursToMerge } from '../scripts/analyzers/repo/pull-requests.js';
 import { classifyUiFile, featureOf, findScreenUnits } from '../scripts/analyzers/repo/screens.js';
 import { daysFromEvents, streaks } from '../scripts/analyzers/user/contributions.js';
 import { languagesByRepos } from '../scripts/analyzers/user/languages.js';
@@ -34,10 +33,9 @@ test('weekdayHourMatrix uses the time zone', () => {
   assert.equal(grid.flat().reduce((a, b) => a + b), 1);
 });
 
-test('hoursToMerge and labelCounts', () => {
-  assert.deepEqual(hoursToMerge([{ created_at: '2026-01-01T00:00:00Z', merged_at: '2026-01-01T06:00:00Z' }, { created_at: '2026-01-01T00:00:00Z' }]), [6]);
-  const labels = labelCounts([{ state: 'open', labels: [{ name: 'bug', color: 'f00' }] }, { state: 'closed', labels: [{ name: 'bug', color: 'f00' }, { name: 'ui', color: '0f0' }] }]);
-  assert.deepEqual(labels, [{ name: 'bug', color: 'f00', open: 1, total: 2 }, { name: 'ui', color: '0f0', open: 0, total: 1 }]);
+test('the median time to merge leaves out what is not merged', () => {
+  assert.equal(medianHoursToMerge([{ created_at: '2026-01-01T00:00:00Z', merged_at: '2026-01-01T06:00:00Z' }, { created_at: '2026-01-01T00:00:00Z' }]), 6);
+  assert.equal(medianHoursToMerge([]), null);
 });
 
 test('countLines and the focus folder', () => {

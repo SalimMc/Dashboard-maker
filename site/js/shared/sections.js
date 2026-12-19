@@ -44,10 +44,9 @@ export const SECTIONS = [
   { id: 'projects', target: 'group', title: 'Projects', description: 'Every repository of the group with its type, activity and open work, and totals.', recommended: always },
   { id: 'contributors', target: 'repo', group: 'merged', title: 'Contributors', description: 'Commits, lines, pull requests and issues per person, and who is active each week.', recommended: always },
   { id: 'activity', target: 'repo', group: 'merged', title: 'Activity', description: 'Commits and lines per week, when the team commits (weekday × hour) and the latest commits.', recommended: always },
-  { id: 'pull-requests', target: 'repo', group: 'merged', title: 'Pull requests', description: 'Open pull requests, merges per week and time to merge.', recommended: always },
-  { id: 'issues', target: 'repo', group: 'merged', title: 'Issues', description: 'Open issues, issues opened and closed per week, labels and time to close.', recommended: always },
+  { id: 'pull-requests', target: 'repo', group: 'merged', title: 'Pull requests', description: 'Open pull requests, merges per day and time to merge.', recommended: always },
+  { id: 'issues', target: 'repo', group: 'merged', title: 'Issues', description: 'Open issues, issues opened and closed per day, labels and time to close.', recommended: always },
   { id: 'code', target: 'repo', group: 'merged', title: 'Code', description: 'Lines per language and folder, biggest files and hotspots (files changed often and recently).', recommended: always },
-  { id: 'badges', target: 'repo', group: 'merged', title: 'Badges', description: 'Who holds which record (most commits, night owl, fastest merge…), and who was there for the great moments.', recommended: always },
   { id: 'screens', target: 'repo', group: 'per-repo', title: 'Screens', description: 'UI screens paired with their ViewModels (Android, iOS, Flutter, MVVM projects).', recommended: (d) => inFamily(d, 'mobile') || d.traits.mvvm },
   { id: 'routes', target: 'repo', group: 'per-repo', title: 'Routes & API', description: 'Pages of the site and API endpoints, from file-based routing and route declarations.', recommended: hasRoutes },
   { id: 'data-model', target: 'repo', group: 'per-repo', title: 'Data model', description: 'Database tables, models, collections and migrations.', recommended: (d) => d.traits.database.length > 0 },
@@ -67,6 +66,8 @@ export const SECTIONS = [
   { id: 'work', target: 'person', title: 'Work in the repositories', description: 'Commits, lines, pull requests, issues, languages and rhythm of this person in the repositories of the dashboard.', recommended: always },
   { id: 'achievements', target: 'person', title: 'Achievements', description: 'Levels this person reaches one after the other, with their date. They are saved and never lost.', recommended: always },
   { id: 'trends', target: 'any', group: 'merged', title: 'Trends', description: 'How stars, open issues, code size, contributors (or followers) evolve, rebuilt from history and saved at every build.', recommended: always },
+  // always the last one: what people do comes first
+  { id: 'badges', target: 'repo', group: 'merged', title: 'Badges', description: 'Who holds which record (most commits, night owl, fastest merge…), and who was there for the great moments.', recommended: always },
 ];
 
 /** Profile sections, in their order on the Profile page of a group made from an account (`profileSections` of the config). */

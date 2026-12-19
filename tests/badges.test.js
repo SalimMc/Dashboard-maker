@@ -13,7 +13,7 @@ import { hourSpread, isPrime, numberRecords, periodRecords, underFullMoon } from
 import { detailRecords, titleRecords } from '../scripts/lib/badges/words.js';
 import { parseLetters, parseMessages } from '../scripts/lib/commit-details.js';
 import { createGitHub } from '../scripts/lib/github.js';
-import { draftTime, readItemFacts } from '../scripts/lib/item-facts.js';
+import { draftSpans, readItemFacts, unassignedSpans } from '../scripts/lib/item-facts.js';
 import { zonedClock } from '../scripts/lib/time.js';
 import { FIXED, UNITS } from '../site/js/sections/awards-catalog.js';
 import { FAMILIES, LIVE } from '../site/js/sections/awards-live.js';
@@ -96,7 +96,7 @@ const review = (login, state, time, comments = 0) => ({ author: user(login), sta
 const event = (type, time, more) => ({ __typename: type, createdAt: iso(time), ...more });
 const node = (number, author, reviews, events = [], more = {}) => ({
   number, createdAt: iso('2026-01-01T00:00'), mergedAt: iso('2026-01-05T00:00'), closedAt: iso('2026-01-05T00:00'), isDraft: false, additions: 10, deletions: 100, author: user(author),
-  commits: { totalCount: 1, nodes: [{ commit: { authoredDate: iso('2025-12-31T00:00') } }] }, reviews: { nodes: reviews }, timelineItems: { nodes: events }, ...more,
+  commits: { totalCount: 1, nodes: [{ commit: { authoredDate: iso('2025-12-31T00:00') } }] }, reviews: { nodes: reviews }, switches: { nodes: events.filter((e) => /Draft|Ready/.test(e.__typename)) }, timelineItems: { nodes: events.filter((e) => !/Draft|Ready/.test(e.__typename)) }, ...more,
 });
 
 test('the facts of pull requests and issues make the records about reviews', async () => {
@@ -105,7 +105,7 @@ test('the facts of pull requests and issues make the records about reviews', asy
     node(1, 'ann', [review('bot', 'COMMENTED', '2026-01-02T00:00'), review('bob', 'CHANGES_REQUESTED', '2026-01-03T12:00', 4), review('ann', 'COMMENTED', '2026-01-03T13:00', 2), review('bob', 'APPROVED', '2026-01-04T00:00')].map((r, i) => (i ? r : { ...r, author: user('bot', 'Bot') })),
       [event('ReviewRequestedEvent', '2026-01-03T11:00', { requestedReviewer: user('bob') }), event('LabeledEvent', '2026-01-01T02:00', { actor: user('ann') })]),
     node(2, 'bob', [review('ann', 'APPROVED', '2026-01-01T01:00')]),
-  ] : [{ number: 3, timelineItems: { nodes: [event('LabeledEvent', '2026-01-01T01:00', { actor: user('bob') }), event('ReopenedEvent', '2026-01-02T00:00', { actor: user('ann') })] } }]) };
+  ] : [{ number: 3, createdAt: iso('2026-01-01T00:00'), closedAt: null, assigns: { nodes: [] }, timelineItems: { nodes: [event('LabeledEvent', '2026-01-01T01:00', { actor: user('bob') }), event('ReopenedEvent', '2026-01-02T00:00', { actor: user('ann') })] } }]) };
   const facts = await readItemFacts({ gh, repo: 'o/a', limits: { pulls: 100, issues: 100 }, seen: (u) => u.login });
   const records = [...pullRecords(facts.pulls), ...reviewRecords(facts.pulls, facts.issues)];
   assert.deepEqual(ranking(records, 'sauron'), [['bob', 2], ['ann', 1]]);
@@ -132,13 +132,18 @@ test('GitHub accepts the queries', { skip: !process.env.GITHUB_TOKEN && 'needs G
   assert.deepEqual([facts.pulls.length, facts.issues.length], [50, 100]);
 });
 
-test('time spent as a draft', () => {
+test('times as a draft, and without anybody assigned', () => {
   const ready = (time) => event('ReadyForReviewEvent', time);
   const back = (time) => event('ConvertToDraftEvent', time);
   const pull = { createdAt: iso('2026-01-01T00:00'), closedAt: iso('2026-01-01T10:00'), isDraft: false };
-  assert.equal(draftTime(pull, [], 0), 0);
-  assert.equal(draftTime(pull, [ready('2026-01-01T01:00'), back('2026-01-01T09:00')], 0), 2 * 3600);
-  assert.equal(draftTime({ ...pull, isDraft: true, closedAt: null }, [], at('2026-01-01T02:00')), 2 * 3600);
+  const open = at('2026-01-01T00:00');
+  assert.deepEqual(draftSpans(pull, []), []);
+  assert.deepEqual(draftSpans(pull, [ready('2026-01-01T01:00'), back('2026-01-01T09:00')]), [[open, open + 3600], [open + 9 * 3600, open + 10 * 3600]]);
+  assert.deepEqual(draftSpans({ ...pull, isDraft: true, closedAt: null }, []), [[open, null]]);
+  const assign = (type, login, time) => ({ ...event(type, time), assignee: { login } });
+  const nodes = [assign('AssignedEvent', 'ann', '2026-01-01T01:00'), assign('AssignedEvent', 'bob', '2026-01-01T02:00'), assign('UnassignedEvent', 'ann', '2026-01-01T03:00'), assign('UnassignedEvent', 'bob', '2026-01-01T04:00'),
+    assign('AssignedEvent', 'ann', '2026-01-01T11:00')];
+  assert.deepEqual(unassignedSpans({ ...pull, assigns: { nodes } }), [[open, open + 3600], [open + 4 * 3600, open + 10 * 3600]], 'nothing counts once it is closed');
 });
 
 test('titles: long, short and shouted', () => {

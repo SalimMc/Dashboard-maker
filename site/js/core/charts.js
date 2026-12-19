@@ -44,7 +44,11 @@ export const seriesColor = (i) => css(`--cat-${(i % 8) + 1}`);
 export function drawChart(id, config) {
   const canvas = root && $(`[data-chart="${id}"]`, root);
   if (!canvas || !window.Chart) return null;
-  charts.get(id)?.destroy();
+  for (const [name, chart] of charts) {
+    if (name !== id && chart.canvas?.isConnected) continue;
+    chart.destroy(); // drawn again, or its part of the page is gone
+    charts.delete(name);
+  }
   const grid = css('--border');
   const text = css('--muted');
   const write = (v) => fmtNum(config.unsigned ? Math.abs(v) : v);
@@ -74,18 +78,21 @@ export function drawChart(id, config) {
 /** Legend under the chart, with round marks, for the full-width charts of Trends. */
 export const LEGEND_BELOW = { display: true, position: 'bottom', labels: { usePointStyle: true, pointStyle: 'circle' } };
 
+/** The same with pieces of line, for charts where a dashed line and a full one share a color. */
+export const LEGEND_DASHED = { ...LEGEND_BELOW, labels: { usePointStyle: true, pointStyle: 'line', pointStyleWidth: 30 } };
+
 /**
  * Line (or area) chart of several series sharing the same labels.
  * @param {string} id - Chart name.
  * @param {string[]} labels - X labels.
- * @param {{label: string, data: number[], color?: string}[]} series - Series; `color` replaces the one of the palette.
+ * @param {{label: string, data: number[], color?: string, dashed?: boolean}[]} series - Series; `color` replaces the one of the palette.
  * @param {{fill?: boolean, stacked?: boolean, legend?: object}} [opts] - Area, stacking and legend options.
  * @returns {object | null} The chart.
  */
 export function lineChart(id, labels, series, { fill = false, stacked = false, legend } = {}) {
-  const dataset = ({ label, data, color }, i) => ({
+  const dataset = ({ label, data, color, dashed }, i) => ({
     label, data, borderColor: color || seriesColor(i), backgroundColor: `${color || seriesColor(i)}55`, fill, tension: 0.25, cubicInterpolationMode: 'monotone',
-    pointRadius: labels.length === 1 ? 4 : 0, borderWidth: 2,
+    pointRadius: labels.length === 1 ? 4 : 0, borderWidth: 2, borderDash: dashed ? [5, 4] : [],
   });
   return drawChart(id, { type: 'line', stacked, data: { labels, datasets: series.map(dataset) }, plugins: { legend } });
 }

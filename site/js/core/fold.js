@@ -2,7 +2,7 @@
  * @file Parts of a page that can be folded. What each visitor folds is remembered in their browser.
  */
 
-import { $$, esc, fmtNum } from './format.js';
+import { $, $$, esc, fmtNum } from './format.js';
 import { t } from './i18n.js';
 
 const KEY = 'dashboard-folded';
@@ -47,15 +47,33 @@ export function foldRest(items, html, listed = LISTED) {
 }
 
 /**
- * Remembers the parts that are folded and opened.
- * @param {HTMLElement} el - Element holding the folds.
+ * Button that folds every part of a section at once, or opens them all. Wire it with wireFolds().
+ * @returns {string} HTML.
+ */
+export const foldAllButton = () => '<button type="button" class="btn end" data-fold-all></button>';
+
+/**
+ * Remembers the parts that are folded and opened, and wires the button of foldAllButton(). Call it once per drawing of the
+ * section: it also follows the parts that are drawn later.
+ * @param {HTMLElement} el - Element holding the folds, made again with each drawing.
  * @returns {void}
  */
 export function wireFolds(el) {
-  for (const part of $$('[data-fold]', el)) {
-    part.addEventListener('toggle', () => {
-      const others = folded().filter((name) => name !== part.dataset.fold);
-      localStorage.setItem(KEY, JSON.stringify(part.open ? others : [...others, part.dataset.fold]));
-    });
-  }
+  const button = $('[data-fold-all]', el);
+  const isOpen = () => $$('[data-fold]', el).some((part) => part.open);
+  const name = () => {
+    if (button) button.textContent = isOpen() ? t('Only show the board') : t('Show everything');
+  };
+  el.addEventListener('toggle', ({ target: part }) => { // it does not bubble: listened to on its way down
+    if (!part.dataset.fold) return;
+    const others = folded().filter((other) => other !== part.dataset.fold);
+    localStorage.setItem(KEY, JSON.stringify(part.open ? others : [...others, part.dataset.fold]));
+    name();
+  }, true);
+  button?.addEventListener('click', () => {
+    const open = !isOpen();
+    for (const part of $$('[data-fold]', el)) part.open = open;
+    name();
+  });
+  name();
 }

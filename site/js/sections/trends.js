@@ -1,17 +1,19 @@
 /**
  * @file Renderer of the "Trends" section (data: scripts/analyzers/trends.js).
  *
- * Shows, in order: today's value of each snapshot metric with its change over about a month, the series rebuilt
+ * Shows, under its filters and in order: today's value of each snapshot metric with its change over about a month, the series rebuilt
  * from history (complete from the first build), one chart per snapshot metric that has changed and that no rebuilt
  * series already shows, then the day by day charts (trends-daily.js).
  */
 
 import { lineChart } from '../core/charts.js';
 import { fmtDate, periodLabels } from '../core/dates.js';
-import { esc, fmtSigned } from '../core/format.js';
+import { filterBar, wireFilters } from '../core/filters.js';
+import { $, esc, fmtSigned } from '../core/format.js';
 import { count, t } from '../core/i18n.js';
 import { card, chartBox, kpis } from '../core/ui.js';
-import { dailyCards, drawDaily } from './trends-daily.js';
+import { viewOf } from '../shared/views.js';
+import { dailyCards, drawDailyCharts } from './trends-daily.js';
 
 /** Changes are measured against the latest snapshot at least this many days old (or the first one). */
 const CHANGE_DAYS = 30;
@@ -41,31 +43,48 @@ export function changeText(now, before, day) {
 }
 
 /**
- * Renders the section.
- * @param {HTMLElement} el - Section element.
- * @param {object} data - Section data.
+ * Draws the trends that fit the filters.
+ * @param {HTMLElement} el - Element to fill.
+ * @param {object | null} data - Section data, or one of its views; null when nothing fits.
  * @param {object} page - Page context.
+ * @param {boolean} whole - Whether `data` is about everything: the saved snapshots are then explained.
  * @returns {void}
  */
-export function render(el, data, page) {
+function draw(el, data, page, whole) {
+  if (!data) {
+    el.innerHTML = card(t('Trends'), `<p class="empty">${esc(t('Nothing yet.'))}</p>`);
+    return;
+  }
   const { snapshots, metrics } = data;
   const today = snapshots[snapshots.length - 1] || {};
   const ref = referenceSnapshot(snapshots);
-  const rebuilt = new Set(data.series.map((s) => s.id));
+  const rebuilt = new Set([...data.series.map((s) => s.id), data.daily && 'open']); // the backlog has its chart per day
   const changing = metrics.filter((m) => !rebuilt.has(m.series) && new Set(snapshots.map((s) => s[m.key])).size > 1);
-  const intro = snapshots.length < 2
+  const intro = !whole && snapshots.length < 2 ? '' : snapshots.length < 2
     ? t('History started on {date}. A snapshot of these numbers is saved at every build, on the "data" branch of {repo}; their charts appear from the second day.',
       { date: fmtDate(Date.parse(data.day) / 1000), repo: page.host?.repo || t('the dashboard repository') })
     : [t('{snapshots} since {date}.', { snapshots: count(snapshots.length, 'daily snapshot'), date: fmtDate(Date.parse(snapshots[0].day) / 1000) }), !changing.length && t('None of these numbers has changed yet.')].filter(Boolean).join(' ');
   el.innerHTML = `
     ${kpis(metrics.map((m) => [t(m.label), today[m.key] ?? 0, ref ? changeText(today[m.key], ref[m.key], ref.day) : '']))}
-    <p class="muted small">${esc(intro)}</p>
-    <div class="grid2">${data.series.map((s) => card(t(s.title), chartBox(`trends-${s.id}`), t(s.note))).join('')}</div>
+    ${intro && `<p class="muted small">${esc(intro)}</p>`}
+    ${data.series.length ? `<div class="grid2">${data.series.map((s) => card(t(s.title), chartBox(`trends-${s.id}`), t(s.note))).join('')}</div>` : ''}
     ${changing.length ? `<div class="grid2">${changing.map((m) => card(t(m.label), chartBox(`trends-snap-${m.key}`, true), t('daily snapshots'))).join('')}</div>` : ''}
     ${dailyCards(data, page)}`;
   const labels = periodLabels(data.weeks);
   for (const s of data.series) lineChart(`trends-${s.id}`, labels, s.lines.map((l) => ({ ...l, label: t(l.label) })), { fill: s.stacked, stacked: s.stacked });
   const days = periodLabels(snapshots.map((s) => s.day), 'day');
   for (const m of changing) lineChart(`trends-snap-${m.key}`, days, [{ label: t(m.label), data: snapshots.map((s) => s[m.key] ?? null) }]);
-  drawDaily(data);
+  drawDailyCharts(data);
+}
+
+/**
+ * Renders the section.
+ * @param {HTMLElement} el - Section element.
+ * @param {object} data - Section data; `views` in repositories and groups.
+ * @param {object} page - Page context.
+ * @returns {void}
+ */
+export function render(el, data, page) {
+  el.innerHTML = `${data.views ? filterBar(page) : ''}<div class="stack" id="trends-view"></div>`;
+  wireFilters(el, page, (filters) => draw($('#trends-view', el), viewOf(data, filters), page, !filters.repo && !filters.mine));
 }

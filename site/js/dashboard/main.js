@@ -115,7 +115,7 @@ function show(data, page, opening) {
   $('#main').innerHTML = `${section.repo ? `<div class="repo-nav">${repoNav(data.sections, section)}</div>` : ''}<div class="stack">${shown.map((s, i) => `${i ? `<h2 class="part">${esc(t(s.title))}</h2>` : ''}<section class="stack"></section>`).join('')}</div>`;
   const together = Object.fromEntries(shown.map((s) => [s.id, s.data]));
   drawIn($('#main'), opening && !isStill());
-  $$('section', $('#main')).forEach((el, i) => renderSection(el, shown[i], { ...page, together, repoHash: (repo) => repoHash(data.sections, repo) }));
+  $$('section', $('#main')).forEach((el, i) => renderSection(el, shown[i], { ...page, section: `${shown[i].id} ${shown[i].repo || ''}`, together, repoHash: (repo) => repoHash(data.sections, repo) }));
   if (opening) enter($('#main'));
 }
 
@@ -160,7 +160,7 @@ function draw(data, opening = false) {
     $('#main').innerHTML = errorCard(t('The dashboard could not be built'), data.fatal);
     return;
   }
-  show(data, { title, target: data.target, repos: reposOf(data), host: data.host, settings: data.settings, detection: data.detection, people: data.people || {} }, opening);
+  show(data, { title, target: data.target, repos: reposOf(data), host: data.host, settings: data.settings, detection: data.detection, people: data.people || {}, owner: data.owner }, opening);
 }
 
 /**

@@ -6,8 +6,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createGitHub } from '../scripts/lib/github.js';
-import { buildBoard, columnOf, linesPerPerson, reviewersOf } from '../scripts/lib/pull-board.js';
+import { columnOf, readBoard, reviewersOf } from '../scripts/lib/pull-board.js';
 import { readPullNode, readReviews } from '../scripts/lib/reviews.js';
+import { linesPerPerson } from '../site/js/shared/item-stats.js';
 import { createPeriod } from '../site/js/shared/period.js';
 
 const NOW = Date.UTC(2026, 11, 11, 12) / 1000; // Friday
@@ -59,14 +60,16 @@ test('the board: open ones, those approved and merged this week, and who did wha
     if (query.includes('statusCheckRollup')) throw new Error('Resource not accessible by integration');
     return { repository: { open: { nodes: [node(1, { commits: undefined }), node(2)] }, merged: { nodes: [node(3, approved), node(4, approved)] } } };
   } };
-  const board = await buildBoard(context(pulls, gh), NOW);
+  const { board, reviewers } = await readBoard(context(pulls, gh), NOW);
   assert.equal(board.reviewsKnown, true);
   assert.deepEqual(board.cards.map((c) => [c.n, c.column]).sort(), [[1, 'review'], [2, 'draft'], [3, 'approved']]);
   assert.equal(board.cards[0].n, 2, 'longest without activity first');
-  assert.deepEqual(board.reviewed, [{ login: 'bob', pulls: 2, add: 20, del: 4 }]);
-  assert.deepEqual(board.merged, [{ login: 'ann', pulls: 1, add: 10, del: 2 }]);
+  const done = { repo: undefined, author: 'ann', add: 10, del: 2, reviewers: ['bob'] };
+  assert.deepEqual(board.reviewed, [{ login: 'bob', ...done }, { login: 'bob', ...done }]);
+  assert.deepEqual(board.merged, [{ n: 3, login: 'ann', ...done }]);
+  assert.deepEqual([...reviewers], [['#1', []], ['#2', []], ['#3', ['bob']], ['#4', ['bob']]]);
   const group = { parts: [{ ctx: context(pulls, gh) }], period: createPeriod({ timezone: 'UTC' }) };
-  assert.equal((await buildBoard(group, NOW)).cards[0].repo, 'o/r');
+  assert.equal((await readBoard(group, NOW)).board.cards[0].repo, 'o/r');
 });
 
 test('without a token, or when GraphQL fails, sizes only', async () => {

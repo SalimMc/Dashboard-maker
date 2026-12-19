@@ -1,15 +1,15 @@
 /**
  * @file Board of the "Pull requests" section (data: scripts/lib/pull-board.js): who reviewed and merged during the
- * period, filters, and one column per review state with a card per pull request.
+ * period, and one column per review state with a card per pull request.
  */
 
 import { fmtDate, thisPeriod } from '../core/dates.js';
-import { $, $$, ago, esc, fmtNum } from '../core/format.js';
-import { filterSelect, repoFilter } from '../core/filters.js';
+import { ago, esc, fmtNum } from '../core/format.js';
 import { fold, foldRest } from '../core/fold.js';
 import { count, later, t } from '../core/i18n.js';
 import { itemLink } from '../core/links.js';
 import { avatar, label, lineChange, nameOf, person, pill, repoTag } from '../core/ui.js';
+import { linesPerPerson } from '../shared/item-stats.js';
 
 const DAY_MS = 86400000;
 /** Text and pill tone of each level of effort. */
@@ -54,16 +54,16 @@ function pullCard(c, page, staleDays) {
 
 /**
  * Whether an open pull request has had no activity for too long.
- * @param {object} c - Card.
+ * @param {{merged?: string, updated: string | number}} c - Pull request, with the date of its last activity.
  * @param {number} days - Days allowed.
  * @returns {boolean} True when it is stale.
  */
-const isStale = (c, days) => !c.merged && Date.now() - Date.parse(c.updated) > days * DAY_MS;
+export const isStale = (c, days) => !c.merged && Date.now() - new Date(c.updated) > days * DAY_MS;
 
 /**
  * People who reviewed or merged, with the lines concerned.
  * @param {string} title - Title.
- * @param {object[]} rows - board.reviewed or board.merged.
+ * @param {object[]} rows - Result of linesPerPerson().
  * @param {string} tone - Pill tone of the total.
  * @param {object} page - Page context.
  * @returns {string} HTML.
@@ -72,54 +72,31 @@ const peopleList = (title, rows, tone, page) => `<div><h3>${esc(title)} ${pill(f
   ${rows.length ? foldRest(rows, (part) => `<ul class="list">${part.map((r) => `<li>${person(r.login, page.people)}<span class="muted small grow">${esc(count(r.pulls, 'pull request'))}</span>${lineChange(r.add, r.del)}</li>`).join('')}</ul>`) : `<p class="empty">${esc(t('Nobody yet.'))}</p>`}</div>`;
 
 /**
- * Filter by person.
- * @param {string} id - Id of the selector.
- * @param {string} all - Text of the first option.
- * @param {string[]} logins - People.
+ * The board: one column per review state.
+ * @param {object} board - data.board, filtered.
  * @param {object} page - Page context.
  * @returns {string} HTML.
  */
-const peopleFilter = (id, all, logins, page) => filterSelect(id, all, [...new Set(logins)].filter(Boolean).sort().map((login) => [login, nameOf(login, page.people)]));
+function columnsOf(board, page) {
+  const columns = [['draft', t('Draft')], ['review', t('Needs review')], ['changes', t('Changes requested')],
+    ['approved', t('Approved'), t('open, or merged since {date}', { date: fmtDate(board.since) })]];
+  return columns.map(([id, title, note]) => {
+    const own = board.cards.filter((c) => c.column === id);
+    return `<section class="column"><div class="card-head"><h3>${esc(title)}</h3><span class="muted small">${fmtNum(own.length)}</span>${note ? `<span class="muted small note">${esc(note)}</span>` : ''}</div>
+      ${own.map((c) => pullCard(c, page, board.staleDays)).join('') || `<p class="empty">${esc(t('Nothing here'))}</p>`}</section>`;
+  }).join('');
+}
 
 /**
- * The board; wire it with wireBoard().
- * @param {object} board - data.board.
+ * What was reviewed and merged during the period, then the board.
+ * @param {object} board - data.board, filtered.
  * @param {object} page - Page context.
  * @returns {string} HTML.
  */
 export function boardHtml(board, page) {
   const since = t('since {date}', { date: fmtDate(board.since) });
-  return `${fold('pulls-done', thisPeriod('Reviewed and merged'), `<div class="grid2">${peopleList(thisPeriod('Reviewed'), board.reviewed, 'info', page)}
-      ${peopleList(thisPeriod('Merged'), board.merged, 'ok', page)}</div>`, { note: since, card: true })}
+  return `${fold('pulls-done', thisPeriod('Reviewed and merged'), `<div class="grid2">${peopleList(thisPeriod('Reviewed'), linesPerPerson(board.reviewed), 'info', page)}
+      ${peopleList(thisPeriod('Merged'), linesPerPerson(board.merged), 'ok', page)}</div>`, { note: since, card: true })}
     ${board.reviewsKnown ? '' : `<p class="muted small">${esc(t('Reviews and checks could not be read during this build: every open pull request is shown as waiting for a review.'))}</p>`}
-    <div class="toolbar">${repoFilter('pull-repo', page)}
-      ${peopleFilter('pull-author', t('All authors'), board.cards.map((c) => c.login), page)}
-      ${peopleFilter('pull-reviewer', t('All reviewers'), board.cards.flatMap((c) => c.reviewers.map((r) => r.login)), page)}
-      <label class="check"><input type="checkbox" id="pull-stale"> ${esc(t('Stale only ({days} without activity)', { days: `> ${count(board.staleDays, 'day')}` }))}</label></div>
-    <div class="kanban" id="pull-board"></div>`;
-}
-
-/**
- * Fills the columns and wires the filters.
- * @param {HTMLElement} el - Section element.
- * @param {object} board - data.board.
- * @param {object} page - Page context.
- * @returns {void}
- */
-export function wireBoard(el, board, page) {
-  const columns = [['draft', t('Draft')], ['review', t('Needs review')], ['changes', t('Changes requested')],
-    ['approved', t('Approved'), t('open, or merged since {date}', { date: fmtDate(board.since) })]];
-  const repo = $('#pull-repo', el); // only in a group
-  const inputs = ['#pull-author', '#pull-reviewer', '#pull-stale'].map((id) => $(id, el));
-  const draw = () => {
-    const [author, reviewer, stale] = [inputs[0].value, inputs[1].value, inputs[2].checked];
-    const cards = board.cards.filter((c) => (!repo?.value || c.repo === repo.value) && (!author || c.login === author) && (!reviewer || c.reviewers.some((r) => r.login === reviewer)) && (!stale || isStale(c, board.staleDays)));
-    $('#pull-board', el).innerHTML = columns.map(([id, title, note]) => {
-      const own = cards.filter((c) => c.column === id);
-      return `<section class="column"><div class="card-head"><h3>${esc(title)}</h3><span class="muted small">${fmtNum(own.length)}</span>${note ? `<span class="muted small note">${esc(note)}</span>` : ''}</div>
-        ${own.map((c) => pullCard(c, page, board.staleDays)).join('') || `<p class="empty">${esc(t('Nothing here'))}</p>`}</section>`;
-    }).join('');
-  };
-  for (const input of $$('.toolbar select, .toolbar input', el)) input.addEventListener('change', draw);
-  draw();
+    <div class="kanban">${columnsOf(board, page)}</div>`;
 }
