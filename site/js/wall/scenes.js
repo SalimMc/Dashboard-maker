@@ -14,7 +14,7 @@ import { counter } from '../core/motion.js';
 import { avatar, nameOf, person, repoTag } from '../core/ui.js';
 import { ACCOUNT_SCENES } from './accounts/scene.js';
 import { buddies } from './buddies.js';
-import { lastDays, orbitsOf } from './facts.js';
+import { lastDays, orbitsOf, streakOf } from './facts.js';
 import { columns, pageOf, scene } from './scene.js';
 import { goals, issues, pulls, record, reviews, year } from './scenes-owner.js';
 import { videos } from './videos/scene.js';
@@ -27,9 +27,10 @@ function today({ today: day }) {
   if (!day) return '';
   const part = day.usual ? Math.min(100, (day.n / day.usual) * 100) : day.n ? 100 : 0;
   const mood = !day.n ? t('The day is still young.') : day.n >= day.usual * 1.5 ? t('What a day!') : day.n >= day.usual ? t('Better than an ordinary day.') : t('{n} more for an ordinary day.', { n: fmtNum(day.usual - day.n) });
+  const streak = streakOf(day);
   const what = day.word === 'commit' ? count(day.n, 'commit') : count(day.n, 'contribution');
   return scene(t('Today'), `<div class="wall-day"><div class="wall-ring" style="--part:${part.toFixed(1)}%" role="img" aria-label="${esc(what)}"><b>${counter(day.n)}</b><span>${esc(what.replace(/[\d\s.,  ]+/g, ' ').trim())}</span></div>
-    <div class="wall-numbers"><p class="wall-mood">${esc(mood)}</p><dl><div><dt>${esc(t('Ordinary day'))}</dt><dd>${fmtNum(day.usual)}</dd></div><div><dt>${esc(t('Current streak'))}</dt><dd>${day.streak > 1 ? '<i class="flame">🔥</i> ' : ''}${esc(count(day.streak, 'day'))}</dd></div></dl></div></div>
+    <div class="wall-numbers"><p class="wall-mood">${esc(mood)}</p><dl><div><dt>${esc(t('Ordinary day'))}</dt><dd>${fmtNum(day.usual)}</dd></div><div><dt>${esc(day.everywhere ? t('Days in a row on GitHub') : t('Days in a row'))}</dt><dd>${streak > 1 ? '<i class="flame">🔥</i> ' : ''}${esc(count(streak, 'day'))}</dd></div></dl></div></div>
     ${skyline(day.days, (n) => (day.word === 'commit' ? count(n, 'commit') : count(n, 'contribution')))}`);
 }
 

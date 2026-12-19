@@ -31,6 +31,8 @@ export default {
   'Issue closed': 'Issue zavřeno',
   'Today': 'Dnes',
   'Ordinary day': 'Běžný den',
+  'Days in a row on GitHub': 'Dní v řadě na GitHubu',
+  'Days in a row': 'Dní v řadě',
   'The day is still young.': 'Den teprve začíná.',
   'What a day!': 'To je den!',
   'Better than an ordinary day.': 'Lepší než běžný den.',

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { eventsSince } from '../site/js/dashboard/since.js';
 import { places } from '../site/js/sections/ranking.js';
-import { dayFacts, lastDays, orbitsOf, racesOf, skiesOf, wallFacts, wallRepos } from '../site/js/wall/facts.js';
+import { dayFacts, lastDays, orbitsOf, racesOf, skiesOf, streakOf, wallFacts, wallRepos } from '../site/js/wall/facts.js';
 import { clockOf, focusAt } from '../site/js/wall/focus.js';
 import { commitEvents, itemEvents, mergeFeed, mergeOpen, nextReads, openItems, runState, searches } from '../site/js/wall/github.js';
 import { newsAmong } from '../site/js/wall/news.js';
@@ -18,11 +18,20 @@ const work = (days) => ({ target: { kind: 'user', login: 'ann' }, sections: [sec
 
 test('the day is compared with the days of work before it, and a quiet morning keeps the streak', () => {
   const data = work([['2026-12-08', 9], ['2026-12-09', 0], ['2026-12-10', 4], ['2026-12-11', 8]]);
-  const { n, usual, streak, word } = dayFacts(data, '2026-12-12');
-  assert.deepEqual({ n, usual, streak, word }, { n: 0, usual: 7, streak: 2, word: 'commit' });
-  assert.equal(dayFacts(data, '2026-12-11').streak, 2);
-  assert.equal(dayFacts(data, '2026-12-14').streak, 0);
+  const day = dayFacts(data, '2026-12-12');
+  assert.deepEqual([day.n, day.usual, streakOf(day), day.word, day.everywhere], [0, 7, 2, 'commit', false]);
+  assert.equal(streakOf({ ...day, n: 1 }), 3, 'a first commit seen live');
+  assert.equal(streakOf(dayFacts(data, '2026-12-11')), 2);
+  assert.equal(streakOf(dayFacts(data, '2026-12-14')), 0);
   assert.equal(dayFacts({ target: {}, sections: [] }, '2026-12-12'), null);
+});
+
+test('the days in a row of a person are those of GitHub, when the whole year is known', () => {
+  const data = work([['2026-12-10', 4], ['2026-12-11', 0], ['2026-12-12', 1]]);
+  const days = [['2026-12-09', 1], ['2026-12-10', 5], ['2026-12-11', 2], ['2026-12-12', 0]];
+  const on = (source) => dayFacts({ ...data, sections: [...data.sections, section('contributions', { source, days })] }, '2026-12-12');
+  assert.deepEqual([streakOf(on('graphql')), on('graphql').everywhere, on('graphql').n], [4, true, 1]);
+  assert.equal(streakOf(on('events')), 1);
 });
 
 test('the last days end today, with the live count', () => {

@@ -31,6 +31,8 @@ export default {
   'Issue closed': 'Issue fermée',
   'Today': 'Aujourd’hui',
   'Ordinary day': 'Jour ordinaire',
+  'Days in a row on GitHub': 'Jours d’affilée sur GitHub',
+  'Days in a row': 'Jours d’affilée',
   'The day is still young.': 'La journée ne fait que commencer.',
   'What a day!': 'Quelle journée !',
   'Better than an ordinary day.': 'Mieux qu’un jour ordinaire.',

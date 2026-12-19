@@ -4,6 +4,7 @@
  * shows what is theirs (owner-facts.js). Pure functions.
  */
 
+import { isWholeYear } from '../sections/profile-figures.js';
 import { parseAccount } from '../shared/link-lists.js';
 import { buddyFacts, dataOf, ownerFacts, ownerOf } from './owner-facts.js';
 import { shownVideos } from './videos/list.js';
@@ -51,8 +52,9 @@ function workDays(data) {
  * The day compared with the usual ones.
  * @param {object} data - data.json content.
  * @param {string} today - Day, YYYY-MM-DD.
- * @returns {{n: number, usual: number, streak: number, days: [string, number][], word: string} | null} Count of today, of an
- *   ordinary day of work, days in a row with some (today is not missing until it is over), and every day.
+ * @returns {{n: number, usual: number, past: number, counted: boolean, everywhere: boolean, days: [string, number][], word: string} | null}
+ *   Count of today, of an ordinary day of work, days in a row with some until yesterday, whether today has some, and every
+ *   day. The days in a row of a person are those of their GitHub profile (`everywhere`) when the whole year is known.
  */
 export function dayFacts(data, today) {
   const work = workDays(data);
@@ -60,11 +62,20 @@ export function dayFacts(data, today) {
   const before = work.days.filter(([day]) => day < today);
   const busy = before.slice(-RECENT_DAYS).map(([, n]) => n).filter(Boolean);
   const n = work.days.find(([day]) => day === today)?.[1] || 0;
-  const counts = new Map(work.days);
-  let streak = n ? 1 : 0;
-  for (let at = Date.parse(today) - 86400000; counts.get(new Date(at).toISOString().slice(0, 10)); at -= 86400000) streak++;
-  return { ...work, n, usual: busy.length ? Math.round(busy.reduce((a, b) => a + b, 0) / busy.length) : 0, streak };
+  const contributions = ownerOf(data) && dataOf(data, 'contributions');
+  const everywhere = Boolean(contributions) && isWholeYear(contributions);
+  const counts = new Map(everywhere ? contributions.days : work.days);
+  let past = 0;
+  for (let at = Date.parse(today) - 86400000; counts.get(new Date(at).toISOString().slice(0, 10)); at -= 86400000) past++;
+  return { ...work, n, usual: busy.length ? Math.round(busy.reduce((a, b) => a + b, 0) / busy.length) : 0, past, counted: Boolean(counts.get(today)), everywhere };
 }
+
+/**
+ * Days in a row with work. Today counts from its first commit, also one seen live, and is not missing until it is over.
+ * @param {{n: number, past: number, counted: boolean}} day - From dayFacts().
+ * @returns {number} Days.
+ */
+export const streakOf = ({ n, past, counted }) => past + (n || counted ? 1 : 0);
 
 /**
  * The last days, today included.
