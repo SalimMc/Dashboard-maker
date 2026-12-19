@@ -5,11 +5,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { badgeTally } from '../scripts/analyzers/repo/badges.js';
+import { savedRecords, withChanges } from '../scripts/lib/badges/changes.js';
 import { fixedBadges, jubilees } from '../scripts/lib/badges/fixed.js';
 import { liveBadges } from '../scripts/lib/badges/live.js';
 import { bursts, dayTotals, moments, prefixOf, streakDays } from '../scripts/lib/commit-facts.js';
 import { achievementsOf, keepSaved, reachedByBest, reachedByTotal } from '../scripts/lib/milestones.js';
-import { nextHistory, parseHistory } from '../scripts/lib/snapshots.js';
+import { comparableRecords, membersOf, nextHistory, parseHistory } from '../scripts/lib/snapshots.js';
 import { zonedClock } from '../scripts/lib/time.js';
 import { ACHIEVEMENTS, FIXED, UNITS } from '../site/js/sections/awards-catalog.js';
 import { LIVE } from '../site/js/sections/awards-live.js';
@@ -91,4 +92,42 @@ test('every badge has a name and a unit', () => {
   for (const b of liveBadges(work, clock, () => false)) assert.ok(UNITS[LIVE[b.id]?.[3]], b.id);
   for (const b of fixedBadges(work, { commits: true, pulls: true, issues: true })) assert.ok(FIXED[b.id], b.id);
   for (const [id, a] of Object.entries(ACHIEVEMENTS)) assert.ok(a[0] && a[1] && a[2] && UNITS[a[3]], id);
+});
+
+test('a record that changes hands says who took it, from whom, for two days', () => {
+  const badge = (...ranking) => [{ id: 'commits', ranking }];
+  const day = 86400;
+  assert.deepEqual(withChanges(badge(['ann', 3]), undefined, 0), badge(['ann', 3]), 'the first build knows nothing of before');
+  const first = savedRecords(badge(['ann', 3], ['bob', 2]));
+  assert.deepEqual(first, { commits: { holders: ['ann'] } });
+  const [taken] = withChanges(badge(['bob', 4], ['ann', 3]), first, day);
+  assert.deepEqual(taken.taken, { at: day, by: ['bob'], from: ['ann'] });
+  const next = savedRecords([taken]);
+  assert.deepEqual(withChanges(badge(['bob', 5]), next, 2 * day)[0].taken, taken.taken, 'still said at the next build');
+  assert.equal(withChanges(badge(['bob', 5]), next, 4 * day)[0].taken, undefined);
+  assert.deepEqual(withChanges(badge(['ann', 3], ['bob', 3]), first, 9)[0].taken, { at: 9, by: ['bob'], from: [] }, 'a tie takes nothing away');
+  assert.equal(withChanges(badge(['ann', 1]), {}, 9)[0].taken, undefined, 'nothing is said of a record the previous build did not know');
+});
+
+test('the records of a group are only compared between the same repositories', () => {
+  const badges = (members, login) => [{ id: 'badges', data: { members, live: [{ id: 'commits', ranking: [[login, 1]] }] } }];
+  const ctx = (...repos) => membersOf({ parts: repos.map((repo) => ({ repo })) });
+  const history = nextHistory({ snapshots: [], repos: {}, achievements: null }, badges(ctx('o/b', 'o/a'), 'ann'));
+  assert.deepEqual(comparableRecords(history, ctx('o/a', 'o/b')), { commits: { holders: ['ann'] } });
+  assert.equal(comparableRecords(history, ctx('o/a')), undefined, 'a clone failed');
+  const target = { kind: 'group', repos: ['o/a', 'o/b'] };
+  assert.deepEqual(parseHistory(JSON.stringify({ version: 1, target, ...history }), target).members, ['o/a', 'o/b']);
+  assert.equal(parseHistory(JSON.stringify({ version: 1, target, ...history }), { kind: 'repo', repo: 'o/a' }).members, undefined, 'another target');
+  assert.equal(comparableRecords({}, membersOf({})), undefined);
+});
+
+test('the holders of the records are kept per repository', () => {
+  const live = [{ id: 'commits', ranking: [['ann', 3]] }];
+  const next = nextHistory({ snapshots: [], repos: {}, achievements: null }, [{ id: 'badges', data: { live } }, { id: 'badges', repo: 'o/a', data: { live } }]);
+  assert.deepEqual(nextHistory(next, [{ id: 'badges', data: { live: [] } }]).records, next.records, 'a build that could not read them forgets nothing');
+  const file = (target) => JSON.stringify({ version: 1, target, ...next });
+  const group = { kind: 'group', repos: ['o/a'] };
+  assert.deepEqual(parseHistory(file(group), group).records, { all: { commits: { holders: ['ann'] } }, 'o/a': { commits: { holders: ['ann'] } } });
+  assert.deepEqual(Object.keys(parseHistory(file({ kind: 'group', org: 'o' }), group).records), ['o/a'], 'those of other repositories together mean nothing here');
+  assert.deepEqual(parseHistory(JSON.stringify({ version: 1, target: group, records: { all: { commits: { holders: 'ann' } } } }), group).records, { all: {} });
 });

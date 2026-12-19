@@ -11,7 +11,7 @@ import { knownFacts } from './known.js';
 import { prepareGroup, runGroupSections } from './group.js';
 import { readMusic } from './music.js';
 import { prepareRepo } from './repo-target.js';
-import { parseHistory } from './snapshots.js';
+import { comparableRecords, membersOf, parseHistory } from './snapshots.js';
 import { followTop } from './top-repos.js';
 import { runSections } from '../analyzers/index.js';
 import { defaultSections } from '../../site/js/shared/sections.js';
@@ -70,7 +70,8 @@ export async function buildDashboard(saved, { token, workDir, host, engine, hist
   }
   ctx.history = history.snapshots;
   ctx.saved = history.achievements;
-  for (const part of ctx.parts || []) part.ctx.history = history.repos[part.repo];
+  ctx.records = comparableRecords(history, membersOf(ctx));
+  for (const part of ctx.parts || []) Object.assign(part.ctx, { history: history.repos[part.repo], records: history.records?.[part.repo] });
   let sections;
   if (config.target.kind === 'group') sections = await runGroupSections(config, ctx, log);
   else {
@@ -80,5 +81,5 @@ export async function buildDashboard(saved, { token, workDir, host, engine, hist
   }
   const known = await knownFacts(ctx, detection);
   log(`${gh.calls()} API calls`);
-  return { ...base, detection, people: ctx.people || {}, sections, known, ...followed };
+  return { ...base, detection, owner: ctx.owner, people: ctx.people || {}, sections, known, ...followed };
 }

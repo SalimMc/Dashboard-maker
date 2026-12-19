@@ -136,4 +136,8 @@ export default {
   '# year': { one: '# an', other: '# ans' },
   '# badge': { one: '# badge', other: '# badges' },
   'Ranking': 'Classement',
+  '{by} took it from {from}, {when}': '{by} · pris à {from}, {when}',
+  '{by} got it, {when}': '{by} · obtenu {when}',
+  'Last 24 hours': 'Dernières 24 heures',
+  'badges that have just changed hands': 'les badges qui viennent de changer de mains',
 };

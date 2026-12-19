@@ -47,8 +47,9 @@
 .tally { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; }
 .tally strong { font-size: 24px; } .tally .small { grid-column: 1 / -1; }
 .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 14px; }
-.badge { display: flex; gap: 14px; }
-.badge-record { position: relative; cursor: pointer; }
+.badge { position: relative; display: flex; gap: 14px; }
+.badge .taken { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; } .taken .arrow { color: var(--muted); }
+.badge-record { cursor: pointer; }
 .badge-record > button { position: absolute; inset: 0; opacity: 0; } /* for the keyboard: the click is on the whole card */
 .badge-record > div { position: relative; }
 .badge-record:has(button:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }

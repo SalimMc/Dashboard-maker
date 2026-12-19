@@ -2,16 +2,19 @@
  * @file "Badges" section: who holds which record, and who was there for the great moments.
  *
  * Output:
- *   { live: [{ id, lowest?, ranking: [[login, value, shown?, partner?]] }] (10 people at most, the holder first; people with the same
+ *   { live: [{ id, lowest?, ranking: [[login, value, shown?, partner?]], taken?: { at: unix, by: [login], from: [login] } }] (10 people at most, the holder first; people with the same
  *       value as the first one hold it too; `shown`: what to write when it is not the value; `partner`: the second person of a pair),
- *       see scripts/lib/badges/live.js,
+ *       see scripts/lib/badges/live.js; `taken`: who has just taken it from whom, see scripts/lib/badges/changes.js,
  *     fixed: [{ id, n?, login, t: unix }] (oldest first), see scripts/lib/badges/fixed.js,
- *     tally: [{ login, live, fixed }] (badges of each person, most first) }
+ *     tally: [{ login, live, fixed }] (badges of each person, most first),
+ *     members?: ["owner/name"] (groups: the repositories that could be read; the holders of the records are only compared between the same ones) }
  */
 
+import { holdersOf, withChanges } from '../../lib/badges/changes.js';
 import { fixedBadges } from '../../lib/badges/fixed.js';
 import { liveBadges } from '../../lib/badges/live.js';
 import { readSources } from '../../lib/sources.js';
+import { membersOf } from '../../lib/snapshots.js';
 import { zonedClock } from '../../lib/time.js';
 import { findScreenUnits } from './screens.js';
 
@@ -29,10 +32,7 @@ export function badgeTally(live, fixed) {
     const row = rows.get(login) || rows.set(login, { login, live: 0, fixed: 0 }).get(login);
     row[kind]++;
   };
-  for (const { ranking } of live) {
-    const held = ranking.filter(([, v]) => v === ranking[0][1]).flatMap(([login, , , partner]) => [login, partner]).filter(Boolean);
-    for (const login of new Set(held)) add(login, 'live');
-  }
+  for (const badge of live) for (const login of holdersOf(badge)) add(login, 'live');
   for (const { login } of fixed) add(login, 'fixed');
   return [...rows.values()].sort((a, b) => b.live + b.fixed - a.live - a.fixed || b.live - a.live || a.login.localeCompare(b.login));
 }
@@ -77,7 +77,7 @@ export async function analyze(ctx) {
     screens: units.map((u) => histories.get(u.screen)).filter(Boolean).map((h) => ({ login: h.creator, t: h.created })),
   };
   const whole = await wholeLists(ctx.parts?.map((p) => p.ctx) || [ctx]);
-  const live = liveBadges(work, zonedClock(ctx.settings.timezone), ctx.hidden);
+  const live = withChanges(liveBadges(work, zonedClock(ctx.settings.timezone), ctx.hidden), ctx.records, Math.floor(Date.now() / 1000));
   const fixed = fixedBadges(work, whole).filter((b) => !ctx.hidden(b.login));
-  return { live: live.map((b) => ({ ...b, ranking: b.ranking.slice(0, RANKED) })), fixed, tally: badgeTally(live, fixed) };
+  return { live: live.map((b) => ({ ...b, ranking: b.ranking.slice(0, RANKED) })), fixed, tally: badgeTally(live, fixed), ...(ctx.parts && { members: membersOf(ctx) }) };
 }

@@ -136,4 +136,8 @@ export default {
   '# year': { one: '# rok', few: '# roky', many: '# roku', other: '# let' },
   '# badge': { one: '# odznak', few: '# odznaky', many: '# odznaku', other: '# odznaků' },
   'Ranking': 'Pořadí',
+  '{by} took it from {from}, {when}': '{by} – převzato od {from}, {when}',
+  '{by} got it, {when}': '{by} – získáno {when}',
+  'Last 24 hours': 'Posledních 24 hodin',
+  'badges that have just changed hands': 'odznaky, které právě změnily majitele',
 };

@@ -136,4 +136,8 @@ export default {
   '# year': { zero: '# سنة', one: 'سنة واحدة', two: 'سنتان', few: '# سنوات', many: '# سنة', other: '# سنة' },
   '# badge': { zero: '# شارة', one: 'شارة واحدة', two: 'شارتان', few: '# شارات', many: '# شارة', other: '# شارة' },
   'Ranking': 'الترتيب',
+  '{by} took it from {from}, {when}': '{by} · أُخذت من {from}، {when}',
+  '{by} got it, {when}': '{by} · نيلت {when}',
+  'Last 24 hours': 'آخر 24 ساعة',
+  'badges that have just changed hands': 'شارات انتقلت للتو إلى أصحاب جدد',
 };
