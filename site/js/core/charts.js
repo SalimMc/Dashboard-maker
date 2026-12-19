@@ -78,8 +78,11 @@ export function drawChart(id, config) {
 /** Legend under the chart, with round marks, for the full-width charts of Trends. */
 export const LEGEND_BELOW = { display: true, position: 'bottom', labels: { usePointStyle: true, pointStyle: 'circle' } };
 
-/** The same with pieces of line, for charts where a dashed line and a full one share a color. */
-export const LEGEND_DASHED = { ...LEGEND_BELOW, labels: { usePointStyle: true, pointStyle: 'line', pointStyleWidth: 30 } };
+/** The same with pieces of line, for charts where a dashed line and a full one share a color. Chart.js forgets the dashes with this mark. */
+export const LEGEND_DASHED = { ...LEGEND_BELOW, labels: {
+  usePointStyle: true, pointStyle: 'line', pointStyleWidth: 30,
+  generateLabels: (chart) => window.Chart.defaults.plugins.legend.labels.generateLabels(chart).map((item) => ({ ...item, lineDash: chart.data.datasets[item.datasetIndex].borderDash })),
+} };
 
 /**
  * Line (or area) chart of several series sharing the same labels.
