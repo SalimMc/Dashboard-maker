@@ -37,7 +37,6 @@ export default {
   'Nothing found in the files of the project.': 'لم يُعثر على شيء في ملفات المشروع.',
   '{n} unfinished': 'غير مكتمل: {n}',
   'Biggest ones': 'الأكبر',
-  'All': 'الكل',
   'Find by name': 'البحث بالاسم',
   'Kind': 'النوع',
   'Content': 'المحتوى',

@@ -37,7 +37,6 @@ export default {
   'Nothing found in the files of the project.': 'V souborech projektu se nic nenašlo.',
   '{n} unfinished': 'nedokončeno: {n}',
   'Biggest ones': 'Největší',
-  'All': 'Vše',
   'Find by name': 'Hledat podle názvu',
   'Kind': 'Druh',
   'Content': 'Obsah',

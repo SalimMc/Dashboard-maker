@@ -23,14 +23,14 @@ export const pillHtml = ({ text, picture, bad } = {}) => (picture ? `<img class=
 /**
  * Fields of a list of links, and the button that adds one.
  * @param {string[]} links - One value per field (at least one).
- * @param {{max: number, add: string, label: (n: number) => string, example: (i: number) => string, mark: (link: string) => object}} options -
- *   Most fields, text of the button, name and example of a field, and what to say about its link (see pillHtml()).
+ * @param {{max: number, add: string, label: (n: number) => string, example: (i: number) => string, mark: (link: string) => object, side?: (link: string, i: number) => string}} options -
+ *   Most fields, text of the button, name and example of a field, what to say about its link (see pillHtml()), and what comes after the field (HTML).
  * @returns {string} HTML.
  */
-export function linkRows(links, { max, add, label, example, mark }) {
+export function linkRows(links, { max, add, label, example, mark, side = () => '' }) {
   const rows = links.map((link, i) => {
     const said = mark(link);
-    return `<div class="link-row${said?.bad ? ' bad' : ''}"><div class="link-field" dir="ltr"><input type="text" name="link" value="${esc(link)}" placeholder="${esc(example(i))}" aria-label="${esc(label(i + 1))}" autocomplete="off" spellcheck="false">${pillHtml(said)}</div>
+    return `<div class="link-row${said?.bad ? ' bad' : ''}"><div class="link-field" dir="ltr"><input type="text" name="link" value="${esc(link)}" placeholder="${esc(example(i))}" aria-label="${esc(label(i + 1))}" autocomplete="off" spellcheck="false">${pillHtml(said)}</div>${side(link, i)}
       ${links.length > 1 || link.trim() ? `<button class="icon-btn remove" type="button" data-remove="${i}" aria-label="${esc(t('Remove link {n}', { n: i + 1 }))}" title="${esc(t('Remove'))}"><span>✕</span></button>` : ''}</div>`;
   });
   return `<div class="link-rows">${rows.join('')}${links.length < max ? `<button class="add-link" type="button" data-add>+ ${esc(add)}</button>` : ''}</div>`;

@@ -6,6 +6,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { linkCards, linksAlert } from '../site/js/setup/links-card.js';
+import { withMode } from '../site/js/setup/music-modes.js';
 import { buildConfig, normalizeConfig } from '../site/js/shared/config.js';
 import { LINK_LISTS, parseAccount, PLATFORMS, readLinks } from '../site/js/shared/link-lists.js';
 import { DEFAULT_SETTINGS } from '../site/js/shared/settings.js';
@@ -13,6 +14,7 @@ import { parseChannel } from '../site/js/shared/youtube-links.js';
 import { READERS } from '../site/js/wall/accounts/index.js';
 
 const target = { kind: 'user', login: 'ann' };
+const PERSONAL = Object.keys(LINK_LISTS).filter((key) => LINK_LISTS[key].personal);
 const CHANNEL = 'https://www.youtube.com/channel/UCsBjURrPoezykLs9EqgamOA';
 
 test('buddies are people, organizations or repositories, each one once', () => {
@@ -55,7 +57,7 @@ test('the config keeps the lists, and refuses what does not belong to them', () 
 });
 
 test('the cards list the links, escaped, and say what is wrong', () => {
-  const html = linkCards({ buddies: ['o/a', 'cat'], accounts: ['https://lichess.org/@/ann'], channels: ['https://www.youtube.com/@Fireship'] });
+  const html = linkCards({ buddies: ['o/a', 'cat'], accounts: ['https://lichess.org/@/ann'], channels: ['https://www.youtube.com/@Fireship'] }, PERSONAL);
   assert.equal(html.match(/name="link"/g).length, 4, 'one field per link');
   assert.match(html, /value="https:\/\/github\.com\/cat"/);
   assert.match(html, /value="https:\/\/github\.com\/o\/a"/);
@@ -63,11 +65,20 @@ test('the cards list the links, escaped, and say what is wrong', () => {
   assert.match(html, /\/o\.png/, 'a repository has the picture of its owner');
   assert.match(html, /pill">Lichess</);
   assert.match(html, /pill">YouTube</);
-  const empty = linkCards({ buddies: [], accounts: [], channels: [] });
+  const empty = linkCards({ buddies: [], accounts: [], channels: [] }, PERSONAL);
   assert.equal(empty.match(/name="link"/g).length, 3, 'an empty field to start with');
   assert.doesNotMatch(empty, /data-remove|link-mark/);
-  assert.equal(linkCards({ buddies: Array(10).fill('bob'), accounts: [], channels: [] }).match(/data-add/g).length, 2, 'a full list has no button');
+  assert.equal(linkCards({ buddies: Array(10).fill('bob'), accounts: [], channels: [] }, PERSONAL).match(/data-add/g).length, 2, 'a full list has no button');
   assert.match(linksAlert('buddies', { values: [], wrong: ['o/a'] }), /o\/a/);
   assert.match(linksAlert('channels', { values: Array(11).fill('x'), wrong: [] }), /10/);
   assert.equal(linksAlert('accounts', { values: ['x'], wrong: [] }), '');
+});
+
+test('what to take from a channel of the music is chosen next to its link, which keeps it', () => {
+  const html = linkCards({ music: ['https://www.youtube.com/@Chill/streams', 'https://www.youtube.com/watch?v=jfKfPfyJRdk'] }, ['music']);
+  assert.equal(html.match(/link-modes/g).length, 1, 'not for a video');
+  assert.match(html, /name="mode-0" value="live" checked/);
+  assert.match(html, /pill">Channel<[\s\S]*pill">Video</);
+  assert.equal(withMode('youtube.com/@Chill/streams', 'videos'), 'https://www.youtube.com/@Chill/videos');
+  assert.equal(withMode('@Chill/videos', 'all'), 'https://www.youtube.com/@Chill');
 });

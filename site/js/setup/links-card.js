@@ -1,18 +1,20 @@
 /**
- * @file Cards of the config page for the second screen of a person: their buddies, their accounts on other sites and the YouTube
- * channels they follow. Each one is a list of links (shared/link-lists.js) given one by one (link-rows.js).
+ * @file Cards of the config page that are lists of links: for a person, what their second screen follows (buddies, accounts on other
+ * sites, YouTube channels); for every dashboard, its music. Each one is a list of links (shared/link-lists.js) given one by one (link-rows.js).
  */
 
 import { pictureOf } from '../core/identity.js';
 import { $, $$, esc } from '../core/format.js';
 import { later, t } from '../core/i18n.js';
 import { LINK_LISTS, parseAccount, PLATFORMS, readLinks } from '../shared/link-lists.js';
+import { parseMusic } from '../shared/youtube-links.js';
 import { linkRows, pillHtml, wireRows } from './link-rows.js';
+import { modesHtml, withMode } from './music-modes.js';
 
 /** Time without typing after which the links are read. */
 const WAIT_MS = 600;
 
-/** Per list: title, explanation, text of the button, examples, link written in the field and mark of a link that was understood. */
+/** Per list: title, explanation, text of the button, examples, link written in the field, mark of a link that was understood, and what comes after the field. */
 const CARDS = {
   buddies: {
     title: later('Buddies'), note: later('Their new commits, pull requests and issues show up on your second screen. Paste links of people, organizations or repositories on GitHub.'), add: later('Add a buddy'),
@@ -27,6 +29,11 @@ const CARDS = {
   channels: {
     title: later('YouTube channels'), note: later('Their new videos show up on your second screen, without the Shorts.'), add: later('Add a channel'),
     examples: ['https://www.youtube.com/@…'], linkOf: (url) => url, mark: () => ({ text: 'YouTube' }),
+  },
+  music: {
+    title: later('Music'), add: later('Add a channel or a video'),
+    note: later('The playlist of your dashboard, played in this order. Paste links of YouTube videos, lives or channels; for a channel, choose between its lives, its videos or both. Without any link, there is no music.'),
+    examples: ['https://www.youtube.com/@…', 'https://www.youtube.com/watch?v=…'], linkOf: (url) => url, mark: (url) => ({ text: parseMusic(url).video ? t('Video') : t('Channel') }), side: modesHtml,
   },
 };
 
@@ -61,7 +68,7 @@ function markOf(key, link) {
  * @returns {string} HTML.
  */
 const rowsHtml = (key, links) => linkRows(links, {
-  max: LINK_LISTS[key].max, add: t(CARDS[key].add), label: (n) => `${t(CARDS[key].title)} ${n}`, example: (i) => CARDS[key].examples[i % CARDS[key].examples.length], mark: (link) => markOf(key, link),
+  max: LINK_LISTS[key].max, add: t(CARDS[key].add), label: (n) => `${t(CARDS[key].title)} ${n}`, example: (i) => CARDS[key].examples[i % CARDS[key].examples.length], mark: (link) => markOf(key, link), side: CARDS[key].side,
 });
 
 /** Links of a list, as written in the fields: one empty field without any. */
@@ -70,9 +77,10 @@ const typedLinks = (key, settings) => (settings[key].length ? settings[key].map(
 /**
  * The cards.
  * @param {Record<string, string[]>} settings - Settings.
+ * @param {string[]} [keys] - Lists to show.
  * @returns {string} HTML.
  */
-export const linkCards = (settings) => Object.entries(CARDS).map(([key, { title, note }]) => `<section class="card links-card" data-list="${key}"><div class="card-head"><div><h3>${esc(t(title))}</h3>
+export const linkCards = (settings, keys = Object.keys(CARDS)) => keys.map((key) => [key, CARDS[key]]).map(([key, { title, note }]) => `<section class="card links-card" data-list="${key}"><div class="card-head"><div><h3>${esc(t(title))}</h3>
   <p class="muted small">${esc(t(note))} ${esc(t('{max} at most. The list is public, like the rest of the configuration.', { max: LINK_LISTS[key].max }))}</p></div></div>
   <div class="links-fields">${rowsHtml(key, typedLinks(key, settings))}</div><div class="alert" role="alert" hidden></div></section>`).join('');
 
@@ -105,6 +113,8 @@ function wireCard(key, settings, onChange) {
     row.classList.toggle('bad', Boolean(mark.bad));
     $('.link-mark', row)?.remove();
     $('.link-field', row).insertAdjacentHTML('beforeend', pillHtml(mark));
+    $('.link-modes', row)?.remove();
+    $('.link-field', row).insertAdjacentHTML('afterend', CARDS[key].side?.(links[i], i) ?? '');
   };
   wireRows(card, '.links-fields', () => links, {
     draw: () => {
@@ -119,7 +129,15 @@ function wireCard(key, settings, onChange) {
       }, WAIT_MS);
     },
   });
-  card.addEventListener('change', read); // left before the end of the wait
+  card.addEventListener('change', ({ target }) => { // a field left before the end of the wait, or what to take from a channel
+    if (target.type === 'radio') {
+      const row = target.closest('.link-row');
+      const i = $$('.link-row', card).indexOf(row);
+      links[i] = withMode(links[i], target.value);
+      $('[name=link]', row).value = links[i];
+    }
+    read();
+  });
   card.addEventListener('error', ({ target }) => { // no picture: no such account
     if (!target.matches('.link-mark')) return;
     target.closest('.link-row').classList.add('bad');
@@ -130,7 +148,8 @@ function wireCard(key, settings, onChange) {
 /**
  * Wires the cards.
  * @param {object} settings - Settings, changed in place.
+ * @param {string[]} keys - Lists shown.
  * @param {() => void} onChange - Called after each change.
  * @returns {void}
  */
-export const wireLinkCards = (settings, onChange) => Object.keys(CARDS).forEach((key) => wireCard(key, settings, onChange));
+export const wireLinkCards = (settings, keys, onChange) => keys.forEach((key) => wireCard(key, settings, onChange));

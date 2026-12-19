@@ -48,4 +48,5 @@ export default {
   'all time': 'celou dobu',
   'Pause': 'Pozastavit',
   'Play': 'Přehrát',
+  'All': 'Vše',
 };

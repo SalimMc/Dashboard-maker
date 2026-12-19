@@ -48,4 +48,5 @@ export default {
   'all time': 'كل الوقت',
   'Pause': 'إيقاف مؤقت',
   'Play': 'تشغيل',
+  'All': 'الكل',
 };

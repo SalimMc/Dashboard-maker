@@ -37,7 +37,6 @@ export default {
   'Nothing found in the files of the project.': 'No se encontró nada en los archivos del proyecto.',
   '{n} unfinished': '{n} sin terminar',
   'Biggest ones': 'Los más grandes',
-  'All': 'Todo',
   'Find by name': 'Buscar por nombre',
   'Kind': 'Tipo',
   'Content': 'Contenido',

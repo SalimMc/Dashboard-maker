@@ -130,7 +130,7 @@ the build always detect the same type.
 │       └── setup/           setup: entry, state and read-target (choices), probe (GitHub reads), memory (what was
 │                            already read), ranking
 │                            (picking repositories), current (reconfiguring), link-rows (one field per link), links-page and config-page
-│                            with its cards: repos-view, display-card, links-card (buddies, accounts, channels), timezone-field, timezones
+│                            with its cards: repos-view, display-card, links-card (buddies, accounts, channels, and the music with its music-modes), timezone-field, timezones
 └── tests/                   node:test suites, including the code-rule checks
 ```
 

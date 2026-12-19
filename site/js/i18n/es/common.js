@@ -48,4 +48,5 @@ export default {
   'all time': 'todo el tiempo',
   'Pause': 'Pausa',
   'Play': 'Reproducir',
+  'All': 'Todo',
 };

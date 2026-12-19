@@ -127,4 +127,12 @@ export default {
   'Their new videos show up on your second screen, without the Shorts.': 'Jejich nová videa se ukážou na tvé druhé obrazovce, bez Shorts.',
   'Not recognized: {links}': 'Nerozpoznaný odkaz: {links}',
   'Not found on GitHub': 'Na GitHubu nenalezeno',
+  'Music': 'Hudba',
+  'Add a channel or a video': 'Přidat kanál nebo video',
+  'The playlist of your dashboard, played in this order. Paste links of YouTube videos, lives or channels; for a channel, choose between its lives, its videos or both. Without any link, there is no music.': 'Playlist tvého dashboardu, přehrávaný v tomto pořadí. Vlož odkazy na videa, živá vysílání nebo kanály na YouTube; u kanálu vyber jeho živá vysílání, videa, nebo obojí. Bez odkazů není žádná hudba.',
+  'Video': 'Video',
+  'Channel': 'Kanál',
+  'Lives': 'Živě',
+  'Videos': 'Videa',
+  'What to play from this channel': 'Co přehrávat z tohoto kanálu',
 };
