@@ -35,7 +35,7 @@ How the look of the site is organized, and how to change it without breaking a t
 | `site/js/core/choices.js`, `preferences.js` | choices drawn as segments; display preferences of the visitor |
 | `site/js/core/links.js` | links to files, commits, pull requests and issues on GitHub, for repository and group dashboards (`fileLink`, `commitUrl`, `itemLink`) |
 | `site/js/core/charts.js` | every chart: Chart.js defaults (grid, ticks, legend), `lineChart`, `barChart`, `doughnut`, `heatmap`, `calendar` |
-| `site/js/core/figures.js` | small drawings without Chart.js: skyline, sparkline, clock of 24 hours, bar of shares |
+| `site/js/core/figures.js` | small drawings without Chart.js: skyline, sparkline, clock of 24 hours, bar of shares, outlined icons |
 | `site/js/core/tint.js` | colors taken from a picture, to tint the banner of the profile |
 | `site/js/core/motion.js` | `enter()` (cards rise, numbers count up), `counter()` for such a number, `burst()` |
 | `site/js/core/media.js` | buttons of what plays: their symbols, and `drawToggle()` for one that pauses |

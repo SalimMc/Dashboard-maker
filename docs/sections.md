@@ -247,7 +247,7 @@ ones. Snapshot metrics start at the first build that includes the section.
 
 | Section | Shows | Sources |
 |---|---|---|
-| **Profile** | banner in the colors of the picture, with the numbers of the person and one bar per day; commits, active days and streak are those of the past year everywhere on GitHub, like the calendar below them, and the rest comes from the repositories of the dashboard; avatar, bio, company, location, followers, public repositories, stars and forks earned | `GET /users`, `/users/{login}/repos` |
+| **Profile** | banner in the colors of the picture, with the account's numbers on GitHub next to the name, those of the work of the person and one bar per day; commits, active days and streak are those of the past year everywhere on GitHub, like the calendar below them, and the rest comes from the repositories of the dashboard; avatar, bio, company, location, followers, public repositories, stars and forks earned | `GET /users`, `/users/{login}/repos` |
 | **Achievements** | people only: medals from bronze to diamond with the day each level was reached, how many reached each metal, and how far the next level is, see below | git log, pull requests, issues of the members, the account |
 | **Repositories** | most starred (forks excluded), recently pushed, repositories created per year, topics | `/users/{login}/repos` |
 | **Languages** | main language of every repository; bytes per language of the 15 most recently pushed | `/repos/{repo}/languages` |

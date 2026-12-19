@@ -8,6 +8,8 @@ import assert from 'node:assert/strict';
 import { analyze, languagesWritten } from '../scripts/analyzers/user/work.js';
 import { runGroupSections } from '../scripts/lib/group.js';
 import { onPage, resolveHash, tabLinks } from '../site/js/dashboard/tabs.js';
+import { socialNumbers } from '../site/js/sections/profile.js';
+import { useDictionary } from '../site/js/core/i18n.js';
 import { workFigures } from '../site/js/sections/profile-figures.js';
 import { normalizeConfig } from '../site/js/shared/config.js';
 import { createPeriod } from '../site/js/shared/period.js';
@@ -100,4 +102,13 @@ test('the banner shows the year of GitHub when it is known, the repositories of 
   assert.match(workFigures(work, year), /345[^]*past year[^]*67 days/);
   assert.match(workFigures(work, { ...year, source: 'events', kinds: null }), />12<[^]*50%[^]*2 days/);
   assert.match(workFigures(work), />12</);
+});
+
+test('the numbers of the account: each with its word, in the singular for one', () => {
+  const html = socialNumbers({ followers: 6, following: 1600, publicRepos: 11, totals: { stars: 0, forks: 1 } });
+  assert.match(html, /<dt>Followers<\/dt><dd>6<\/dd>[^]*<dd>1,600<\/dd>[^]*<b>11<\/b> repositories<[^]*<b>0<\/b> stars<[^]*<b>1<\/b> fork</);
+  assert.ok(!html.includes('undefined'), 'every icon exists');
+  useDictionary('ar', { '# fork': { one: 'نسخة واحدة', other: '# نسخة' } });
+  assert.match(socialNumbers({ followers: 0, following: 0, publicRepos: 0, totals: { stars: 0, forks: 1 } }), /<b>نسخة واحدة<\/b>/, 'a number written as a word');
+  useDictionary('en', {});
 });

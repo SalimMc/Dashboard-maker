@@ -122,6 +122,7 @@ export default {
   '# hour': { one: '# heure', other: '# heures' },
   '# draft': { one: '# brouillon', other: '# brouillons' },
   '# fork': { one: '# fork', other: '# forks' },
+  '# star': { one: '# étoile', other: '# étoiles' },
   '# source file': { one: '# fichier source', other: '# fichiers source' },
   '# daily snapshot': { one: '# relevé quotidien', other: '# relevés quotidiens' },
   'Lines added and deleted per week': 'Lignes ajoutées et supprimées par semaine',

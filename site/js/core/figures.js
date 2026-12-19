@@ -1,6 +1,6 @@
 /**
- * @file Small drawings that need no library: the skyline of daily counts, sparklines, the clock of the hours of work and
- * a bar split in shares. Like the charts, time goes from left to right in every language.
+ * @file Small drawings that need no library: the skyline of daily counts, sparklines, the clock of the hours of work,
+ * a bar split in shares and outlined icons. Like the charts, time goes from left to right in every language.
  */
 
 import { fmtDate, fmtHour } from './dates.js';
@@ -82,3 +82,17 @@ export function shareBar(parts, say = fmtNum) {
   return `<div class="shares">${parts.map((p, i) => `<i style="flex-grow:${p.value};${tone(i)}" title="${esc(`${p.name} · ${percent(p)}`)}"></i>`).join('')}</div>
     <ul class="share-legend">${parts.map((p, i) => `<li><i style="${tone(i)}"></i><span class="grow">${esc(p.name)}</span><span class="muted small">${esc(say(p.value))}</span><b>${percent(p)}</b></li>`).join('')}</ul>`;
 }
+
+/** Outlines of the icons, on a grid of 24. */
+const OUTLINES = {
+  folder: 'M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z',
+  star: 'm12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z',
+  fork: 'M8 5a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm12 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm-6 14a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM6 7v2c0 2 1 3 3 3h6c2 0 3-1 3-3V7m-6 5v5',
+};
+
+/**
+ * Small outlined icon, in the color of the text.
+ * @param {'folder'|'star'|'fork'} name - Icon.
+ * @returns {string} SVG, ignored by screen readers.
+ */
+export const icon = (name) => `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${OUTLINES[name]}"/></svg>`;

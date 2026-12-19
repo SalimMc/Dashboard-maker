@@ -122,6 +122,7 @@ export default {
   '# hour': { one: '# hodina', few: '# hodiny', many: '# hodiny', other: '# hodin' },
   '# draft': { one: '# koncept', few: '# koncepty', many: '# konceptu', other: '# konceptů' },
   '# fork': { one: '# fork', few: '# forky', many: '# forku', other: '# forků' },
+  '# star': { one: '# hvězda', few: '# hvězdy', many: '# hvězdy', other: '# hvězd' },
   '# source file': { one: '# zdrojový soubor', few: '# zdrojové soubory', many: '# zdrojového souboru', other: '# zdrojových souborů' },
   '# daily snapshot': { one: '# denní snímek', few: '# denní snímky', many: '# denního snímku', other: '# denních snímků' },
   'Lines added and deleted per week': 'Přidané a smazané řádky po týdnech',

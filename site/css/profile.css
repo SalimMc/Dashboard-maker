@@ -11,6 +11,12 @@
 .hero-facts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 12px 0 0; color: var(--muted); }
 .hero-facts a { color: var(--text); font-weight: 600; }
 .hero-bio { max-width: 62ch; margin: 10px 0 0; font-size: 16px; }
+.social { display: grid; justify-items: end; gap: 14px; color: var(--muted); }
+.social dl, .social ul { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+.social dl { gap: 10px 34px; text-align: end; } .social dl div { display: flex; flex-direction: column-reverse; }
+.social dd { margin: 0; color: var(--text); font-size: clamp(26px, 3.2vw, 38px); font-weight: 700; line-height: 1.1; letter-spacing: -.03em; }
+.social ul { gap: 8px 20px; } .social li { display: inline-flex; align-items: center; gap: 7px; }
+.social b { color: var(--text); } .social svg { color: var(--tint); }
 
 .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 24px 20px; margin: 0; }
 .figures dt { color: var(--muted); font-size: 13px; }
@@ -23,8 +29,6 @@
 .skyline i { width: 100%; border-radius: 3px 3px 0 0; background: linear-gradient(to top, color-mix(in srgb, var(--tint) 45%, var(--surface)), var(--tint)); transform-origin: bottom; animation: rise .7s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--i) * 3ms); }
 .skyline span:hover i { background: var(--text); }
 @keyframes rise { from { transform: scaleY(0); } }
-.social { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 4px 0 0; padding: 0 6px; list-style: none; color: var(--muted); }
-.social b { color: var(--text); font-size: 16px; }
 
 /* Repositories of the person */
 .projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px; }
@@ -71,4 +75,5 @@
 .share-legend li { display: flex; align-items: center; gap: 9px; }
 .share-legend i { width: 10px; height: 10px; } .share-legend .grow { flex: 1; } .share-legend b { min-width: 46px; text-align: end; font-variant-numeric: tabular-nums; }
 
+@media (max-width: 1200px) { .social { flex-basis: 100%; justify-items: start; } .social dl { text-align: start; } }
 @media (max-width: 620px) { .skyline { height: 96px; } .skyline span:nth-last-child(n+92) { display: none; } .rhythm { grid-template-columns: 1fr; } .figures { grid-template-columns: 1fr 1fr; } }
