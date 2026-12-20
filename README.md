@@ -1,16 +1,31 @@
+<div align="center">
+
+<img src="site/logo.svg" alt="" width="72">
+
 # Dashboard-maker
 
-Build a dashboard for **any public GitHub repository, profile or group of repositories** (a list, or a whole
-organization), hosted for free on GitHub Pages and
-refreshed automatically by GitHub Actions. No server, no database, no secret.
+**Turn any GitHub repository or profile into a beautiful live dashboard.**<br>
+Free, hosted on GitHub Pages, refreshed by itself. No server, no secret, no code to write.
 
-The dashboard adapts to the project: it detects what kind of project the repository is (about 70 types: Android app,
-web front end or back end, game, data science, course notes, command-line tool…) and adds the sections that make
-sense for it, such as **Screens** for an MVVM mobile app, **Routes & API** for a website, **Data model** when
-there is a database, or **Game content** for a game. A profile gets its own dashboard: repositories,
-languages and contribution calendar. Each visitor reads it in English, French, Spanish, Czech or Arabic, in one of 21 themes, light or
-dark. A **second screen** mode turns it into a page to leave open next to the code: what happens on GitHub now, the state of
-the checks, the pull requests to review, a focus timer. A **playlist** of YouTube lives, videos and channels, chosen in the setup, plays on every page.
+### [Live demo](https://salimmc.github.io/Dashboard-SalimMc/) · [Create yours](https://github.com/SalimMc/Dashboard-starter/generate) · [Documentation](docs/README.md)
+
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-7657f5)](LICENSE)
+[![Dependencies: none](https://img.shields.io/badge/dependencies-none-7657f5)](package.json)
+[![Themes: 21](https://img.shields.io/badge/themes-21-7657f5)](#make-it-yours)
+
+<a href="https://salimmc.github.io/Dashboard-SalimMc/"><img src="docs/images/demo.webp" alt="A tour of a dashboard: the profile and its achievements, the trends, a repository, the second screen and some themes" width="100%"></a>
+
+</div>
+
+## Why
+
+Most GitHub stats tools give you a picture for your README. Dashboard-maker gives you **a whole website**:
+
+- **It adapts to the project.** It recognizes about 70 types (Android app, web site, game, data science, course notes…) and adds the pages
+  that make sense: screens of an app, routes of an API, data model, notebooks.
+- **It goes into the code.** Hotspots, lines per language and per folder, tests, pull requests waiting for a review, trends over time.
+- **It is fun.** Achievements to unlock, records to take from your teammates, a galaxy of your repositories.
+- **It looks after itself.** It rebuilds every two hours, and receives new versions without any change on your side.
 
 ## Create your dashboard
 
@@ -21,8 +36,23 @@ the checks, the pull requests to review, a focus timer. A **playlist** of YouTub
 4. Paste a repository link, a profile or organization link, or several repository links, choose what to show, click
    **Save on GitHub**, then **Commit changes**.
 
-A few minutes later your dashboard is live, and it rebuilds every two hours. Step by step, with
+A few minutes later your dashboard is live. Step by step, with
 troubleshooting: [docs/getting-started.md](docs/getting-started.md).
+
+## A look inside
+
+| A page for each repository | Trends over time |
+|---|---|
+| ![Overview of an Android app: totals, detected type, frameworks and languages](docs/images/project.webp) | ![Trends: stars, contributors and lines of code over time](docs/images/trends.webp) |
+| **A second screen to leave open next to the code** | **A profile with achievements** |
+| ![Second screen: galaxy of the repositories, live events, clock and focus timer](docs/images/second-screen.webp) | ![Profile of a person: commits, lines, pull requests, streak and achievements](docs/images/profile.webp) |
+
+### Make it yours
+
+Each visitor picks one of 21 themes, light or dark, and reads the dashboard in English, French, Spanish, Czech or Arabic. The second screen has a
+focus timer, and a playlist of YouTube lives, videos and channels, chosen in the setup, plays on every page.
+
+![The themes to choose from in the settings](docs/images/themes.webp)
 
 ## What it shows
 
@@ -32,7 +62,7 @@ troubleshooting: [docs/getting-started.md](docs/getting-started.md).
 | plus, depending on the project: Screens, Routes & API, Data model, Game content, Notebooks, Courses, Components, Versions, Infrastructure, Documents, Exercises, Gallery | plus **By repository**: the pages of each one, with the tabs its code calls for | |
 
 Details: [docs/sections.md](docs/sections.md). Configuration reference:
-[docs/configuration.md](docs/configuration.md).
+[docs/configuration.md](docs/configuration.md). What it cannot know: [docs/limitations.md](docs/limitations.md).
 
 ## How it works
 
@@ -42,7 +72,9 @@ read-only, analyzes it, and deploys the static site to your Pages. Everything ru
 automatic token. Read [docs/architecture.md](docs/architecture.md) and
 [docs/decisions.md](docs/decisions.md).
 
-## Developing the engine
+## Contributing
+
+Ideas, bug reports, translations and code are welcome: [CONTRIBUTING.md](CONTRIBUTING.md). To run the engine on your computer (Node 20+, nothing to install):
 
 ```bash
 cp examples/profile.config.json dashboard.config.json
@@ -50,5 +82,9 @@ npm run build && npm run serve   # http://localhost:8080
 npm test
 ```
 
-No dependencies to install (Node 20+). Code rules, tests and layout: [docs/development.md](docs/development.md).
-All documentation: [docs/](docs/README.md).
+If Dashboard-maker is useful to you, a star helps other people find it.
+
+## License
+
+[Apache License 2.0](LICENSE) © 2026 [SalimMc](https://github.com/SalimMc). You may use, change and share the code, also commercially. If you
+redistribute it, modified or not, keep the license, the copyright and the credit of the [NOTICE](NOTICE) file.
