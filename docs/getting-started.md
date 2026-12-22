@@ -17,10 +17,12 @@ In your new repository: **Settings → Pages → Build and deployment → Source
 
 This is the only setting GitHub does not let a workflow change by itself.
 
-## 3. Run the first build
+The first build started when the repository was created, and waits 15 minutes for it.
 
-Open the **Actions** tab, pick **Build dashboard** and click **Run workflow**. After about a minute the run
-shows the address of your site (`https://<you>.github.io/<repository>/`). Because there is no configuration
+## 3. Open your site
+
+A minute or two later, the run **Build dashboard** of the **Actions** tab is green. If it failed because Pages was turned on too late, open
+it and click **Run workflow**. The run shows the address of your site (`https://<you>.github.io/<repository>/`). Because there is no configuration
 yet, the site shows the **setup page**.
 
 ## 4. Configure it on the setup page
@@ -68,7 +70,7 @@ Every key is described in [configuration.md](configuration.md).
 
 | Symptom | Fix |
 |---|---|
-| The deploy job fails with "Get Pages site failed" | Pages is not enabled, see step 2. |
+| The deploy job fails with "GitHub Pages is off" | Pages was not turned on in time: do step 2, then **Actions → Build dashboard → Run workflow**. |
 | The code of the engine is still in the repository after the first build | Harmless: the next build tries again. The step *Remove the files of the engine* of the **clean** job says why it failed. |
 | The run fails with "workflow was not found" or a permission error | The repository must be public, and **Settings → Actions → General → Workflow permissions** must allow reading. |
 | The run ends at once with "startup failure" | The workflow asks GitHub for more rights than `dashboard.yml` grants. Compare its `permissions` with [the ones listed here](workflows.md#permissions). |

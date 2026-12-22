@@ -42,3 +42,9 @@ test('the refresh loop of the copies starts itself again, and the build workflow
   assert.match(workflow('dashboard-refresh.yml'), /^ {6}refresh-workflow: dashboard-refresh\.yml$/m);
   assert.match(workflow('refresh.yml'), /build-workflow:[^]*?default: dashboard\.yml/);
 });
+
+test('the deployment waits for GitHub Pages before using it, and only when GitHub says that it is off', () => {
+  const deploy = workflow('build.yml').split(/^ {2}deploy:$/m)[1];
+  assert.ok(deploy.indexOf('Wait until GitHub Pages') < deploy.indexOf('uses: actions/configure-pages'));
+  assert.match(deploy, /\[ "\$status" = 404 \] \|\| exit 0/);
+});

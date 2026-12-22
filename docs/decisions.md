@@ -343,6 +343,6 @@ their first build removes the files of the engine from the copy ([workflows.md](
 change: the copied code never runs, apart from the cleaning. Dashboards created from the former template, Dashboard-starter, call the
 same two workflows and keep working.
 
-**Rejected**: *a separate template* (used until 2.12.3: two repositories to explain, and visitors shared between them); *leaving the engine in the
+**Rejected**: *a separate template* (used until 2.13.0: two repositories to explain, and visitors shared between them); *leaving the engine in the
 copies* (hundreds of files that look like they matter and do nothing); *a list of the files to remove* (it would be forgotten when a file is
 added, and could remove a file of the owner).

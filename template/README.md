@@ -6,9 +6,9 @@ GitHub Pages, that rebuilds by itself every 2 hours.
 ## Set up (5 minutes)
 
 1. Keep this repository **public**.
-2. **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. **Actions → Build dashboard → Run workflow**. When it is done, open the address it shows
-   (`https://<you>.github.io/<repository>/`): it is the setup page.
+2. **[Settings → Pages](../../settings/pages) → Build and deployment → Source: GitHub Actions**. The first build has already started and waits
+   15 minutes for it. Later than that, start it again: **[Actions → Build dashboard](../../actions/workflows/dashboard.yml) → Run workflow**.
+3. A minute or two later, open `https://<you>.github.io/<repository>/`: it is the setup page.
 4. Paste the link of a repository, a profile or organization, or several repository links, click **Analyze**, choose what to show, then click
    **Save on GitHub** and **Commit changes**.
 

@@ -15,7 +15,7 @@
 #                                   It declares no permissions on purpose: GitHub refuses to start the whole
 #                                   workflow when a job asks for more than the caller grants, and dashboards
 #                                   created before v1.1.0 grant `contents: read`. There, only the push fails (a warning).
-#   deploy        pages: write      publish the site to Pages.
+#   deploy        pages: write      publish the site to Pages. In a new repository, first waits until its owner has turned Pages on.
 #   readme        (the caller's)    a few shell lines, no engine code: keep a banner with the link of the site at the top of
 #                                   the caller's README, between two comments. Only commits when the banner changes. Like
 #                                   save-history, it declares no permissions. A commit made with this token starts no workflow.
@@ -154,6 +154,22 @@ jobs:
     outputs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # The automatic token may not turn Pages on. GitHub starts the first build with the repository itself, so its owner is
+      # given 15 minutes to do it, instead of a failed run to start again. Any answer but "404, no Pages" goes on at once.
+      - name: Wait until GitHub Pages is turned on (Settings, Pages, Source = GitHub Actions)
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          for try in $(seq 90); do
+            status=$(curl -sSL -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TOKEN" "https://api.github.com/repos/$REPO/pages") || status=0
+            [ "$status" = 404 ] || exit 0
+            [ "$try" != 1 ] || echo "Waiting for you: open https://github.com/$REPO/settings/pages and choose Source = GitHub Actions."
+            sleep 10
+          done
+          echo "::error title=GitHub Pages is off::Open https://github.com/$REPO/settings/pages, choose Source = GitHub Actions, then run this workflow again."
+          exit 1
+
       - uses: actions/configure-pages@v5
 
       - id: deployment

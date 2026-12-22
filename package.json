@@ -1,6 +1,6 @@
 {
   "name": "dashboard-maker",
-  "version": "2.12.3",
+  "version": "2.13.0",
   "description": "Engine that builds a static GitHub dashboard for any public repository or profile, run by a reusable GitHub Actions workflow.",
   "license": "Apache-2.0",
   "private": true,

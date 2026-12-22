@@ -37,7 +37,7 @@ Jobs, each with only the permissions it needs:
 |---|---|---|
 | **build** | `contents: read` | check out the caller's repository into `host/` and the engine into `engine/` (both without persisted credentials), set up Node 24, read the history ([below](#history)), run `node engine/scripts/build.js --out public --history history/history.json`, upload `public/` as the Pages artifact and `history.json` as the `dashboard-history` artifact (kept one day) |
 | **save-history** | the caller's | only when the build produced `history.json`: commit it to the `data` branch and push. A few shell lines, no engine code |
-| **deploy** | `pages: write`, `id-token: write` | `actions/configure-pages` then `actions/deploy-pages` into the `github-pages` environment |
+| **deploy** | `pages: write`, `id-token: write` | wait until Pages is turned on, 15 minutes at most (only in a new repository: the automatic token may not do it), `actions/configure-pages` then `actions/deploy-pages` into the `github-pages` environment |
 | **readme** | the caller's | put the link of the site at the top of the README of the caller's repository. A few shell lines, no engine code |
 
 All engine code runs in **build**, whose token cannot write anything, even to the dashboard repository. The

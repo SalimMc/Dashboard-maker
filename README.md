@@ -30,8 +30,8 @@ Most GitHub stats tools give you a picture for your README. Dashboard-maker give
 ## Create your dashboard
 
 1. **[Use this template](https://github.com/SalimMc/Dashboard-maker/generate)** to create your repository, and keep it public (a fork does not work).
-2. **Settings → Pages → Source: GitHub Actions**.
-3. **Actions → Build dashboard → Run workflow**, then open your site: it shows a setup page.
+2. In your new repository: **Settings → Pages → Source: GitHub Actions**. The first build has already started and waits for it.
+3. A minute or two later, open your site, `https://<you>.github.io/<repository>/`: it shows a setup page.
 4. Paste a repository link, a profile or organization link, or several repository links, choose what to show, click
    **Save on GitHub**, then **Commit changes**.
 
