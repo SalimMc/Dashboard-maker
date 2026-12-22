@@ -8,7 +8,7 @@ This folder documents how it works and why it is built this way.
 
 | Document | For | Content |
 |---|---|---|
-| [getting-started.md](getting-started.md) | Users | Create your own dashboard from the starter in five minutes |
+| [getting-started.md](getting-started.md) | Users | Create your own dashboard from the template in five minutes |
 | [configuration.md](configuration.md) | Users | Every key of `dashboard.config.json` |
 | [sections.md](sections.md) | Users | What each tab of the dashboard shows and where its numbers come from |
 | [project-types.md](project-types.md) | Users, contributors | How the project type is detected and which sections it enables |

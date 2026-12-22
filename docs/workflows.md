@@ -5,7 +5,7 @@ its own workflows; they then run in the dashboard repository, with its token and
 
 ## `build.yml`: build and deploy
 
-Caller (in the starter, `.github/workflows/dashboard.yml`):
+Caller (`.github/workflows/dashboard.yml` of the dashboard repository):
 
 ```yaml
 on:
@@ -65,7 +65,7 @@ repository needs no permission at all: it is public and only read.
 
 The Trends section saves one snapshot per day (stars, open issues, lines of code, followers…) for the whole dashboard and
 for each repository, the Badges sections who holds each record, the Achievements section the day of each level reached, `settings.channels` the last videos of the YouTube channels, and `settings.music` the identifiers of the channels given by their name, in `history.json` on a `data` branch **of the dashboard repository**, created by the first build. Nothing is
-written to the engine, to the starter or to the analyzed repository.
+written to the engine or to the analyzed repository.
 
 - *Read* (build job): `history.json` of the `data` branch through the contents API; none on the first build. When GitHub
   answers with an error, the dashboard is built without history and nothing is saved, so that the file is never replaced by an empty one.
@@ -100,7 +100,8 @@ GitHub delays or drops `schedule` runs (often down to one a day) and disables th
 commit. So the rhythm does not rely on cron: each run **waits**, **starts the build workflow**, then
 **starts itself again** with `workflow_dispatch`, which the automatic token is allowed to trigger.
 
-Caller (in the starter, `.github/workflows/refresh.yml`):
+Caller (`.github/workflows/dashboard-refresh.yml` of the dashboard repository; `refresh.yml` in those created from the former
+Dashboard-starter, which need no input):
 
 ```yaml
 on:
@@ -117,6 +118,8 @@ concurrency:
 jobs:
   refresh:
     uses: SalimMc/Dashboard-maker/.github/workflows/refresh.yml@v1
+    with:
+      refresh-workflow: dashboard-refresh.yml
 ```
 
 | Input | Default | Meaning |
@@ -131,6 +134,20 @@ the timer of a running loop, and they revive the loop if it stopped (a failed di
 
 The waiting job uses Actions minutes, which are free and unlimited on public repositories.
 
+## New copies of the template
+
+This repository is a template: **Use this template** copies all of it, engine included. `dashboard.yml` and `dashboard-refresh.yml` are for these
+copies, and skip their jobs in Dashboard-maker and in its forks. Before the build, the `clean` job of `dashboard.yml`:
+
+1. asks GitHub which template the repository was created from, and whether `scripts/clean-copy.js` is still there. In any other case it
+   stops: a clone pushed by hand or a cleaned copy is never touched;
+2. runs `scripts/clean-copy.js`, which removes the files that are still the same as in the first commit, puts `template/README.md` in the place of
+   the README of the engine, and commits. Files added or changed by the owner stay, as well as the license, the notice and `.github/`;
+3. pushes with the automatic token, never forced. A failure gives a warning, the dashboard is built all the same, and the next build tries again.
+
+GitHub does not let the automatic token change workflows, so `build.yml`, `refresh.yml` and `ci.yml` stay in the copies, where nothing
+starts them or their job is skipped. The owner can delete them.
+
 ## `ci.yml`
 
-Runs `npm test` on every push and pull request of the engine.
+Runs `npm test` on every push and pull request of the engine and of its forks.

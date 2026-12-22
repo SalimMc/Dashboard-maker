@@ -23,7 +23,9 @@ animations) broke nothing, so `v1` points to it and no dashboard has to change.
 
 ## Releasing
 
-1. Develop on `main`. `main` is never used by dashboards, so it may be broken for a while.
+1. Develop on `main`. Dashboards never run it, so it may be broken for a while, except what new copies of the template take from it:
+   `dashboard.yml`, `dashboard-refresh.yml`, `scripts/clean-copy.js` and `template/README.md`. The copies keep these workflows as they
+   were on that day: a release cannot correct them.
 2. When it is ready: tests pass (`npm test`), a local build of a repository and a profile works. After moving
    `v1` (step 4), check that the next run of a real dashboard succeeds: a workflow that GitHub refuses to start
    shows nothing in the engine's own tests.
@@ -46,6 +48,6 @@ Only for a change of the right column above.
 1. In `.github/workflows/build.yml` and `refresh.yml`, change the default of `engine-ref` to `v2`.
 2. Bump `CONFIG_VERSION` in `site/js/shared/config.js` if the config format changed, and accept or migrate
    version 1 files where possible.
-3. Tag the release and `v2`. Update the starter to call `@v2`.
+3. Tag the release and `v2`. Update `dashboard.yml` and `dashboard-refresh.yml` to call `@v2`.
 
 Dashboards on `@v1` keep working on the last release `v1` points to, until their owner switches.

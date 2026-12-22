@@ -1,14 +1,13 @@
 # Getting started
 
-You get your own dashboard by creating a small repository from the
-[Dashboard-starter](https://github.com/SalimMc/Dashboard-starter) template. That repository only holds two
-workflow files and, once configured, your configuration (`dashboard-configs/`). All the code comes from this engine, so
-your dashboard receives every improvement automatically.
+You get your own dashboard by creating a repository from [Dashboard-maker](https://github.com/SalimMc/Dashboard-maker), which is a template.
+The first build removes the code of the engine from your copy: it keeps the workflow files and, once configured, your configuration
+(`dashboard-configs/`). The code that runs always comes from Dashboard-maker, so your dashboard receives every improvement automatically.
 
 ## 1. Create your repository
 
-1. Open [Dashboard-starter](https://github.com/SalimMc/Dashboard-starter) and click **Use this template →
-   Create a new repository**.
+1. Open [Dashboard-maker](https://github.com/SalimMc/Dashboard-maker) and click **Use this template →
+   Create a new repository**. Do not fork it: a fork is for changing the engine, and builds no dashboard.
 2. Give it any name (for example `my-dashboard`) and keep it **Public** (GitHub Pages is free for public
    repositories, and Actions minutes are free there too).
 
@@ -51,7 +50,7 @@ The commit starts a new build. Two to five minutes later, reload your site: the 
 
 ## 5. Keep it fresh
 
-The starter includes a **Refresh dashboard** workflow that rebuilds every two hours. It starts on the first
+Your repository includes a **Refresh dashboard** workflow that rebuilds every two hours. It starts on the first
 push; you can also start it by hand from the Actions tab. See [workflows.md](workflows.md#refreshyml-rebuild-loop).
 An open dashboard takes the new data by itself every hour at five past, and when you come back to its tab: no need to reload the page.
 
@@ -70,6 +69,7 @@ Every key is described in [configuration.md](configuration.md).
 | Symptom | Fix |
 |---|---|
 | The deploy job fails with "Get Pages site failed" | Pages is not enabled, see step 2. |
+| The code of the engine is still in the repository after the first build | Harmless: the next build tries again. The step *Remove the files of the engine* of the **clean** job says why it failed. |
 | The run fails with "workflow was not found" or a permission error | The repository must be public, and **Settings → Actions → General → Workflow permissions** must allow reading. |
 | The run ends at once with "startup failure" | The workflow asks GitHub for more rights than `dashboard.yml` grants. Compare its `permissions` with [the ones listed here](workflows.md#permissions). |
 | The setup page says the 60 requests per hour are used | Come back at the time it shows, or write the config by hand from [the examples](../examples). Reconfiguring with the same repositories or account needs no request. |

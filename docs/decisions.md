@@ -20,7 +20,7 @@ acceptable use of Actions and makes abuse (spam, huge repositories) the owner's 
 
 ## 2. Reusable workflow instead of forks
 
-**Decision**: the starter holds two workflow files and the config; the code is checked out from the
+**Decision**: a dashboard repository holds two workflow files that call the engine, and the config; the code is checked out from the
 engine at build time, at the `v1` tag.
 
 **Why**: dashboards update themselves when `v1` moves, with no "Sync fork" click and no merge conflict
@@ -32,7 +32,7 @@ changes.
 
 ## 3. A missing config file means "show the setup page"
 
-**Decision**: the starter contains no `dashboard.config.json`; the build publishes the setup page until one
+**Decision**: the template contains no `dashboard.config.json`; the build publishes the setup page until one
 exists, and the setup page opens GitHub's "new file" editor pre-filled with it.
 
 **Why**: the engine never ships the file, so updates can never conflict with it, and creating it is one
@@ -89,7 +89,7 @@ date, and the code runs as written. Tests use `node:test`.
 **Decision**: the refresh workflow waits, dispatches a build, then dispatches itself.
 
 **Why**: GitHub drops many scheduled runs and disables them after 60 days without commits. This loop was
-proven on the original FestivAR dashboard. A daily cron stays in the starter only to restart the loop.
+proven on the original FestivAR dashboard. A daily cron stays in the dashboard repositories only to restart the loop.
 
 ## 11. Trends: rebuild what can be rebuilt, snapshot the rest on a `data` branch
 
@@ -333,3 +333,16 @@ Lists that the page already has (merged pull requests, solved issues) are not wr
 
 **Rejected**: *every combination built in advance* (authors × reviewers × repositories); *commits in `data.json`* (several megabytes);
 *asking GitHub from the page* (60 requests per hour).
+
+## 30. The engine is its own template
+
+**Decision**: dashboards are created from this repository with **Use this template**. Their workflows call the engine at `v1` like before, and
+their first build removes the files of the engine from the copy ([workflows.md](workflows.md#new-copies-of-the-template)).
+
+**Why**: one repository to find, to share and to star, and every dashboard says "generated from SalimMc/Dashboard-maker". The updates do not
+change: the copied code never runs, apart from the cleaning. Dashboards created from the former template, Dashboard-starter, call the
+same two workflows and keep working.
+
+**Rejected**: *a separate template* (used until 2.12.3: two repositories to explain, and visitors shared between them); *leaving the engine in the
+copies* (hundreds of files that look like they matter and do nothing); *a list of the files to remove* (it would be forgotten when a file is
+added, and could remove a file of the owner).

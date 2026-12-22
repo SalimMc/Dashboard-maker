@@ -6,8 +6,8 @@ Guide for AI coding agents and the humans driving them. Read it before changing 
 
 The engine of Dashboard-maker: it builds a static dashboard for a public GitHub repository or profile and is
 run by dashboard repositories through the reusable workflow `.github/workflows/build.yml` (see
-[docs/architecture.md](docs/architecture.md)). Users' repositories are created from
-[Dashboard-starter](https://github.com/SalimMc/Dashboard-starter).
+[docs/architecture.md](docs/architecture.md)). Users create
+their repository from this one with **Use this template**; its first build removes the engine from it (`scripts/clean-copy.js`).
 
 ## Rules
 

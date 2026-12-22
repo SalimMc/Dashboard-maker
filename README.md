@@ -7,7 +7,7 @@
 **Turn any GitHub repository or profile into a beautiful live dashboard.**<br>
 Free, hosted on GitHub Pages, refreshed by itself. No server, no secret, no code to write.
 
-### [Live demo](https://salimmc.github.io/Dashboard-SalimMc/) · [Create yours](https://github.com/SalimMc/Dashboard-starter/generate) · [Documentation](docs/README.md)
+### [Live demo](https://salimmc.github.io/Dashboard-SalimMc/) · [Create yours](https://github.com/SalimMc/Dashboard-maker/generate) · [Documentation](docs/README.md)
 
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-7657f5)](LICENSE)
 [![Dependencies: none](https://img.shields.io/badge/dependencies-none-7657f5)](package.json)
@@ -29,8 +29,7 @@ Most GitHub stats tools give you a picture for your README. Dashboard-maker give
 
 ## Create your dashboard
 
-1. Create a repository from the template **[Dashboard-starter](https://github.com/SalimMc/Dashboard-starter)**
-   (**Use this template**, keep it public).
+1. **[Use this template](https://github.com/SalimMc/Dashboard-maker/generate)** to create your repository, and keep it public (a fork does not work).
 2. **Settings → Pages → Source: GitHub Actions**.
 3. **Actions → Build dashboard → Run workflow**, then open your site: it shows a setup page.
 4. Paste a repository link, a profile or organization link, or several repository links, choose what to show, click
@@ -66,7 +65,8 @@ Details: [docs/sections.md](docs/sections.md). Configuration reference:
 
 ## How it works
 
-Your dashboard repository contains only two short workflows and its configuration (`dashboard-configs/`). Its workflow calls
+Your repository starts as a copy of this one, and its first build removes what a dashboard does not need: two short workflows and its
+configuration (`dashboard-configs/`) do all the work. Its workflow calls
 this repository's reusable workflow (`build.yml@v1`), which checks out this engine, clones the target
 read-only, analyzes it, and deploys the static site to your Pages. Everything runs with your repository's own
 automatic token. Read [docs/architecture.md](docs/architecture.md) and

@@ -5,8 +5,8 @@
 Two repositories take part in every dashboard:
 
 - **The engine** (this repository): all the code, the site, and two *reusable workflows*.
-- **A dashboard repository** (created from [Dashboard-starter](https://github.com/SalimMc/Dashboard-starter)):
-  two ten-line workflows that call the engine, and its configuration (`dashboard-configs/*.json`, or
+- **A dashboard repository** (created from this one with **Use this template**, then cleaned by its first build, see
+  [workflows.md](workflows.md#new-copies-of-the-template)): two short workflows that call the engine, and its configuration (`dashboard-configs/*.json`, or
   `dashboard.config.json`).
 
 ```mermaid
@@ -88,12 +88,15 @@ the build always detect the same type.
 ├── .github/workflows/
 │   ├── build.yml            reusable: build + deploy a dashboard (called by dashboard repositories)
 │   ├── refresh.yml          reusable: rebuild loop every N minutes
+│   ├── dashboard.yml        for the copies of this template: clean the new copy, then call build.yml
+│   ├── dashboard-refresh.yml  for the copies too: call refresh.yml
 │   └── ci.yml               tests of this repository
 ├── docs/                    this documentation
 ├── examples/                example configs
 ├── scripts/                 build side (Node, no dependencies)
 │   ├── build.js             entry point
 │   ├── serve.js             local static server
+│   ├── clean-copy.js        removes the engine from a new copy of the template (run in the copy)
 │   ├── lib/                 infrastructure: args, git, git log, GitHub client, identities, context,
 │   │   │                    file histories, time helpers, output, preload (modules of the pages), snapshots (history.json), known (facts
 │   │   │                    for the setup page),
@@ -111,6 +114,7 @@ the build always detect the same type.
 │   │   └── schema/          readers of SQL / Prisma schemas, ORM models and data classes; links between them
 │   └── analyzers/           one module per section: repo/*.js and user/*.js, registry in index.js;
 │                            trends.js serves every kind (repo/trends.js, user/trends.js); group/ for groups
+├── template/README.md       README of the dashboards created from this repository
 ├── site/                    published as is
 │   ├── index.html, setup.html, logo.svg, banner.svg (README of the dashboards)
 │   ├── flags/               one picture per language, for the language menu

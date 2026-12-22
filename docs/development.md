@@ -58,6 +58,7 @@ npm test
 | `tests/lib.test.js` | git log parser, GitHub client (fake fetch), identities, time, histories, options |
 | `tests/parsers.test.js` | routes, endpoints, SQL, Prisma, ORM models, Firestore |
 | `tests/analyzers.test.js` | pure helpers of every analyzer |
+| `tests/workflows.test.js`, `tests/clean-copy.test.js` | permissions and conditions of the workflows; what is removed from a new copy of the template |
 | `tests/integration.test.js` | a real temporary git repository through the context and every repository analyzer, with a fake API |
 | `tests/quality.test.js` | the code rules below |
 

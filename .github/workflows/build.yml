@@ -1,6 +1,6 @@
 # Reusable workflow: builds a dashboard and publishes it to GitHub Pages.
 #
-# Called from a dashboard repository (see Dashboard-starter) with:
+# Called from a dashboard repository (see dashboard.yml) with:
 #   jobs:
 #     dashboard:
 #       uses: SalimMc/Dashboard-maker/.github/workflows/build.yml@v1

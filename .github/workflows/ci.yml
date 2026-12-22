@@ -10,6 +10,8 @@ permissions:
 
 jobs:
   test:
+    # Not in the dashboards created from this template: they have no tests.
+    if: github.repository == 'SalimMc/Dashboard-maker' || github.event.repository.fork
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
