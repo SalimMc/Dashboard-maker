@@ -1,5 +1,5 @@
 /**
- * @file Live part of the second screen: the feed of what happens in the repositories, the announcement of what is new,
+ * @file Live part of the second screen: the feed of what happens in the repositories, and of what the person does elsewhere, the announcement of what is new,
  * and the state of the checks. It starts with the commits of data.json, then reads GitHub every minute (github.js).
  */
 
@@ -8,7 +8,7 @@ import { t } from '../core/i18n.js';
 import { nameOf } from '../core/ui.js';
 import { addNews, buddyEvents, buddyReads } from './buddies.js';
 import { eventLink, KINDS, newsOf, peopleOf, textOf } from './event-view.js';
-import { commitEvents, itemEvents, itemKey, mergeFeed, mergeOpen, nextReads, openItems, readGitHub, runState } from './github.js';
+import { areOthers, commitEvents, itemEvents, itemKey, mergeFeed, nextReads, openItems, readGitHub, runState } from './github.js';
 import { everyMinute } from './loop.js';
 import { newsAmong } from './news.js';
 
@@ -64,15 +64,15 @@ export function followGitHub(wall, { repos, facts, page, since, signal, onChange
   let asked = null; // reviews known from GitHub
   const showReviews = (found) => {
     const news = asked && found.find((c) => !asked.has(itemKey(c)));
-    const { items, changed } = mergeOpen(facts.waiting, found, repos);
+    const changed = areOthers(facts.waiting, found);
     asked = new Set(found.map(itemKey));
-    facts.waiting = items;
+    facts.waiting = found;
     if (changed) onChange(['reviews']);
     if (news) announce({ ...news, kind: 'review' });
   };
   const showIssues = (found) => {
-    const { items, changed } = mergeOpen(facts.me.issues, found, repos);
-    facts.me.issues = items;
+    const changed = areOthers(facts.me.issues, found);
+    facts.me.issues = found;
     if (changed) onChange(['issues']);
   };
   const met = new Set(); // news of the buddies

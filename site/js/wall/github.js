@@ -29,31 +29,44 @@ export const search = (kind, where, query, max = 20) => ({ kind, limit: 'search'
 /**
  * Searches of what happened in repositories.
  * @param {string[]} repos - Repositories.
- * @param {{commits: string, items?: string, max?: number}} options - ISO date or day the commits are read from (GitHub refuses a
- *   search of commits without any criterion), the same for pull requests and issues (any date by default), most results of each.
- * @returns {{kind: 'items'|'commits', limit: 'search', path: string}[]} What to read; nothing without repositories.
+ * @param {{commits: string, items?: string, max?: number, login?: string | null}} options - ISO date or day the commits are read from (GitHub refuses a
+ *   search of commits without any criterion), the same for pull requests and issues (any date by default), most results of each, and the person whose
+ *   public repositories are all read too.
+ * @returns {{kind: 'items'|'commits', limit: 'search', path: string}[]} What to read; nothing without repositories nor person.
  */
-export function searches(repos, { commits, items, max = 20 }) {
-  if (!repos.length) return [];
-  const all = repos.map((r) => `repo:${r}`).join(' ');
+export function searches(repos, { commits, items, max = 20, login }) {
+  const all = [...repos.map((r) => `repo:${r}`), ...(login ? [`user:${login}`] : [])].join(' ');
+  if (!all) return [];
   return [search('items', 'issues?sort=updated', items ? `${all} updated:>=${items}` : all, max), search('commits', 'commits?sort=committer-date', `${all} committer-date:>=${commits}`, max)];
 }
+
+/**
+ * Searches of what a person does in any public repository: their commits, and the pull requests and issues they take part in.
+ * @param {string} login - Person.
+ * @param {{commits: string, items?: string, max?: number}} options - As for searches().
+ * @returns {{kind: 'items'|'commits', limit: 'search', path: string}[]} What to read: the commits, then the rest.
+ */
+export const personSearches = (login, { commits, items, max }) => [
+  search('commits', 'commits?sort=committer-date', `author:${login} committer-date:>=${commits}`, max),
+  search('items', 'issues?sort=updated', `involves:${login}${items ? ` updated:>=${items}` : ''}`, max),
+];
 
 /**
  * Requests of one minute.
  * @param {number} minute - Minutes since the screen opened.
  * @param {string[]} repos - Repositories, the most active first.
  * @param {string} since - Day (YYYY-MM-DD) the commits are read from.
- * @param {string} [login] - Person the dashboard is about: the reviews asked from them and their issues are read too, in turn.
+ * @param {string} [login] - Person the dashboard is about: what they do, the reviews asked from them and their issues are read too, in any public
+ *   repository, in turn.
  * @returns {{kind: 'items'|'commits'|'reviews'|'issues'|'runs', limit: 'search'|'core', path: string}[]} What to read, and the limit it counts for.
  */
 export function nextReads(minute, repos, since, login) {
-  if (!repos.length) return [];
-  const reads = searches(repos, { commits: since });
-  const open = (kind, query) => search(kind, 'issues?sort=updated&order=asc', `${repos.map((r) => `repo:${r}`).join(' ')} is:open ${query}`);
+  const reads = searches(repos, { commits: since, login });
+  const open = (kind, query) => search(kind, 'issues?sort=updated&order=asc', `is:open ${query}`);
+  if (login) reads.push(personSearches(login, { commits: since })[minute % 2]);
   if (login && minute % 2 === 0) reads.push(open('reviews', `is:pr draft:false review-requested:${login}`));
   if (login && (minute % 2 || !minute)) reads.push(open('issues', `is:issue assignee:${login}`));
-  if (minute % CHECKS_EVERY === 0) reads.push({ kind: 'runs', limit: 'core', path: `/repos/${repos[0]}/actions/runs?event=push&per_page=1` });
+  if (repos.length && minute % CHECKS_EVERY === 0) reads.push({ kind: 'runs', limit: 'core', path: `/repos/${repos[0]}/actions/runs?event=push&per_page=1` });
   return reads;
 }
 
@@ -74,16 +87,12 @@ export const openItems = (items) => items.map((i) => ({
 export const itemKey = ({ repo, n }) => `${repo}#${n}`;
 
 /**
- * Replaces the items of the repositories that are read live, and keeps those of the others.
- * @param {object[] | null} known - Items shown.
+ * Whether the items just read are not the ones shown.
+ * @param {object[] | null} known - Items shown; null when they were not known.
  * @param {object[]} found - Items just read.
- * @param {string[]} repos - Repositories read.
- * @returns {{items: object[], changed: boolean}} The items to show, and whether they are not the same ones as before.
+ * @returns {boolean} False for the same ones in another order.
  */
-export function mergeOpen(known, found, repos) {
-  const items = [...found, ...(known || []).filter((i) => i.repo && !repos.includes(i.repo))];
-  return { items, changed: !known || items.map(itemKey).sort().join() !== known.map(itemKey).sort().join() };
-}
+export const areOthers = (known, found) => !known || found.map(itemKey).sort().join() !== known.map(itemKey).sort().join();
 
 /**
  * Last thing that happened to each pull request and issue.

@@ -10,7 +10,7 @@ import { shownVideos } from './videos/list.js';
 
 /** Days the usual day is computed on. */
 const RECENT_DAYS = 28;
-const MAX_REPOS = 10;
+const MAX_REPOS = 30;
 const MAX_PLANETS = 8;
 const MAX_RUNNERS = 6;
 /** Hotspots kept, shown a few at a time. */
@@ -23,7 +23,7 @@ const MY_SHARE = 25;
 /**
  * Repositories followed live: those with the most commits in the current period first, then the ones pushed last.
  * @param {object} data - data.json content.
- * @returns {string[]} "owner/name", ten at most.
+ * @returns {string[]} "owner/name", 30 at most: one search covers them.
  */
 export function wallRepos(data) {
   const { target, known = {} } = data;

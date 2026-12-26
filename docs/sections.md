@@ -191,7 +191,7 @@ stars chart comes from the daily snapshots.
 
 Above the sections, a strip counts the commits, pull requests and issues that moved on GitHub after the build, and lists the last 12 when it
 is opened. It stays hidden while nothing happened. The page reads them from the GitHub API every minute while it is
-visible, and announces in a corner what has just happened, also on the Settings page; the numbers of the sections wait for the next build. See [decision 23](decisions.md).
+visible, in the same places as the second screen, and announces in a corner what has just happened, also on the Settings page; the numbers of the sections wait for the next build. See [decision 23](decisions.md).
 
 ## Second screen
 
@@ -206,14 +206,14 @@ holds the section it comes from.
 | News from your buddies (a person, with `settings.buddies`) | the last 7 days. People: what they did in any public repository. Repositories and organizations: what happened there, without the bots, and the last release of a repository when it is less than 30 days old. Commits are put together per repository ("≥" from 30 on: there can be more), pull requests and issues show when they were opened and how they ended; as many rows as fit, at most three per buddy before the others | GitHub API: pull requests and issues of the people every two minutes, commits of three people every two minutes, one repository or organization per minute; the releases come from the build |
 | Your accounts (a person, with `settings.accounts`) | four accounts per scene, with what changed since the last visit. Chess.com: ratings, best ones, games, followers, last games; Lichess: ratings, progress, games; GitHub: followers and repositories; GitLab: public activity; Stack Overflow: reputation, gain of the day, badges; Discord: members and people online. A game, a new follower, reputation, a badge, an activity or a new member (servers up to 1,000 members) is announced in large, with who the follower is on GitHub (up to 100 followers) | public API of each site: Chess.com and Lichess every 5 minutes, GitHub, GitLab and Discord every 10, Stack Overflow every 15; shared between the accounts of a same site |
 | New videos (a person, with `settings.channels`) | the last videos of the channels without the Shorts, four per channel at most; a new one is announced in large, and a click opens it | the build, then the YouTube player, one channel per minute and each one every 5 minutes at most |
-| Live on GitHub | commits, pull requests and issues; what is new is announced in large | GitHub API, every minute |
+| Live on GitHub | commits, pull requests and issues of up to 30 repositories of the dashboard; for a person, also of all their public repositories, and what they do in any other public one (their commits, the pull requests and issues they take part in). Private repositories cannot be read. What is new is announced in large | GitHub API, every minute |
 | Edge of the screen | green, red or orange: last run of the checks on a push, in the most active repository; only a failure is also written, under the time | GitHub API, every two minutes |
 | Focus | 25 minutes of work, 5 of rest; goes on when the page is reloaded | the browser |
 | Music | a button next to the timer opens the list, in the column or enlarged; what is picked plays in the corner, above the timer. It is the same [music](#the-music) as on the other pages | the YouTube player, when the list is opened |
 
 The dashboard of a person, or of a group with an `account`, only shows what is theirs: the reviews asked from them and not yet given, the records they
 hold or where they are second or third, their own days, hours and projects, and the hotspots they wrote at least a quarter of. Only the race of commits
-compares everybody, in their repositories. Reviews and issues are read again from GitHub every two minutes, in the ten repositories followed live.
+compares everybody, in their repositories. Reviews and issues are read again from GitHub every two minutes, in every public repository.
 
 The controls leave after three seconds without moving the pointer. Arrows change the scene, space pauses, F is for full screen. The screen does not go to sleep while the page is visible, where the browser
 allows it. See [decision 23](decisions.md).

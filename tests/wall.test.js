@@ -7,8 +7,9 @@ import { test } from 'node:test';
 import { eventsSince } from '../site/js/dashboard/since.js';
 import { places } from '../site/js/sections/ranking.js';
 import { dayFacts, lastDays, orbitsOf, racesOf, skiesOf, streakOf, wallFacts, wallRepos } from '../site/js/wall/facts.js';
+import { buddyReads } from '../site/js/wall/buddies.js';
 import { clockOf, focusAt } from '../site/js/wall/focus.js';
-import { commitEvents, itemEvents, mergeFeed, mergeOpen, nextReads, openItems, runState, searches } from '../site/js/wall/github.js';
+import { areOthers, commitEvents, itemEvents, mergeFeed, nextReads, openItems, personSearches, runState, searches } from '../site/js/wall/github.js';
 import { newsAmong } from '../site/js/wall/news.js';
 import { SCENES } from '../site/js/wall/scenes.js';
 
@@ -95,8 +96,14 @@ test('reads stay well under the limits of a connection, and cover every reposito
 
 test('the reviews and the issues of a person are read in turn', () => {
   const kinds = [0, 1, 2].map((minute) => nextReads(minute, ['o/a'], '2026-12-01', 'ann').map((r) => r.kind));
-  assert.deepEqual(kinds, [['items', 'commits', 'reviews', 'issues', 'runs'], ['items', 'commits', 'issues'], ['items', 'commits', 'reviews', 'runs']]);
-  assert.match(decodeURIComponent(nextReads(0, ['o/a'], '2026-12-01', 'ann')[2].path), /repo:o\/a is:open is:pr draft:false review-requested:ann$/);
+  assert.deepEqual(kinds, [['items', 'commits', 'commits', 'reviews', 'issues', 'runs'], ['items', 'commits', 'items', 'issues'], ['items', 'commits', 'commits', 'reviews', 'runs']]);
+  const paths = [0, 1].flatMap((minute) => nextReads(minute, ['o/a'], '2026-12-01', 'ann')).map((r) => decodeURIComponent(r.path));
+  assert.ok(paths[0].endsWith('q=repo:o/a user:ann'), 'every public repository of the person');
+  assert.ok(paths[2].endsWith('q=author:ann committer-date:>=2026-12-01') && paths[8].endsWith('q=involves:ann'), 'what they do elsewhere');
+  assert.ok(paths[3].endsWith('q=is:open is:pr draft:false review-requested:ann'));
+  assert.deepEqual(nextReads(0, [], '2026-12-01', 'ann').map((r) => r.kind), ['items', 'commits', 'commits', 'reviews', 'issues'], 'a person without repositories');
+  const busiest = Array.from({ length: 12 }, (_, m) => [...nextReads(m, ['o/a'], '2026-12-01', 'ann'), ...buddyReads(m, { people: ['b', 'c', 'd', 'e'], places: ['o', 'p/q'] })].filter((r) => r.limit === 'search').length);
+  assert.ok(Math.max(...busiest) <= 10, 'searches allowed per minute');
   const [open] = openItems([{ number: 7, title: 'x', user: { login: 'bob' }, repository_url: 'https://api.github.com/repos/o/a', created_at: 'c', updated_at: 'u' }]);
   assert.deepEqual([open.n, open.repo, open.login, open.updated], [7, 'o/a', 'bob', 'u']);
 });
@@ -146,19 +153,19 @@ test('the strip of the pages counts what happened after the build only', () => {
     item(3, { pull_request: { merged_at: '2026-12-02T00:00:00Z' }, state: 'closed' }), // a comment on a pull request merged before
   ] };
   const commits = { total_count: 2, items: [commit('new', '2026-12-12T13:00:00.000+01:00'), commit('old', '2026-12-12T09:59:00Z')] };
-  const found = eventsSince({ items, commits }, since);
+  const answers = [{ kind: 'items', data: items }, { kind: 'commits', data: commits }];
+  const found = eventsSince([...answers, ...answers], since); // the same things in two searches count once
   assert.deepEqual([found.commits, found.pulls, found.issues, found.events[0].id], [1, 1, 1, 'new']);
-  assert.equal(eventsSince({ commits: { ...commits, total_count: 250 } }, since).commits, 250);
-  assert.deepEqual(eventsSince({}, since).events, []);
-  const paths = searches(['o/a'], { commits: since, items: since, max: 100 }).map((r) => decodeURIComponent(r.path));
+  assert.equal(eventsSince([{ kind: 'commits', data: { ...commits, total_count: 250 } }], since).commits, 250);
+  assert.deepEqual(eventsSince([], since).events, []);
+  const from = { commits: since, items: since, max: 100 };
+  const paths = [...searches(['o/a'], from), ...personSearches('ann', from)].map((r) => decodeURIComponent(r.path));
   assert.ok(paths.every((path) => path.includes(`:>=${since}`) && path.includes('per_page=100')));
 });
 
-test('items read live replace those of their repositories only', () => {
+test('a scene changes when its items are others, not when their order is', () => {
   const [a, b, c] = [{ repo: 'o/a', n: 1 }, { repo: 'o/b', n: 2 }, { repo: 'o/a', n: 3 }];
-  assert.deepEqual(mergeOpen([a, b], [c], ['o/a']), { items: [c, b], changed: true });
-  assert.equal(mergeOpen([b, a], [a], ['o/a']).changed, false);
-  assert.deepEqual(mergeOpen(null, [], ['o/a']), { items: [], changed: true });
+  assert.deepEqual([areOthers([a, b], [c, b]), areOthers([b, a], [a, b]), areOthers(null, [])], [true, false, true]);
 });
 
 test('what happens is announced once, whatever the page', () => {

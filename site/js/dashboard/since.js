@@ -9,8 +9,9 @@ import { count, t } from '../core/i18n.js';
 import { wallRepos } from '../wall/facts.js';
 import { newsOf } from '../wall/event-view.js';
 import { eventRow } from '../wall/feed.js';
-import { commitEvents, itemEvents, readGitHub, searches } from '../wall/github.js';
+import { commitEvents, itemEvents, personSearches, readGitHub, searches } from '../wall/github.js';
 import { createNews, newsAmong } from '../wall/news.js';
+import { ownerOf } from '../wall/owner-facts.js';
 
 const PERIOD = 60000;
 /** Most results read for each search: the most GitHub gives at once. */
@@ -20,18 +21,19 @@ const ROWS = 12;
 
 /**
  * What happened since a date.
- * @param {{items?: object, commits?: object}} answers - Answers of the searches (js/wall/github.js).
+ * @param {{kind: 'items'|'commits', data: object}[]} answers - Answers of the searches (js/wall/github.js); they can hold the same things.
  * @param {string} since - ISO date.
  * @returns {{commits: number, pulls: number, issues: number, events: object[]}} Commits, pull requests and issues touched, and the
  *   events, newest first.
  */
-export function eventsSince({ items, commits }, since) {
-  const after = (events) => events.filter((e) => Date.parse(e.time) > Date.parse(since));
-  const touched = after(itemEvents(items?.items || []));
-  const made = after(commitEvents(commits?.items || []));
+export function eventsSince(answers, since) {
+  const of = (kind) => answers.filter((a) => a.kind === kind).map((a) => a.data);
+  const after = (events) => [...new Map(events.map((e) => [e.id, e])).values()].filter((e) => Date.parse(e.time) > Date.parse(since));
+  const touched = after(of('items').flatMap((data) => itemEvents(data.items)));
+  const made = after(of('commits').flatMap((data) => commitEvents(data.items)));
   const pulls = touched.filter((e) => e.pull).length;
   return {
-    commits: commits?.total_count > MAX ? commits.total_count : made.length, // beyond a page, merge commits are counted too
+    commits: Math.max(made.length, ...of('commits').map((data) => data.total_count).filter((n) => n > MAX)), // beyond a page, merge commits are counted too
     pulls,
     issues: touched.length - pulls,
     events: [...touched, ...made].sort((a, b) => Date.parse(b.time) - Date.parse(a.time)),
@@ -51,13 +53,13 @@ export function watchSince(box, corner) {
   let data = null;
   let page;
   let silent = false;
-  let answers = {}; // of the searches, for the data built at `version`
+  let answers = new Map(); // of the searches, by path, for the data built at `version`
   let version;
   let readAt = 0;
   let until = 0; // when GitHub refuses
 
   const draw = () => {
-    const { commits, pulls, issues, events } = data ? eventsSince(answers, version) : { events: [] };
+    const { commits, pulls, issues, events } = data ? eventsSince([...answers.values()], version) : { events: [] };
     const news = newsAmong(events, started);
     if (news) announce(newsOf(news, page));
     box.hidden = silent || !events.length;
@@ -70,10 +72,12 @@ export function watchSince(box, corner) {
     if (!data || document.hidden || Date.now() < Math.max(readAt + PERIOD, until)) return;
     readAt = Date.now();
     const asked = version;
-    for (const { kind, path } of searches(wallRepos(data), { commits: asked, items: asked, max: MAX })) {
+    const login = ownerOf(data);
+    const from = { commits: asked, items: asked, max: MAX };
+    for (const { kind, path } of [...searches(wallRepos(data), { ...from, login }), ...(login ? personSearches(login, from) : [])]) {
       const answer = await readGitHub(path);
       if (version !== asked) return; // newer data arrived
-      if (answer.data) answers[kind] = answer.data;
+      if (answer.data) answers.set(path, { kind, data: answer.data });
       if (answer.until) {
         until = answer.until;
         break;
@@ -87,7 +91,7 @@ export function watchSince(box, corner) {
   return (next, context, { quiet = false } = {}) => {
     if (next && next.generatedAt !== version) {
       version = next.generatedAt;
-      answers = {};
+      answers = new Map();
       readAt = 0;
     }
     data = next;
