@@ -34,6 +34,8 @@ export default {
   'last push {when}': 'poslední push {when}',
   'Commits per week': 'Commity po týdnech',
   'Commits per month': 'Commity po měsících',
+  'Contributions per week': 'Příspěvky po týdnech',
+  'Contributions per month': 'Příspěvky po měsících',
   'Toggle theme': 'Přepnout motiv',
   '{language} project': 'Projekt {language}',
   '{n} more': 'Dalších {n}',

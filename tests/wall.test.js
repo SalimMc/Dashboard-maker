@@ -26,12 +26,15 @@ test('the day is compared with the days of work before it, and a quiet morning k
   assert.equal(dayFacts({ target: {}, sections: [] }, '2026-12-12'), null);
 });
 
-test('the days in a row of a person are those of GitHub, when the whole year is known', () => {
+test('the days of a person are those of their GitHub profile, when the whole year is known', () => {
   const data = work([['2026-12-10', 4], ['2026-12-11', 0], ['2026-12-12', 1]]);
   const days = [['2026-12-09', 1], ['2026-12-10', 5], ['2026-12-11', 2], ['2026-12-12', 0]];
   const on = (source) => dayFacts({ ...data, sections: [...data.sections, section('contributions', { source, days })] }, '2026-12-12');
-  assert.deepEqual([streakOf(on('graphql')), on('graphql').everywhere, on('graphql').n], [4, true, 1]);
-  assert.equal(streakOf(on('events')), 1);
+  const whole = on('graphql');
+  assert.deepEqual([whole.word, whole.everywhere, whole.n, whole.usual, streakOf(whole)], ['contribution', true, 0, 3, 3]);
+  assert.deepEqual(lastDays(whole, '2026-12-12', 4), days);
+  assert.match(SCENES.days({ today: { ...whole, days: [[new Date().toISOString().slice(0, 10), 2]], n: 2 }, me: {} }, {}, 0), /2 contributions/);
+  assert.deepEqual([on('events').word, on('events').everywhere, on('events').n, streakOf(on('events'))], ['commit', false, 1, 1]);
 });
 
 test('the last days end today, with the live count', () => {

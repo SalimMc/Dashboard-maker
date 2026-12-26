@@ -98,7 +98,7 @@ test('drawings keep to their box, also without data', () => {
 
 test('the banner shows the year of GitHub when it is known, the repositories of the dashboard otherwise', () => {
   const work = { commits: 12, allCommits: 24, add: 1, del: 0, prsMerged: 0, issuesSolved: 0, issuesOpened: 0, activeDays: 3, longestStreak: 2, first: null };
-  const year = { source: 'graphql', kinds: { commits: 345 }, days: [['2026-01-01', 1], ['2026-01-02', 0]], longestStreak: 67 };
+  const year = { source: 'graphql', total: 345, kinds: { commits: 300 }, days: [['2026-01-01', 1], ['2026-01-02', 0]], longestStreak: 67 };
   assert.match(workFigures(work, year), /345[^]*past year[^]*67 days/);
   assert.match(workFigures(work, { ...year, source: 'events', kinds: null }), />12<[^]*50%[^]*2 days/);
   assert.match(workFigures(work), />12</);

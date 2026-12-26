@@ -8,7 +8,6 @@ import { LINK_LISTS } from '../shared/link-lists.js';
 import { profileSectionsFor, repoSectionsFor, SECTION_IDS, sectionInfo, sectionsFor, TEAM_SECTIONS } from '../shared/sections.js';
 import { DEFAULT_SETTINGS } from '../shared/settings.js';
 import { mergeRepoSections, savedFor } from './current.js';
-import { MAX_PROBED } from './probe.js';
 import { DEFAULT_PICKS, DEFAULT_SPAN } from './ranking.js';
 
 /**
@@ -45,14 +44,11 @@ export function resetTarget(state) {
 }
 
 /**
- * Most repositories that can be ticked: what this page can read one by one for picks, limits.groupRepos otherwise.
+ * Most repositories that can be ticked. The page only reads the first ones (MAX_PROBED): the build detects the others.
  * @param {object} state - Page state.
  * @returns {number} Limit.
  */
-export function maxRepos(state) {
-  const limit = (state.saved?.limits || DEFAULT_LIMITS).groupRepos;
-  return state.scope === 'group' ? limit : Math.min(MAX_PROBED, limit);
-}
+export const maxRepos = (state) => (state.saved?.limits || DEFAULT_LIMITS).groupRepos;
 
 /**
  * What to show of an account when its links are analyzed: what the current config shows, otherwise the

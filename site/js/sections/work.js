@@ -10,7 +10,7 @@ import { count, t } from '../core/i18n.js';
 import { commitUrl, itemLink } from '../core/links.js';
 import { drawMetrics, metricCard } from '../core/metric-chart.js';
 import { barList, card, lineChange, link, pill, repoTag } from '../core/ui.js';
-import { share, workFigures } from './profile-figures.js';
+import { isWholeYear, share, workFigures } from './profile-figures.js';
 
 /** Languages with their own color; the others are added up. */
 const LANGUAGES = 6;
@@ -23,7 +23,7 @@ const LANGUAGES = 6;
 const stateTag = (p) => (p.merged ? pill(t('merged'), 'ok') : p.state === 'open' ? pill(t('open'), 'info') : pill(t('closed'), 'bad'));
 
 /**
- * When the person works: clock of the hours, days of the week, best day.
+ * When the person works: clock of the hours, days of the week, best day (of their GitHub profile when its calendar is on the page).
  * @param {object} data - Section data.
  * @param {object} page - Page context.
  * @returns {string} HTML of two cards.
@@ -31,9 +31,12 @@ const stateTag = (p) => (p.merged ? pill(t('merged'), 'ok') : p.state === 'open'
 function rhythm(data, page) {
   const hours = Array.from({ length: 24 }, (_, h) => data.heatmap.reduce((sum, row) => sum + row[h], 0));
   const week = weekdayOrder().map(({ index, name }) => ({ name, value: data.heatmap[index].reduce((a, b) => a + b, 0) }));
-  const best = data.days.reduce((top, d) => (d[1] > top[1] ? d : top), ['', 0]);
+  const contributions = page.together?.contributions;
+  const [days, word] = isWholeYear(contributions) ? [contributions.days, 'contribution'] : [data.days, 'commit'];
+  const average = days.reduce((sum, [, n]) => sum + n, 0) / days.filter(([, n]) => n).length;
+  const best = days.reduce((top, d) => (d[1] > top[1] ? d : top), ['', 0]);
   return card(t('When they work'), `<div class="rhythm">${dayClock(hours, t('busiest hour'))}<div>${barList(week)}</div></div>`, page.settings.timezone)
-    + `<div class="stack">${best[1] ? `<div class="record"><span>${esc(t('Best day'))}</span><b>${esc(fmtDate(best[0]))}</b><p>${esc(count(best[1], 'commit'))} · ${esc(t('{n} per active day on average', { n: fmtNum(Math.round(data.commits / data.activeDays)) }))}</p></div>` : ''}
+    + `<div class="stack">${best[1] ? `<div class="record"><span>${esc(t('Best day'))}</span><b>${esc(fmtDate(best[0]))}</b><p>${esc(word === 'commit' ? count(best[1], 'commit') : count(best[1], 'contribution'))} · ${esc(t('{n} per active day on average', { n: fmtNum(Math.round(average)) }))}</p></div>` : ''}
       ${card(t('Languages written'), languages(data.languages), t('lines added'))}</div>`;
 }
 

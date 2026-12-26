@@ -34,6 +34,8 @@ export default {
   'last push {when}': 'último push {when}',
   'Commits per week': 'Commits por semana',
   'Commits per month': 'Commits por mes',
+  'Contributions per week': 'Contribuciones por semana',
+  'Contributions per month': 'Contribuciones por mes',
   'Toggle theme': 'Cambiar de tema',
   '{language} project': 'Proyecto {language}',
   '{n} more': '{n} más',

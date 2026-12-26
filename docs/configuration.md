@@ -28,7 +28,7 @@ The build log prints which file it used (`Config: …`), and `data.json` carries
   "projectType": "web-fullstack",
   "sections": ["overview", "contributors", "activity", "pull-requests", "issues", "code", "routes", "data-model"],
   "settings": { "title": "My project", "timezone": "Europe/Paris", "hideBots": true },
-  "limits": { "commits": 20000, "pulls": 1000, "issues": 1000, "repoSizeMb": 1500, "repos": 300, "groupRepos": 20 }
+  "limits": { "commits": 20000, "pulls": 1000, "issues": 1000, "repoSizeMb": 1500, "repos": 300, "groupRepos": 30 }
 }
 ```
 
@@ -73,7 +73,7 @@ More examples: [`examples/`](../examples).
 | `limits.issues` | no | `1000` | Most recent issues read from the API (the API mixes in pull requests, which are then dropped). |
 | `limits.repoSizeMb` | no | `1500` | Repositories bigger than this are refused instead of cloned. |
 | `limits.repos` | no | `300` | Repositories of a profile (or of a group's `org`) read from the API. |
-| `limits.groupRepos` | no | `20` | Members of a group analyzed (each one is cloned). With `org`, the most recently pushed ones. The other limits apply to each member. |
+| `limits.groupRepos` | no | `30` | Members of a group analyzed (each one is cloned). With `org`, the most recently pushed ones. The other limits apply to each member. |
 
 Unknown keys in `settings` are ignored; unknown keys in `limits` are errors (they usually are typos).
 

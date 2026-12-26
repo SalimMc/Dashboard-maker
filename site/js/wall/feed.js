@@ -53,7 +53,7 @@ export function followGitHub(wall, { repos, facts, page, since, signal, onChange
     const today = new Date().toISOString().slice(0, 10);
     const mine = (e) => !facts.me || e.login === facts.me.login;
     const more = merged.fresh.filter((e) => e.kind === 'commit' && e.time > since && e.time.startsWith(today) && mine(e)).length;
-    if (more && facts.today?.word === 'commit') {
+    if (more && facts.today) { // a commit is a contribution too
       facts.today.n += more;
       onChange(['today', 'days']);
     }

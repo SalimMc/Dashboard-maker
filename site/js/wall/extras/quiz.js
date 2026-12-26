@@ -16,6 +16,7 @@ const QUESTIONS = {
   language: [later('Which language has the most lines?'), (name) => name],
   course: [later('Which course has the most words?'), (name) => name],
   weekday: [later('Which day of the week has the most commits?'), (day) => weekdayName(Number(day), 'long')],
+  busyday: [later('Which day of the week has the most contributions?'), (day) => weekdayName(Number(day), 'long')],
   hour: [later('At what time are the most commits written?'), (hour) => fmtHour(Number(hour))],
   merger: [later('Who has merged the most pull requests?'), (login, page) => nameOf(login, page.people)],
 };

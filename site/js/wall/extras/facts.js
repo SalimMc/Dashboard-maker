@@ -1,9 +1,9 @@
 /**
  * @file What the extra scenes are made of, taken from data.json: the projects, the courses, the people, the weeks and the questions.
- * On the dashboard of a person, commits and lines are theirs. Pure functions.
+ * On the dashboard of a person, commits and lines are theirs, and days are those of their GitHub profile. Pure functions.
  */
 
-import { dataOf, ownerOf } from '../owner-facts.js';
+import { calendarOf, dataOf, ownerOf } from '../owner-facts.js';
 
 /** Answers offered to a question. */
 const CHOICES = 4;
@@ -23,6 +23,19 @@ const ownWork = (data) => ownerOf(data) && dataOf(data, 'work');
  * @returns {number[][] | undefined} Seven days from Monday, of 24 hours.
  */
 const heatmapOf = (data) => ownWork(data)?.heatmap || dataOf(data, 'activity')?.heatmap;
+
+/**
+ * What was done on each day of the week.
+ * @param {object} data - data.json content.
+ * @returns {number[] | undefined} Seven numbers from Monday: contributions of a person whose calendar is known, commits otherwise.
+ */
+function weekdaysOf(data) {
+  const calendar = calendarOf(data);
+  if (!calendar) return heatmapOf(data)?.map(sum);
+  const perDay = Array(7).fill(0);
+  for (const [day, n] of calendar) perDay[(new Date(day).getUTCDay() + 6) % 7] += n;
+  return perDay;
+}
 
 /**
  * Projects with what was done in each one.
@@ -65,7 +78,8 @@ export function peopleOf(data) {
 /**
  * What was done in each period.
  * @param {object} data - data.json content.
- * @returns {{id: 'commits'|'added'|'merged'|'solved', starts: string[], values: number[]}[]} Series with something in two periods at least.
+ * @returns {{id: 'contributions'|'commits'|'added'|'merged'|'solved', starts: string[], values: number[]}[]} Series with something in two periods at least;
+ *   the contributions of a person, whose periods all start in the calendar, replace their commits.
  */
 export function rhythmsOf(data) {
   const own = ownWork(data);
@@ -74,23 +88,28 @@ export function rhythmsOf(data) {
   const all = (key) => periods.map((p) => p[key]);
   const [starts, series] = own?.perRepo ? [own.weeks, { commits: mine('commits'), added: mine('added'), merged: mine('merged') }]
     : [all('start'), { commits: all('commits'), added: all('add'), merged: all('prsMerged'), solved: all('issuesSolved') }];
-  return Object.entries(series).map(([id, values]) => ({ id, starts, values })).filter((s) => s.values.filter(Boolean).length > 1);
+  const calendar = own?.perRepo && calendarOf(data);
+  if (calendar) delete series.commits;
+  const whole = calendar ? starts.filter((start) => start >= calendar[0][0]) : [];
+  const contributions = whole.map((start, i) => sum(calendar.filter(([day]) => day >= start && (i === whole.length - 1 || day < whole[i + 1])).map(([, n]) => n)));
+  return [{ id: 'contributions', starts: whole, values: contributions }, ...Object.entries(series).map(([id, values]) => ({ id, starts, values }))].filter((s) => s.values.filter(Boolean).length > 1);
 }
 
 /**
  * Numbers for the cards that say a single one.
  * @param {object} data - data.json content.
- * @returns {object} Numbers; undefined, null, NaN or 0 when they are not known.
+ * @returns {object} Numbers; undefined, null, NaN or 0 when they are not known. `word`: what `done`, `activeDays`, `perDay` and `weekend` count.
  */
 export function totalsOf(data) {
   const own = ownWork(data);
   const activity = dataOf(data, 'activity');
   const code = dataOf(data, 'code');
   const days = heatmapOf(data);
-  const perDay = days?.map(sum);
+  const perDay = weekdaysOf(data);
+  const calendar = calendarOf(data);
   return {
-    commits: own ? own.commits : sum(activity?.commits || []), written: own ? own.add : sum(activity?.added || []), deleted: own ? own.del : sum(activity?.deleted || []),
-    activeDays: (own || activity)?.activeDays, perDay, night: days && sum(days.flatMap((day) => day.slice(0, 5))), weekend: perDay && (perDay[5] + perDay[6]) / sum(perDay),
+    word: calendar ? 'contribution' : 'commit', done: calendar ? sum(perDay) : own ? own.commits : sum(activity?.commits || []), written: own ? own.add : sum(activity?.added || []), deleted: own ? own.del : sum(activity?.deleted || []),
+    activeDays: calendar ? calendar.filter(([, n]) => n).length : (own || activity)?.activeDays, perDay, night: days && sum(days.flatMap((day) => day.slice(0, 5))), weekend: perDay && (perDay[5] + perDay[6]) / sum(perDay),
     tests: code && code.testLines / (code.lines + code.testLines), hoursToMerge: (own || dataOf(data, 'pull-requests'))?.medianHoursToMerge, first: own?.first,
     words: sum(coursesOf(data).map((c) => c.words)),
   };
@@ -126,7 +145,7 @@ export function questionOf(id, ranking) {
 /**
  * Questions about the dashboard.
  * @param {object} data - data.json content.
- * @returns {object[]} Questions (questionOf()): `project`, `size`, `language`, `course`, `weekday` and `hour` (with indexes as names), `merger`.
+ * @returns {object[]} Questions (questionOf()): `project`, `size`, `language`, `course`, `weekday` (`busyday` for contributions) and `hour` (with indexes as names), `merger`.
  */
 export function questionsOf(data) {
   const projects = projectsOf(data);
@@ -135,7 +154,7 @@ export function questionsOf(data) {
   return [
     questionOf('project', projects.map((p) => [p.repo, p.commits])), questionOf('size', projects.map((p) => [p.repo, p.lines])),
     questionOf('language', languages.map((l) => [l.language, l.lines])), questionOf('course', coursesOf(data).map((c) => [c.title, c.words])),
-    questionOf('weekday', days.map((day, i) => [String(i), sum(day)])), questionOf('hour', [...Array(24).keys()].map((h) => [String(h), sum(days.map((day) => day[h]))])),
+    questionOf(calendarOf(data) ? 'busyday' : 'weekday', (weekdaysOf(data) || []).map((n, i) => [String(i), n])), questionOf('hour', [...Array(24).keys()].map((h) => [String(h), sum(days.map((day) => day[h]))])),
     questionOf('merger', peopleOf(data).map((p) => [p.login, p.prsMerged])),
   ].filter(Boolean);
 }

@@ -49,9 +49,17 @@ test('the deck shows every card before one comes back, changes of kind each time
 test('the facts of a person are theirs, and the rest comes from the projects', () => {
   assert.deepEqual(projectsOf(person).map((p) => [p.repo, p.commits, p.lines, p.people, p.weeks]), [['o/b', 25, 20, 1, [20, 5]], ['o/a', 5, 70, 3, [2, 3]], ['o/c', 1, undefined, 0, []]]);
   assert.deepEqual(rhythmsOf(person).map((r) => [r.id, r.values]), [['commits', [22, 8]], ['added', [11, 2]]]);
-  const { commits, night, weekend, words } = totalsOf(person);
-  assert.deepEqual([commits, night, words], [30, 28, 1200]);
+  const { done, night, weekend, words } = totalsOf(person);
+  assert.deepEqual([done, night, words], [30, 28, 1200]);
   assert.ok(Math.abs(weekend - 43 / 133) < 1e-9);
+  const days = [['2026-12-03', 9], ['2026-12-05', 6], ['2026-12-06', 0], ['2026-12-07', 1], ['2026-12-12', 4]];
+  const known = { ...person, sections: [...person.sections, section('contributions', { source: 'graphql', days })] };
+  assert.deepEqual(rhythmsOf(known).map((r) => r.id), ['added'], 'one period starts in the calendar');
+  const year = { ...known, sections: [...person.sections, section('contributions', { source: 'graphql', days: [['2026-11-30', 2], ...days] })] };
+  assert.deepEqual(rhythmsOf(year)[0], { id: 'contributions', starts: ['2026-11-30', '2026-12-07'], values: [17, 5] });
+  const all = totalsOf(year);
+  assert.deepEqual([all.word, all.done, all.activeDays, all.perDay, all.night], ['contribution', 22, 5, [3, 0, 0, 9, 0, 10, 0], 28]);
+  assert.match(extraCards(wallFacts(year, '2026-12-12'), { people: {}, title: 'x' }, '2026-12-12').number.map((c) => c.draw()).join(''), /contributions per day of work/);
   assert.deepEqual(memoriesOf({ days: [['2026-12-05', 4], ['2026-12-01', 9]] }, '2026-12-12'), [{ ago: 7, day: '2026-12-05', n: 4 }]);
 });
 

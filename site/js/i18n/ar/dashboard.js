@@ -93,6 +93,8 @@ export default {
   'Biggest files': 'أكبر الملفات',
   'File': 'الملف',
   'last 12 months, public contributions': 'آخر 12 شهرًا، المساهمات العامة',
+  'last 12 months, private contributions included': 'آخر 12 شهرًا، بما فيها المساهمات الخاصة',
+  'Private': 'خاصة',
   'last 90 days of public events (no token available)': 'آخر 90 يومًا من الأحداث العامة (لا يوجد رمز وصول)',
   'Longest streak': 'أطول سلسلة',
   'Current streak': 'السلسلة الحالية',

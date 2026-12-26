@@ -31,14 +31,14 @@ export const figures = (items) => `<dl class="figures">${items.map(([name, value
 export const isWholeYear = (contributions) => contributions?.source === 'graphql';
 
 /**
- * Numbers of the work of a person. Commits and days are those of the last 12 months everywhere on GitHub when they are
- * known, so that they agree with the calendar of the same page; otherwise, and for the rest, those of the repositories.
+ * Numbers of the work of a person. Contributions and days are those of the last 12 months everywhere on GitHub when they are
+ * known, private ones included, so that they agree with the calendar of the same page; otherwise, and for the rest, those of the repositories.
  * @param {object} data - Data of the "Work" section.
  * @param {object} [contributions] - Data of the "Contributions" section.
  * @returns {string} HTML.
  */
 export const workFigures = (data, contributions) => figures([
-  ...(isWholeYear(contributions) ? [[t('Commits'), contributions.kinds.commits, t('over the past year')]] : [[t('Commits'), data.commits, t('{percent} of the commits of the team', { percent: share(data.commits, data.allCommits) })]]),
+  ...(isWholeYear(contributions) ? [[t('Contributions'), contributions.total, t('over the past year')]] : [[t('Commits'), data.commits, t('{percent} of the commits of the team', { percent: share(data.commits, data.allCommits) })]]),
   [t('Lines changed'), data.add + data.del, `\u200E+${fmtNum(data.add)} −${fmtNum(data.del)}`],
   [t('PRs merged'), data.prsMerged, data.medianHoursToMerge == null ? '' : t('median time: {time}', { time: fmtHours(data.medianHoursToMerge) })],
   [t('Issues solved'), data.issuesSolved, t('{n} opened', { n: fmtNum(data.issuesOpened) })],

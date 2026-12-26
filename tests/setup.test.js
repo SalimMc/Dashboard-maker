@@ -67,8 +67,8 @@ test('the target follows the scope and the ticked repositories', () => {
   assert.deepEqual(chosenTarget(stateWith({ scope: 'group', account })), { kind: 'group', org: 'o', exclude: ['o/c'] });
   assert.deepEqual(chosenTarget(stateWith({ scope: 'profile', account })), { kind: 'user', login: 'o' });
   assert.equal(chosenConfig(stateWith({ ticked: new Set() })), null);
-  assert.equal(maxRepos(stateWith()), 10);
-  assert.ok(maxRepos(stateWith({ scope: 'group', account })) > 10);
+  assert.equal(maxRepos(stateWith({ scope: 'top', account })), 30);
+  assert.equal(maxRepos(stateWith({ saved: savedConfig({ target: 'o', limits: { groupRepos: 5 } }).config })), 5);
 });
 
 test('the config keeps only what differs from the recommendations, and is valid', () => {

@@ -3,6 +3,7 @@
  * issues, the records they hold or could take, their next achievements, their year and their buddies. Pure functions.
  */
 
+import { isWholeYear } from '../sections/profile-figures.js';
 import { accountOf } from '../shared/targets.js';
 
 /**
@@ -21,6 +22,17 @@ export const dataOf = (data, id) => data.sections.find((s) => s.id === id && !s.
 export function ownerOf(data) {
   if (dataOf(data, 'profile')?.type === 'Organization' || data.target.org) return null;
   return accountOf(data.target, data.settings);
+}
+
+/**
+ * Calendar of the GitHub profile of the person: all their work, also outside the repositories of the dashboard, and in private ones when
+ * the profile shows it. Whatever counts their days in general starts from it.
+ * @param {object} data - data.json content.
+ * @returns {[string, number][] | null} Contributions per day of the last year, oldest first; null when it is not known whole.
+ */
+export function calendarOf(data) {
+  const contributions = ownerOf(data) && dataOf(data, 'contributions');
+  return isWholeYear(contributions) ? contributions.days : null;
 }
 
 /**

@@ -93,6 +93,8 @@ export default {
   'Biggest files': 'Největší soubory',
   'File': 'Soubor',
   'last 12 months, public contributions': 'posledních 12 měsíců, veřejné příspěvky',
+  'last 12 months, private contributions included': 'posledních 12 měsíců včetně soukromých příspěvků',
+  'Private': 'Soukromé',
   'last 90 days of public events (no token available)': 'posledních 90 dní veřejných událostí (token není k dispozici)',
   'Longest streak': 'Nejdelší série',
   'Current streak': 'Současná série',

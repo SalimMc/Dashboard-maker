@@ -2,16 +2,16 @@
  * @file "Contributions" section: the contribution calendar of the last year.
  *
  * With a token (always the case in GitHub Actions) the calendar comes from GraphQL, exactly as on the
- * GitHub profile (public contributions only). Without a token it falls back to the public events API,
+ * GitHub profile: private contributions are in it, as numbers only, when the person shows them there. Without a token it falls back to the public events API,
  * which only covers the last 90 days and 300 events.
  *
  * Output:
  *   { source: "graphql"|"events", total, days: [[YYYY-MM-DD, count]],
- *     kinds: { commits, pullRequests, issues, reviews } | null, longestStreak, currentStreak }
+ *     kinds: { commits, pullRequests, issues, reviews, private } | null (`private`: of any kind, not in the others), longestStreak, currentStreak }
  */
 
 const QUERY = `query($login: String!) { user(login: $login) { contributionsCollection {
-  totalCommitContributions totalPullRequestContributions totalIssueContributions totalPullRequestReviewContributions
+  totalCommitContributions totalPullRequestContributions totalIssueContributions totalPullRequestReviewContributions restrictedContributionsCount
   contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } } } } }`;
 
 /**
@@ -74,7 +74,7 @@ export async function analyze(ctx) {
     const s = streaks(days);
     return {
       source: 'graphql', total: col.contributionCalendar.totalContributions, days,
-      kinds: { commits: col.totalCommitContributions, pullRequests: col.totalPullRequestContributions, issues: col.totalIssueContributions, reviews: col.totalPullRequestReviewContributions },
+      kinds: { commits: col.totalCommitContributions, pullRequests: col.totalPullRequestContributions, issues: col.totalIssueContributions, reviews: col.totalPullRequestReviewContributions, private: col.restrictedContributionsCount },
       longestStreak: s.longest, currentStreak: s.current,
     };
   }

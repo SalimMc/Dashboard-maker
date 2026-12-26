@@ -46,17 +46,18 @@ export function numberCards(data) {
   const hours = Math.round((n.written * TYPING) / 3600);
   const best = n.perDay?.indexOf(Math.max(...n.perDay));
   const percent = (part) => `${fmtNum(Math.round(part * 100))}%`;
+  const isCommit = n.word === 'commit';
   const say = (icon, big, text) => () => number(t('Did you know?'), icon, big(), text());
   return [
     ['books', n.written >= (PAGE * NOVEL) / 2, () => books(n.written)],
     ['paper', metres > 9, say('📜', () => counter(metres), () => t('metres of paper, if these lines were printed on one long strip'))],
     ['typing', hours > 1, say('⌨️', () => counter(hours), () => t('hours to type all these lines again, at one every ten seconds'))],
     ['deleted', n.deleted > 99, say('🧹', () => counter(n.deleted), () => t('lines deleted: these will never have a bug again'))],
-    ['weekday', n.perDay?.[best] > 9, say('📅', () => esc(weekdayName(best, 'long')), () => t('the day of the week with the most commits: {n}', { n: fmtNum(n.perDay[best]) }))],
+    ['weekday', n.perDay?.[best] > 9, say('📅', () => esc(weekdayName(best, 'long')), () => (isCommit ? t('the day of the week with the most commits: {n}', { n: fmtNum(n.perDay[best]) }) : t('the day of the week with the most contributions: {n}', { n: fmtNum(n.perDay[best]) })))],
     ['night', n.night > 4, say('🦉', () => counter(n.night), () => t('commits written between midnight and 5:00'))],
-    ['weekend', n.weekend > 0.01, say('🏖️', () => percent(n.weekend), () => t('of the commits are written on a weekend'))],
+    ['weekend', n.weekend > 0.01, say('🏖️', () => percent(n.weekend), () => (isCommit ? t('of the commits are written on a weekend') : t('of the contributions are made on a weekend')))],
     ['tests', n.tests > 0.01, say('🧪', () => percent(n.tests), () => t('of the code is there to test the rest'))],
-    ['average', n.activeDays > 2, say('🔨', () => counter(Math.round(n.commits / n.activeDays)), () => t('commits per day of work, on average'))],
+    ['average', n.activeDays > 2, say('🔨', () => counter(Math.round(n.done / n.activeDays)), () => (isCommit ? t('commits per day of work, on average') : t('contributions per day of work, on average')))],
     ['merge', n.hoursToMerge > 0, say('⏱️', () => fmtNum(Math.round(n.hoursToMerge * 10) / 10), () => t('hours from a pull request to its merge, for half of them'))],
     ['first', n.first, say('🌱', () => counter(Math.floor((Date.now() / 1000 - n.first) / 86400)), () => t('days since the first commit, on {date}', { date: fmtDate(n.first) }))],
     ['words', n.words > 999, say('✍️', () => counter(n.words), () => t('words written in the course notes'))],
@@ -78,7 +79,7 @@ export const memoryCards = ({ today: work }, today) => memoriesOf(work, today).m
 }));
 
 /** Title of the columns, per series. */
-const RHYTHMS = { commits: () => perPeriod('Commits'), added: () => perPeriod('Lines added'), merged: () => perPeriod('Pull requests merged'), solved: () => perPeriod('Solved') };
+const RHYTHMS = { contributions: () => perPeriod('Contributions'), commits: () => perPeriod('Commits'), added: () => perPeriod('Lines added'), merged: () => perPeriod('Pull requests merged'), solved: () => perPeriod('Solved') };
 
 /** Remark about the last whole period against the one before: more, less, the same. */
 const TRENDS = [later('It speeds up.'), later('It slows down.'), later('A steady pace.')];

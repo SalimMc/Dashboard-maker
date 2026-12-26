@@ -14,9 +14,9 @@ import { card, kpis } from '../core/ui.js';
  */
 export function render(el, data) {
   const k = data.kinds;
-  const note = data.source === 'graphql' ? t('last 12 months, public contributions') : t('last 90 days of public events (no token available)');
+  const note = data.source === 'graphql' ? (k.private ? t('last 12 months, private contributions included') : t('last 12 months, public contributions')) : t('last 90 days of public events (no token available)');
   el.innerHTML = `
     ${kpis([[t('Contributions'), data.total], [t('Longest streak'), count(data.longestStreak, 'day')], [t('Current streak'), count(data.currentStreak, 'day')],
-    ...(k ? [[t('Commits'), k.commits], [t('Pull requests'), k.pullRequests], [t('Issues'), k.issues], [t('Reviews'), k.reviews]] : [])])}
+    ...(k ? [[t('Commits'), k.commits], [t('Pull requests'), k.pullRequests], [t('Issues'), k.issues], [t('Reviews'), k.reviews], ...(k.private ? [[t('Private'), k.private]] : [])] : [])])}
     ${card(t('Contribution calendar'), calendar(data.days), note)}`;
 }

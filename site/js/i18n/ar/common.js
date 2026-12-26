@@ -34,6 +34,8 @@ export default {
   'last push {when}': 'آخر دفع {when}',
   'Commits per week': 'الإيداعات حسب الأسبوع',
   'Commits per month': 'الإيداعات حسب الشهر',
+  'Contributions per week': 'المساهمات حسب الأسبوع',
+  'Contributions per month': 'المساهمات حسب الشهر',
   'Toggle theme': 'تبديل المظهر',
   '{language} project': 'مشروع {language}',
   '{n} more': '{n} إضافية',

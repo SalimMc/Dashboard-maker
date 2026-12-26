@@ -4,9 +4,8 @@
  * shows what is theirs (owner-facts.js). Pure functions.
  */
 
-import { isWholeYear } from '../sections/profile-figures.js';
 import { parseAccount } from '../shared/link-lists.js';
-import { buddyFacts, dataOf, ownerFacts, ownerOf } from './owner-facts.js';
+import { buddyFacts, calendarOf, dataOf, ownerFacts, ownerOf } from './owner-facts.js';
 import { shownVideos } from './videos/list.js';
 
 /** Days the usual day is computed on. */
@@ -35,47 +34,46 @@ export function wallRepos(data) {
 }
 
 /**
- * Days of work, oldest first: those of the person the dashboard is about, or of everybody.
+ * Days of work, oldest first: those of the person the dashboard is about, or of everybody. Those of a person are the ones of their
+ * GitHub profile (`everywhere`) when they are known.
  * @param {object} data - data.json content.
- * @returns {{days: [string, number][], word: 'commit'|'contribution'} | null} Count per day, and what is counted.
+ * @returns {{days: [string, number][], word: 'commit'|'contribution', everywhere: boolean} | null} Count per day, and what is counted.
  */
 function workDays(data) {
+  const calendar = calendarOf(data);
+  if (calendar) return { days: calendar, word: 'contribution', everywhere: true };
   const own = dataOf(data, 'work')?.days;
-  if (own?.length) return { days: own, word: 'commit' };
+  if (own?.length) return { days: own, word: 'commit', everywhere: false };
   const daily = !ownerOf(data) && dataOf(data, 'trends')?.daily;
-  if (daily?.days?.length) return { days: daily.days.map((day, i) => [day, daily.commits[i]]), word: 'commit' };
+  if (daily?.days?.length) return { days: daily.days.map((day, i) => [day, daily.commits[i]]), word: 'commit', everywhere: false };
   const days = dataOf(data, 'contributions')?.days;
-  return days?.length ? { days, word: 'contribution' } : null;
+  return days?.length ? { days, word: 'contribution', everywhere: false } : null;
 }
 
 /**
  * The day compared with the usual ones.
  * @param {object} data - data.json content.
  * @param {string} today - Day, YYYY-MM-DD.
- * @returns {{n: number, usual: number, past: number, counted: boolean, everywhere: boolean, days: [string, number][], word: string} | null}
- *   Count of today, of an ordinary day of work, days in a row with some until yesterday, whether today has some, and every
- *   day. The days in a row of a person are those of their GitHub profile (`everywhere`) when the whole year is known.
+ * @returns {{n: number, usual: number, past: number, everywhere: boolean, days: [string, number][], word: string} | null}
+ *   Count of today, of an ordinary day of work, days in a row with some until yesterday, and what workDays() says.
  */
 export function dayFacts(data, today) {
   const work = workDays(data);
   if (!work) return null;
   const before = work.days.filter(([day]) => day < today);
   const busy = before.slice(-RECENT_DAYS).map(([, n]) => n).filter(Boolean);
-  const n = work.days.find(([day]) => day === today)?.[1] || 0;
-  const contributions = ownerOf(data) && dataOf(data, 'contributions');
-  const everywhere = Boolean(contributions) && isWholeYear(contributions);
-  const counts = new Map(everywhere ? contributions.days : work.days);
+  const counts = new Map(work.days);
   let past = 0;
   for (let at = Date.parse(today) - 86400000; counts.get(new Date(at).toISOString().slice(0, 10)); at -= 86400000) past++;
-  return { ...work, n, usual: busy.length ? Math.round(busy.reduce((a, b) => a + b, 0) / busy.length) : 0, past, counted: Boolean(counts.get(today)), everywhere };
+  return { ...work, n: counts.get(today) || 0, usual: busy.length ? Math.round(busy.reduce((a, b) => a + b, 0) / busy.length) : 0, past };
 }
 
 /**
  * Days in a row with work. Today counts from its first commit, also one seen live, and is not missing until it is over.
- * @param {{n: number, past: number, counted: boolean}} day - From dayFacts().
+ * @param {{n: number, past: number}} day - From dayFacts().
  * @returns {number} Days.
  */
-export const streakOf = ({ n, past, counted }) => past + (n || counted ? 1 : 0);
+export const streakOf = ({ n, past }) => past + (n ? 1 : 0);
 
 /**
  * The last days, today included.

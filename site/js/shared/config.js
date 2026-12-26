@@ -24,7 +24,7 @@ export const CONFIG_DIR = 'dashboard-configs';
 export const CONFIG_VERSION = 1;
 
 /** Default limits, chosen so that a large repository still builds in a few minutes. */
-export const DEFAULT_LIMITS = Object.freeze({ commits: 20000, pulls: 1000, issues: 1000, repoSizeMb: 1500, repos: 300, groupRepos: 20 });
+export const DEFAULT_LIMITS = Object.freeze({ commits: 20000, pulls: 1000, issues: 1000, repoSizeMb: 1500, repos: 300, groupRepos: 30 });
 
 /**
  * Reads the target of a raw config, accepting both the object form and a plain string.

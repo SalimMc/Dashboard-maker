@@ -93,6 +93,8 @@ export default {
   'Biggest files': 'Plus gros fichiers',
   'File': 'Fichier',
   'last 12 months, public contributions': '12 derniers mois, contributions publiques',
+  'last 12 months, private contributions included': '12 derniers mois, contributions privées comprises',
+  'Private': 'Privées',
   'last 90 days of public events (no token available)': '90 derniers jours d’événements publics (pas de jeton disponible)',
   'Longest streak': 'Plus longue série',
   'Current streak': 'Série en cours',
